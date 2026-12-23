@@ -1193,6 +1193,8 @@ async function renderLogSetup(hostId) {
   let state;
   try { state = await (await fetch("/api/logs", { cache: "no-store" })).json(); } catch (error) { return; }
   const card = host.dataset.inside ? null : host.closest(".card");
+  // The PvP page reads one of them only: the players' chat turned off is no reason to call its battlegrounds missing.
+  if (hostId === "logSetupPvp") state.missing = (state.missing || []).filter(key => key.startsWith("Battleground."));
   if (!state.missing || !state.missing.length) { if (card) card.hidden = true; else host.innerHTML = ""; return; }
   if (card) card.hidden = false;
   if (!state.present) { host.innerHTML = '<p class="empty">' + esc(W.logsNoFile) + "</p>"; return; }

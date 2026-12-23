@@ -8,6 +8,7 @@
 - **Battlegrounds day by day**: the games after the evening's last survey are no longer lost.
 - **Level 60 bots and their simulated runs**: the bots below 60 no longer count.
 - **The day in one sentence** at the top of Living world, and **New blood**: the bots by level, online and in reserve, on the realms where characters start again at level 1.
+- The bots stuck "since" an hour are those stuck **at some point** since then, not now: the label says it. The PvP page no longer says "Journals are off" when only the players' chat is.
 - **Armory tops**: the achievement points are added up by the database.
 - **PvP page**: the games are counted by the database instead of being loaded one player line at a time: a month of simulated battlegrounds (3 million lines) no longer fills the memory. The figures are the same.
 - **Stuck bots**: only the bots that stayed online at every reading for 2 hours without a point of experience; a bot that had just logged in counted before.

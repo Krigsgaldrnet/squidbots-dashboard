@@ -78,6 +78,16 @@ class RaidWeek(unittest.TestCase):
         self.assertNotIn("name", {k for r in out["raids"] for k in r} - {"name"})
         self.assertIs(v._raid_week(now + 10), out)   # read again after 5 min only
 
+    def test_written_runs(self):
+        now = 1_800_000_000
+        v = self.make({"coa_world_run": [(1, now - 50, 289, 60, 60, 2, 5, 0, 0, 900, 4, 7, 0), (2, now - 20, 30, 51, 60, 0, 40, 38, 2, 1200, 0, 0, 5000)]})
+        v.written = (0, None)
+        out = v._written_runs(now)
+        self.assertEqual((out["sim"][0]["bots"], out["sim"][0]["bossesKilled"], out["bg"][0]["winner"], out["bg"][0]["bots"]), (5, 4, "horde", 78))
+        self.assertIn("at >= %d" % vivant.local_midnight(now), v.asked[-1])
+        v.written, v.query = (0, None), lambda sql: (_ for _ in ()).throw(RuntimeError("no table"))
+        self.assertIsNone(v._written_runs(now))
+
     def test_before_360(self):
         v = self.make({})
         v.query = lambda sql: (_ for _ in ()).throw(RuntimeError("no table"))

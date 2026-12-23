@@ -56,6 +56,17 @@ class RunsTest(unittest.TestCase):
         r.note(NOON, sim={"today": {"since": NOON - 60, "runs": 300}})
         self.assertNotIn("atLeast", r.today(NOON, 1351)["sim"])
 
+    def test_the_worlds_own_table_wins_once_it_knows_as_many(self):
+        r = runs.Runs(self.path)
+        r.note(NOON, bg={"today": {"since": NOON - 60, "matches": 2, "honor": 10, "purchases": 4}, "last": []})
+        row = lambda i, winner: {"at": NOON - i, "bg": 30, "bgName": "Alterac Valley", "winner": winner, "honor": 100}
+        few = r.today(NOON, 0, {"sim": [], "bg": [row(1, "horde")]})
+        self.assertEqual((few["bg"]["matches"], few["byBg"]), (2, []))
+        day = r.today(NOON, 0, {"sim": [], "bg": [row(i, "horde" if i else "alliance") for i in range(3)]})
+        self.assertEqual({k: day["bg"][k] for k in ("matches", "allianceWins", "hordeWins", "honor", "purchases")},
+                         {"matches": 3, "allianceWins": 1, "hordeWins": 2, "honor": 300, "purchases": 4})
+        self.assertEqual(day["byBg"][0]["matches"], 3)
+
 
 if __name__ == "__main__":
     unittest.main()

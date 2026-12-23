@@ -70,6 +70,7 @@ class Vivant:
         self.dbc = dbc.Tables(dbc_dir) if dbc_dir else None     # Map.dbc: the dungeons' names
         self.loot = (None, None)    # ((mtime, size) of BotLoot.log, its finds named)
         self.simloot = (0, [])      # (when read, the simulated dungeons' finds): coa_item_origin, read again every 5 min
+        self.written = (0, None)     # (when read, CoA World's table of the simulated runs of today): read again every minute
         self.people = (0, None)       # (when read, CoA World's count of the bots by level): read again every 5 min
         self.raidsim = (0, None)      # (when read, CoA Bots 3.6.0 evening raids and level 60 runs): counts, read again every 5 min
         self.journal = LootJournal(ctx.file("vivant-loot.json"))    # the finds kept, read on from where it stopped
@@ -428,11 +429,33 @@ class Vivant:
             for zone in zones or []:
                 if self.dbc.has("Map"):
                     zone["pvp"] = self.dbc.get("Map", zone.get("map"), 2) in (3, 4)
-        return {"day": self.runs.today(now, (week or {}).get("simJoined")),
+        return {"day": self.runs.today(now, (week or {}).get("simJoined"), self._written_runs(now)),
                 "real": out["world"].get("groups") if world_on else None, "worldOn": world_on,
                 "sim": out["monde"].get("dungeon_sim") if monde_on else None,
                 "bg": out["monde"].get("bg_sim") if monde_on else None, "mondeOn": monde_on, "dc": dc or [],
                 "raids": week}
+
+    def _written_runs(self, now):
+        """Today's simulated dungeons and battlegrounds from CoA World's own table, one line each once finished
+        (characters.coa_world_run: kind 1 a dungeon, 2 a battleground, others left aside). None without the table."""
+        if not self.query or now - self.written[0] < 60:
+            return self.written[1]
+        name = lambda m: (self.dbc.text("Map", m, 5) if self.dbc else "") or None     # noqa: E731
+        out = {"sim": [], "bg": []}
+        try:
+            for row in self.query("SELECT kind, at, map, level_min, level_max, tier, alliance, horde, winner, duration, bosses, items, honor FROM %s.coa_world_run "
+                                  "WHERE kind IN (1, 2) AND at >= %d ORDER BY at" % (self.ctx.db["characters"], local_midnight(now))):
+                kind, at, where, low, high, tier, alliance, horde, winner, seconds, bosses, items, honor = map(int, row)
+                if kind == 1:
+                    out["sim"].append({"at": at, "dungeon": where, "dungeonName": name(where), "level": low, "tier": tier, "bots": alliance + horde,
+                                       "durationS": seconds, "bossesKilled": bosses, "items": items})
+                else:
+                    out["bg"].append({"at": at, "bg": where, "bgName": name(where), "levelMin": low, "levelMax": high, "bots": alliance + horde,
+                                      "winner": {1: "alliance", 2: "horde"}.get(winner), "durationS": seconds, "honor": honor})
+        except Exception:  # noqa: BLE001  no simulation finished yet, or a version before it
+            out = None
+        self.written = (now, out)
+        return out
 
     def _people(self, now):
         """CoA World's hourly count of the random bots by level, online and in reserve, and how many characters it made anew

@@ -90,9 +90,12 @@ class Runs:
         day = day_of(now)
         return [r for r in self.runs[kind] if day_of(self._at(kind, r)) == day and not (kind == "real" and passing(r))]
 
-    def today(self, now, sim_joined=0):
+    def today(self, now, sim_joined=0, written=None):
         """The day's figures for the page. sim_joined: how many times a bot finished a simulated dungeon today, from the
-        database; five a group at most, so it gives the least number of runs when the dashboard missed some."""
+        database; five a group at most, so it gives the least number of runs when the dashboard missed some.
+        written: {"sim": [runs], "bg": [runs]} of today from CoA World's own table (coa_world_run), which misses none; it
+        wins as soon as it knows as many (it may have started in the middle of the day)."""
+        ended = {kind: self.of_today(kind, now) for kind in KINDS}
         day = self.days.get(day_of(now)) or {}
         out = {"tallied": self.start}
         for kind in KINDS:
@@ -101,6 +104,13 @@ class Runs:
                 for key, value in counts.items():
                     total[key] = total.get(key, 0) + value
             out[kind] = total
+        for kind, count, sums in (("sim", "runs", {"bossKills": "bossesKilled", "items": "items"}), ("bg", "matches", {"honor": "honor"})):
+            rows = (written or {}).get(kind) or []
+            if rows and len(rows) >= max(out[kind].get(count, 0), len(ended[kind])):
+                ended[kind] = rows
+                out[kind].update({key: sum(r.get(field) or 0 for r in rows) for key, field in sums.items()}, **{count: len(rows)})
+                if kind == "bg":
+                    out[kind].update(allianceWins=sum(r["winner"] == "alliance" for r in rows), hordeWins=sum(r["winner"] == "horde" for r in rows))
         real = out["real"]
         starts = [int(s) for s in day.get("real") or {}]
         if real:
@@ -110,10 +120,10 @@ class Runs:
         least = -(-int(sim_joined or 0) // 5)
         if least > out["sim"].get("runs", 0):
             out["sim"].update(runs=least, atLeast=True)
-        out["byDungeon"] = self._by_dungeon(now)
-        out["byBand"] = self._by_band(now)
+        out["byDungeon"] = self._by_dungeon(ended)
+        out["byBand"] = self._by_band(ended)
         kinds = {}
-        for run in self.of_today("bg", now):
+        for run in ended["bg"]:
             row = kinds.setdefault(run.get("bg"), {"bg": run.get("bg"), "bgName": run.get("bgName"), "matches": 0, "alliance": 0, "horde": 0})
             row["matches"] += 1
             if run.get("winner") in ("alliance", "horde"):
@@ -121,10 +131,11 @@ class Runs:
         out["byBg"] = sorted(kinds.values(), key=lambda r: (-r["matches"], str(r["bgName"])))
         return out
 
-    def _by_dungeon(self, now):
+    @staticmethod
+    def _by_dungeon(ended):
         rows = {}
         for kind in ("real", "sim"):
-            for run in self.of_today(kind, now):
+            for run in ended[kind]:
                 key = run.get("map") if kind == "real" else run.get("dungeon")
                 row = rows.setdefault(key, {"map": key, "dungeonName": run.get("dungeonName"), "runs": 0, "cleared": 0, "wipes": 0, "sim": 0, "times": []})
                 if kind == "sim":
@@ -140,10 +151,11 @@ class Runs:
             row["medianS"], row["bestS"] = (times[len(times) // 2], times[0]) if times else (None, None)
         return sorted(rows.values(), key=lambda r: (-r["runs"], -r["sim"], str(r["dungeonName"])))
 
-    def _by_band(self, now):
+    @staticmethod
+    def _by_band(ended):
         rows = {}
         for kind in ("real", "sim"):
-            for run in self.of_today(kind, now):
+            for run in ended[kind]:
                 if not (run.get("level") or 0) > 0:
                     continue
                 band = min(7, (run["level"] - 1) // 10)

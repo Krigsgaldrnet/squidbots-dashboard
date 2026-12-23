@@ -39,7 +39,7 @@ def day_extra(out):
     return extra
 
 
-RAID_NAMES = {409: "Molten Core", 309: "Zul'Gurub"}
+RAID_NAMES = {409: "Molten Core", 309: "Zul'Gurub", 249: "Onyxia's Lair", 469: "Blackwing Lair"}
 
 
 def local_midnight(now):
@@ -433,7 +433,20 @@ class Vivant:
                 "real": out["world"].get("groups") if world_on else None, "worldOn": world_on,
                 "sim": out["monde"].get("dungeon_sim") if monde_on else None,
                 "bg": out["monde"].get("bg_sim") if monde_on else None, "mondeOn": monde_on, "dc": dc or [],
-                "raids": week}
+                "raids": self._raid_plan(week, out["monde"].get("raid_sim") if monde_on else None)}
+
+    def _raid_plan(self, week, plan):
+        """The week's raids with the evenings they are meant for ("days", 0 = Monday) and their hour, from monde.json "raid_sim"
+        (null when off): the raids open and not switched off (bots 0), those that did not go yet too. Without it, `week` as it is."""
+        if not isinstance(plan, dict):
+            return week
+        raids = {r["map"]: dict(r) for r in (week or {}).get("raids") or []}
+        for r in plan.get("raids") or []:
+            days = sorted({d for d in r.get("days") or [] if d in range(7)})
+            if r.get("open") and r.get("bots") and days:
+                name = (self.dbc.text("Map", r["map"], 5) if self.dbc else "") or RAID_NAMES.get(r["map"], "")
+                raids.setdefault(r["map"], {"map": r["map"], "alliance": 0, "horde": 0, "last": None, "tonight": False, "name": name})["days"] = days
+        return dict(week or {}, raids=sorted(raids.values(), key=lambda r: r["map"], reverse=True), hour=plan.get("hour"))
 
     def _written_runs(self, now):
         """Today's simulated dungeons and battlegrounds from CoA World's own table, one line each once finished
@@ -474,6 +487,7 @@ class Vivant:
                        "bands": [{"from": r[1], "online": r[2], "offline": r[3]} for r in rows]}
                 try:        # the rerolls grown to 60 and replaced; a table without the column has no such figure
                     out["recycled"] = int(self.query("SELECT MAX(recycled) FROM %s WHERE at = %d" % (table, rows[0][0]))[0][0])
+                    out["recycledDay"] = int(self.query("SELECT COUNT(*) FROM %s_reroll WHERE guid > 0 AND retired >= %d" % (table, local_midnight(now)))[0][0])
                 except Exception:  # noqa: BLE001
                     pass
         except Exception:  # noqa: BLE001  a version before it, or a realm where it is off

@@ -184,7 +184,7 @@ class Armory:
     def _pvp_origins(self, gear, events):
         """PvP vendors' pieces, alike before and after CoA Bots 3.6.1 (which notes an honor purchase "honor" and a gold
         one at a battleground's reputation "vendor"): a piece or an equip event of source "vendor" whose item only PvP
-        vendors sell becomes "pvpvendor" ("conquest" when it asks for arena points only); one with no origin (green or better) "pvplikely", a guess the page says is
+        vendors sell becomes "pvpvendor" ("conquest" when it asks for arena points only, and never as a guess: no such vendor stands in the world); one with no origin (green or better) "pvplikely", a guess the page says is
         one (the simulated battlegrounds put such pieces on with no note before 3.6.1). "honor" stays as it is."""
         def wanted(origin, quality, entry):
             return entry and (origin == "vendor" or (origin in ("unknown", "") and quality >= 2))
@@ -197,7 +197,7 @@ class Armory:
         for thing, key in pieces:
             if thing["entry"] in pvp:
                 noted = thing[key] == "vendor"
-                thing[key] = ("conquest" if noted else "conquestlikely") if pvp[thing["entry"]] == "conquest" else "pvpvendor" if noted else "pvplikely"
+                thing[key] = ("conquest" if noted else thing[key]) if pvp[thing["entry"]] == "conquest" else "pvpvendor" if noted else "pvplikely"
 
     def _pvp_sold(self, entries):
         """{entry: "honor" or "conquest"}, the entries among `entries` that a vendor sells for PvP: for honor or arena points (npc_vendor.ExtendedCost,

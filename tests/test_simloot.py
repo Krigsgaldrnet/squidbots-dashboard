@@ -91,15 +91,27 @@ class RaidWeek(unittest.TestCase):
         raid = old._raid_week(now)["raids"][0]
         self.assertEqual((raid["alliance"], "groups" in raid), (40, False))
 
+    def test_planned_evenings(self):
+        v = self.make({})
+        plan = {"hour": 21, "raids": [{"map": 409, "bots": 10, "days": [2, 0], "open": True}, {"map": 309, "bots": 10, "days": [0, 1, 2, 3, 4, 5, 6], "open": True},
+                                      {"map": 249, "bots": 0, "days": [1], "open": True}, {"map": 469, "bots": 20, "days": [1], "open": False}]}
+        week = {"raids": [{"map": 409, "alliance": 10, "horde": 9, "last": None, "tonight": True, "name": "Molten Core"}], "runs60": {}, "simJoined": 0}
+        out = v._raid_plan(week, plan)
+        self.assertEqual([(r["map"], r["alliance"], r["days"], r["name"]) for r in out["raids"]],
+                         [(409, 10, [0, 2], "Molten Core"), (309, 0, [0, 1, 2, 3, 4, 5, 6], "Zul'Gurub")])
+        self.assertEqual((out["hour"], "days" in week["raids"][0]), (21, False))
+        self.assertIs(v._raid_plan(week, None), week)
+        self.assertEqual(len(v._raid_plan(None, plan)["raids"]), 2)
+
     def test_recycled(self):
         lines = {"SELECT at, level_min": [(5000, 1, 10, 4, 30), (5000, 60, 90, 8, 30)], "MAX(made)": [(20,)]}
-        v = self.make(dict(lines, **{"MAX(recycled)": [("7",)]}))
+        v = self.make(dict(lines, **{"MAX(recycled)": [("7",)], "_reroll WHERE guid > 0": [("2",)]}))
         v.people = (0, None)
-        out = v._people(10_000)
-        self.assertEqual((out["made"], out["madeDay"], out["recycled"]), (30, 10, 7))
+        out = v._people(1_800_000_000)
+        self.assertEqual((out["made"], out["madeDay"], out["recycled"], out["recycledDay"]), (30, 10, 7, 2))
         v = self.make(lines)                                                                    # a table without the column
         v.people = (0, None)
-        out = v._people(10_000)
+        out = v._people(1_800_000_000)
         self.assertEqual((out["made"], "recycled" in out), (30, False))
 
     def test_skipped_bosses(self):

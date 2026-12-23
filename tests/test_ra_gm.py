@@ -836,7 +836,7 @@ class PvpVendorGuessTest(unittest.TestCase):
                   {"kind": "equip", "entry": 19513, "quality": 3, "source": ""},
                   {"kind": "enchant", "entry": 20047, "quality": 3, "source": "vendor"}]
         sheet._pvp_origins(gear, events)
-        self.assertEqual([p["origin"] for p in gear], ["pvpvendor", "pvplikely", "vendor", "honor", "unknown", "conquest", "conquestlikely"])
+        self.assertEqual([p["origin"] for p in gear], ["pvpvendor", "pvplikely", "vendor", "honor", "unknown", "conquest", "unknown"])
         self.assertEqual([e["source"] for e in events], ["pvpvendor", "pvplikely", "vendor"])
 
     def test_no_vendor_table(self):

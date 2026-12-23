@@ -13,7 +13,7 @@ import re
 import threading
 import time
 
-from webapp import dbc, enchanters, gear, trail
+from webapp import dbc, enchanters, gear, runs, trail
 
 TOPICS = ("world", "economy", "monde")
 MAJOR = 1           # schema version this page understands: squidbot.<topic>/1
@@ -70,6 +70,7 @@ class Vivant:
         self.dbc = dbc.Tables(dbc_dir) if dbc_dir else None     # Map.dbc: the dungeons' names
         self.loot = (None, None)    # ((mtime, size) of BotLoot.log, its finds named)
         self.simloot = (0, [])      # (when read, the simulated dungeons' finds): coa_item_origin, read again every 5 min
+        self.people = (0, None)       # (when read, CoA World's count of the bots by level): read again every 5 min
         self.raidsim = (0, None)      # (when read, CoA Bots 3.6.0 evening raids and level 60 runs): counts, read again every 5 min
         self.journal = LootJournal(ctx.file("vivant-loot.json"))    # the finds kept, read on from where it stopped
         self.trail = trail.ItemTrail(ctx.file("vivant-trail.json"))   # what became of each epic (CoA Economy 3.4)
@@ -85,6 +86,7 @@ class Vivant:
             self.history = json.load(open(self.history_file, encoding="utf-8"))
         except (OSError, ValueError):
             self.history = []
+        self.runs = runs.Runs(ctx.file("runs.json"))     # the day's runs, across the world's restarts
         self.demo = demo            # made-up figures for a missing file: the dashboard's test realm only
         # Tick and bots online, a point per 5 min over 6 h, kept on disk so a restart of the dashboard keeps the curves.
         self.world_file = ctx.file("vivant-world.json")
@@ -228,6 +230,20 @@ class Vivant:
         self.cache[topic] = (key, answer)
         return answer
 
+    def tally(self):
+        """The day's runs without a visitor (stats_loop, every 5 min): have the modules write for a moment, take in what
+        they wrote. The last 8 runs of each list and the counts since the world's start are all they keep."""
+        with self.lock:
+            self._watch(("world", "monde"))
+            now, world, monde = time.time(), self._read("world"), self._read("monde")
+            self._note_runs(world, monde, now)
+            return any(d and d.get("at") and now - float(d["at"]) < 60 for d in (world, monde))     # written since we look
+
+    def _note_runs(self, world, monde, now):
+        fresh = lambda d: d if d and not d.get("error") else {}     # noqa: E731
+        world, monde = fresh(world), fresh(monde)
+        self.runs.note(now, real=world.get("groups"), sim=monde.get("dungeon_sim"), bg=monde.get("bg_sim"))
+
     def get(self):
         with self.lock:
             now = time.time()
@@ -278,6 +294,7 @@ class Vivant:
             out["buys"] = self._auction_buys()
             self.gear.extra = lambda: day_extra(out)
             out["gear"] = self.gear.get(now, start=self._files_fresh(out, now))
+            out["people"] = self._people(now)
             if now - self.hourly[0] >= 300:
                 self.hourly = (now, dict(hourly_lines(self.ctx.coa_log) or {}, storeStatistics=self._store_statistics()))
             out["hourly"] = self.hourly[1] or {}
@@ -403,15 +420,44 @@ class Vivant:
                 return _demo_groups(now)
             out["missing"].append("groups")
             return {}
-        return {"real": out["world"].get("groups") if world_on else None, "worldOn": world_on,
+        world, monde = out["world"] if world_on else None, out["monde"] if monde_on else None
+        self._note_runs(world, monde, now)
+        week = self._raid_week(now)
+        # A battleground or an arena by the map's own type (Map.dbc field 2: 3 or 4): a new one needs no list here.
+        for zones in ((world or {}).get("zones"), ((world or {}).get("everyone") or {}).get("zones")) if self.dbc else ():
+            for zone in zones or []:
+                if self.dbc.has("Map"):
+                    zone["pvp"] = self.dbc.get("Map", zone.get("map"), 2) in (3, 4)
+        return {"day": self.runs.today(now, (week or {}).get("simJoined")),
+                "real": out["world"].get("groups") if world_on else None, "worldOn": world_on,
                 "sim": out["monde"].get("dungeon_sim") if monde_on else None,
                 "bg": out["monde"].get("bg_sim") if monde_on else None, "mondeOn": monde_on, "dc": dc or [],
-                "raids": self._raid_week(now)}
+                "raids": week}
+
+    def _people(self, now):
+        """CoA World's hourly count of the random bots by level, online and in reserve, and how many characters it made anew
+        since the start (characters.coa_world_population). Read every 5 min at most; None without the table or a line."""
+        if not self.query or now - self.people[0] < 300:
+            return self.people[1]
+        out = None
+        try:
+            table = self.ctx.db["characters"] + ".coa_world_population"
+            rows = [[int(v) for v in row] for row in self.query(
+                "SELECT at, level_min, online, offline, made FROM {t} WHERE at = (SELECT MAX(at) FROM {t}) ORDER BY level_min".format(t=table))]
+            if rows:
+                before = self.query("SELECT MAX(made) FROM %s WHERE at <= %d" % (table, rows[0][0] - 86400))
+                made = before[0][0] if before and before[0] else None
+                out = {"at": rows[0][0], "made": max(r[4] for r in rows), "madeDay": None if made in (None, "NULL", "") else max(r[4] for r in rows) - int(made),
+                       "bands": [{"from": r[1], "online": r[2], "offline": r[3]} for r in rows]}
+        except Exception:  # noqa: BLE001  a version before it, or a realm where it is off
+            out = None
+        self.people = (now, out)
+        return out
 
     def _raid_week(self, now):
         """CoA Bots 3.6.0's evening raids and level 60 runs, counts only (no name): this week's raiders of each raid by side
-        (characters.coa_world_raid_sim: guid 0 is the raid's own row, its last evening), and how many level 60 bots made
-        1, 2 or 3 simulated runs today (coa_world_sim_daily). Read every 5 min at most; None without the tables (before 3.6.0)."""
+        (characters.coa_world_raid_sim: guid 0 is the raid's own row, its last evening), how many level 60 bots made
+        1, 2 or 3 simulated runs today, and how many times a bot of any level finished one (coa_world_sim_daily has them all). Read every 5 min at most; None without the tables (before 3.6.0)."""
         if not self.query or now - self.raidsim[0] < 300:
             return self.raidsim[1]
         out = None
@@ -434,13 +480,16 @@ class Vivant:
                 r["last"] = day_date(day) if day else None
                 r["tonight"] = day == today
             runs = {"1": 0, "2": 0, "3": 0}
-            for count, bots in self.query("SELECT runs, COUNT(*) FROM {c}.coa_world_sim_daily WHERE day = {d} GROUP BY runs".format(c=c, d=int(sim_day))):
-                if int(count) > 0:
+            joined = 0
+            for count, bots, top in self.query("SELECT s.runs, COUNT(*), IFNULL(c.level, 0) >= 60 FROM {c}.coa_world_sim_daily s LEFT JOIN {c}.characters c "
+                                               "ON c.guid = s.guid WHERE s.day = {d} GROUP BY 1, 3".format(c=c, d=int(sim_day))):
+                joined += int(count) * int(bots)
+                if int(count) > 0 and int(top):
                     key = str(min(3, int(count)))
                     runs[key] += int(bots)
             for r in raids.values():
                 r["name"] = (self.dbc.text("Map", r["map"], 5) if self.dbc else "") or RAID_NAMES.get(r["map"], "")
-            out = {"raids": sorted(raids.values(), key=lambda r: r["map"], reverse=True), "runs60": runs}
+            out = {"raids": sorted(raids.values(), key=lambda r: r["map"], reverse=True), "runs60": runs, "simJoined": joined}
         except Exception:  # noqa: BLE001  before CoA Bots 3.6.0: no table, no card
             out = None
         self.raidsim = (now, out)

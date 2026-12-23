@@ -832,7 +832,9 @@ def mysql(query):
     undecodable. errors="replace" is the net: a byte that is still not UTF-8 shows as a mark, the page still shows."""
     exe, login = mysql_login()
     charset = [] if any(o.startswith("--default-character-set") for o in login) else ["--default-character-set=utf8mb4"]
-    out = subprocess.run([exe] + login + charset + ["-N", "-B", "-e", query], stdin=subprocess.DEVNULL,
+    # Windows refuses a command line over 32,767 characters: a long question goes in by the standard input.
+    long = len(query) > 20000
+    out = subprocess.run([exe] + login + charset + ["-N", "-B"] + ([] if long else ["-e", query]), **({"input": query} if long else {"stdin": subprocess.DEVNULL}),
                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
     if out.returncode:
         raise RuntimeError(mysql_error(out.stderr, out.returncode))
@@ -1295,9 +1297,21 @@ class Pvp:
             if out.returncode:
                 lines = (out.stderr or out.stdout).strip().splitlines()
                 raise RuntimeError(lines[-1] if lines else "pvp_build.py: code %d" % out.returncode)
-            return open(self.path, "rb").read()
+            return self.named(open(self.path, "rb").read())
         except Exception as error:
             return json.dumps({"error": str(error)}).encode("utf-8")
+
+
+    def named(self, body):
+        """The battlegrounds the page has no word for, named by the game's own list (BattlemasterList.dbc, field 11)."""
+        if b'"type_' not in body:
+            return body
+        data = json.loads(body)
+        for period in data["bg"].values():
+            for key, row in period.items():
+                if key.startswith("type_") and self.ctx.vivant.dbc:
+                    row["nom"] = self.ctx.vivant.dbc.text("BattlemasterList", row["type"], 11) or None
+        return json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
 # ---------------------------------------------------------------- realms
@@ -1817,8 +1831,16 @@ def survey_loop():
 
 def stats_loop():
     """A point of the curves every HISTORY_EVERY, page open or not: "today and yesterday" and the stuck bots need them all."""
+    tallied = {}
     while not SURVEY_STOP.wait(60):
         for ctx in CONTEXTS:
+            # Asked for one minute, read the next: the modules write only while somebody looks.
+            if not ctx.realm.disabled and MONITOR.state(ctx.realm.key).get("running") and time.time() - tallied.get(ctx.realm.key, 0) >= 240:
+                try:
+                    if ctx.vivant.tally():
+                        tallied[ctx.realm.key] = time.time()
+                except Exception as error:  # noqa: BLE001
+                    print("Runs of %s not counted:" % ctx.realm.key, error, flush=True)
             history = ctx.stats.history
             if ctx.realm.disabled or SURVEY_STOP.is_set() or (history and time.time() - history[-1]["ts"] < HISTORY_EVERY) \
                     or not MONITOR.state(ctx.realm.key).get("running"):

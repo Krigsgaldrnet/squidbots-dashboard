@@ -119,10 +119,11 @@ class SilentDatabaseTest(unittest.TestCase):
 
 class UnattendedTest(unittest.TestCase):
     def test_a_point_without_a_visitor(self):
-        asked = []
+        asked, tallied = [], []
 
         def realm(key, history, disabled=False):
             return types.SimpleNamespace(realm=types.SimpleNamespace(key=key, disabled=disabled),
+                                         vivant=types.SimpleNamespace(tally=lambda: tallied.append(key)),
                                          stats=types.SimpleNamespace(history=history, get=lambda: asked.append(key)))
         rounds = [False, True]
         old = squidbots.CONTEXTS, squidbots.MONITOR, squidbots.SURVEY_STOP
@@ -135,6 +136,21 @@ class UnattendedTest(unittest.TestCase):
         finally:
             squidbots.CONTEXTS, squidbots.MONITOR, squidbots.SURVEY_STOP = old
         self.assertEqual(asked, ["due", "new"])
+        self.assertEqual(tallied, ["due", "new", "fresh"])      # the day's runs, on every realm whose world runs
+
+
+class DaysTest(unittest.TestCase):
+    def test_the_games_after_the_last_survey_count(self):
+        from webapp import gear
+        g = gear.Gear.__new__(gear.Gear)
+        now = time.time()
+        today = time.strftime("%Y-%m-%d", time.localtime(now))
+        g.last = {"days": [{"day": "2026-01-01", "bg": 40}, {"day": "2026-01-02", "bg": 60}, {"day": "2026-01-03", "bg": 5}]}
+        g.extra = None
+        kept = g._keep({"at": now, "bands": [], "bgToday": 3, "bgDays": {"2026-01-01": 12, "2026-01-02": 64, today: 3}})
+        # raised when games came later, never lowered (the base drops its oldest day), a day without a line kept
+        self.assertEqual([d["bg"] for d in kept["days"]], [40, 64, 5, 3])
+        self.assertNotIn("bgDays", kept)
 
 
 class AnswersTest(unittest.TestCase):

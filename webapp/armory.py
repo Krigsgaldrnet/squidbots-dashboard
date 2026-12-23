@@ -375,8 +375,14 @@ class Armory:
                 "GROUP BY ci.guid HAVING COUNT(*) >= %s".format(c=self.chars, w=self.world), (TOP_WORN,))]
             points = self.dbc.has("Achievement")
             earned = {}
-            for g, a in self.rows("SELECT guid, achievement FROM {c}.character_achievement".format(c=self.chars)):
-                earned[_int(g)] = earned.get(_int(g), 0) + (self.dbc.get("Achievement", _int(a), 39) if points else 1)
+            # Added up by the database: a line per character, not one per achievement (hundreds of thousands).
+            worth, table = {}, "{c}.character_achievement".format(c=self.chars)
+            for (a,) in self.rows("SELECT DISTINCT achievement FROM " + table) if points else ():
+                worth.setdefault(self.dbc.get("Achievement", _int(a), 39), []).append(_int(a))
+            value = "CASE %s ELSE 0 END" % " ".join("WHEN achievement IN (%s) THEN %d" % (",".join(map(str, ids)), p)
+                                                    for p, ids in sorted(worth.items()) if p) if any(worth) else "0" if points else "1"
+            for g, total in self.rows("SELECT guid, SUM(" + value + ") FROM " + table + " GROUP BY guid"):
+                earned[_int(g)] = _int(total)
             ranked = {"itemLevel": sorted(levels, key=lambda p: -p[1]), "achievements": sorted(earned.items(), key=lambda p: -p[1])}
             wanted = {}
             for key, rows in ranked.items():

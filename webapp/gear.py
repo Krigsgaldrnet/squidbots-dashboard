@@ -147,9 +147,10 @@ class Gear:
             "SELECT MAX(level) FROM {characters}.characters WHERE totaltime > 0").format(**db))
         out["maxLevel"] = int(top[0][0]) if top and top[0] and top[0][0] not in (None, "NULL", "") else None
         try:            # kept only with Battleground.StoreStatistics.Enable = 1; an older base may not have the table
-            played = self._timed("battlegrounds today", (
-                "SELECT COUNT(*) FROM {characters}.pvpstats_battlegrounds WHERE date >= CURDATE()").format(**db))
-            out["bgToday"] = int(played[0][0]) if played else 0
+            played = self._timed("battlegrounds per day", (
+                "SELECT DATE(date), COUNT(*), DATE(date) = CURDATE() FROM {characters}.pvpstats_battlegrounds GROUP BY 1, 3").format(**db))
+            out["bgDays"] = {str(day): int(count) for day, count, *_ in played}
+            out["bgToday"] = sum(int(count) for _, count, today, *_ in played if str(today) == "1")
         except Exception as error:  # noqa: BLE001
             out["bgToday"] = None
             self.say("Gear survey (%s): battlegrounds today failed: %s" % (self.ctx.realm.key, error), flush=True)
@@ -168,6 +169,10 @@ class Gear:
             pass
         point.update({k: why[k] for k in ("world_at", "economy_at", "waited", "reason") if (why or {}).get(k) is not None})
         days.append(point)
+        # The games after a day's last survey were lost to its point: every day counted again. Never lowered: the base drops
+        # its oldest day little by little (CoaLive.PvpStatsKeepDays).
+        played = survey.pop("bgDays", None) or {}
+        days = [dict(d, bg=max(d.get("bg") or 0, played[d["day"]])) if d.get("day") in played else d for d in days]
         # When the highest level was first reached: the survey that first saw it (to the hour).
         since = self.last.get("maxSince")
         if survey.get("maxLevel") is not None and survey["maxLevel"] != self.last.get("maxLevel"):

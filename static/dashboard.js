@@ -51,7 +51,7 @@ const WORDS = {
     navPvp: "PvP",
     pvpLoading: "Reading the battlegrounds and arenas…", loading: "Loading…",
     pvpError: "The PvP figures could not be read: ",
-    pvpBgTitle: "Battlegrounds", pvpBgSub: "games and wins per side",
+    pvpBgTitle: "Battlegrounds", pvpBgSub: "games really fought and wins per side; the simulated ones are in Groups & dungeons",
     pvpArenaTitle: "Arenas", pvpArenaSub: "rated fights, skirmishes not counted",
     pvpTeamsTitle: "Top arena teams", pvpTeamsSub: "rating now, games of the season",
     pvpMarksTitle: "High Risk and War Mode", pvpMarksSub: "characters marked now, and their games",
@@ -189,7 +189,7 @@ const WORDS = {
     navPvp: "JcJ",
     pvpLoading: "Lecture des champs de bataille et des arènes…", loading: "Chargement…",
     pvpError: "Les chiffres JcJ n'ont pas pu être lus : ",
-    pvpBgTitle: "Champs de bataille", pvpBgSub: "parties et victoires par camp",
+    pvpBgTitle: "Champs de bataille", pvpBgSub: "parties réellement jouées et victoires par camp ; les simulées sont dans Groupes et donjons",
     pvpArenaTitle: "Arènes", pvpArenaSub: "combats cotés, escarmouches non comptées",
     pvpTeamsTitle: "Meilleures équipes d'arène", pvpTeamsSub: "cote actuelle, parties de la saison",
     pvpMarksTitle: "High Risk et War Mode", pvpMarksSub: "personnages marqués maintenant, et leurs parties",
@@ -1078,12 +1078,14 @@ function renderPvp() {
     + n(h) + "</span>";
   // Every battleground of the list has its line, even at 0 games; a winter version counts in the line of the one it copies
   // (tools/pvp_build.py, BG_TYPES).
-  const bgRows = ["warsong", "arathi", "alterac", "oeil", "akhen"].map(key => {
+  // Any other type played comes after them, with the name the game gives it.
+  const bgKeys = ["warsong", "arathi", "alterac", "oeil", "akhen"];
+  const bgRows = bgKeys.concat(Object.keys(bg).filter(k => k !== "tous" && !bgKeys.includes(k))).map(key => {
     const b = bg[key] || {}, v = b.victoires || {}, k = b.coups_fatals || {};
     const objectives = (b.objectifs || []).map(o => esc(W.pvpObjectives[o.cle] || o.cle) + " "
       + vs(o.alliance, o.horde)).join("<br>");
     const winter = b.hiver ? '<br><span class="meta">' + esc(W.pvpWinter.replace("{n}", n(b.hiver))) + "</span>" : "";
-    return "<tr><td>" + esc(W.pvpTypes[key]) + '</td><td class="r">' + n(b.parties) + winter + "</td><td>"
+    return "<tr><td>" + esc(W.pvpTypes[key] || b.nom || "#" + b.type) + '</td><td class="r">' + n(b.parties) + winter + "</td><td>"
       + (b.parties ? sides(v.alliance || 0, v.horde || 0) + '<span class="meta">' + vs(v.alliance, v.horde) + "</span>" : "–")
       + '</td><td class="r">' + vs(k.alliance, k.horde) + '</td><td class="meta">' + (objectives || "–") + "</td></tr>";
   }).join("");

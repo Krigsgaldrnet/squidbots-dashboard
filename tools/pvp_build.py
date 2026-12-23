@@ -243,6 +243,9 @@ def bilan_par_type(parties, joueurs_par_bg):
     """Une ligne par clé de BG_CLES : les parties de tous les types qui y mènent (une version d'hiver dans la ligne de
     celle qu'elle copie)."""
     out = {t: bilan_bg([g for g in parties if BG_TYPES.get(g[2]) == t], joueurs_par_bg, t) for t in BG_CLES}
+    # Tout autre type joué a sa ligne aussi, sous son numéro (BattlemasterList.dbc, d'où la page tire son nom).
+    for n in sorted({g[2] for g in parties} - set(BG_TYPES)):
+        out["type_%d" % n] = dict(bilan_bg([g for g in parties if g[2] == n], joueurs_par_bg, None), type=n)
     for t in out:
         out[t]["hiver"] = sum(g[3] if isinstance(g[3], int) else 1 for g in parties
                               if g[2] in BG_HIVER and BG_TYPES.get(g[2]) == t)

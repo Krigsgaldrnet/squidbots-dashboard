@@ -56,6 +56,11 @@ class BattlegroundTypes(unittest.TestCase):
         self.assertEqual({k: v["hiver"] for k, v in b.items()},
                          {"warsong": 1, "arathi": 1, "alterac": 0, "akhen": 0, "oeil": 0})
 
+    def test_a_type_without_a_name_here_has_its_line(self):
+        b = pvp_build.bilan_par_type([(1, 1, 30, 4), (2, 0, 2, 1)], {1: [joueur(True, 1, 1, [0] * 5)]})
+        self.assertEqual((b["type_30"]["parties"], b["type_30"]["type"], b["warsong"]["parties"]), (4, 30, 1))
+        self.assertEqual(b["type_30"]["objectifs"], [])
+
     def test_zero_game_line(self):
         b = pvp_build.bilan_bg([], {}, "akhen")
         self.assertEqual(b["parties"], 0)
@@ -64,7 +69,7 @@ class BattlegroundTypes(unittest.TestCase):
     def test_page_has_a_line_and_both_labels_for_each_type(self):
         with open(os.path.join(HERE, "static", "dashboard.js"), encoding="utf-8") as f:
             js = f.read()
-        lignes = re.search(r"const bgRows = \[([^\]]*)\]", js).group(1)
+        lignes = re.search(r"const bgKeys = \[([^\]]*)\]", js).group(1)
         for cle in pvp_build.BG_CLES:
             self.assertIn('"%s"' % cle, lignes)
             self.assertEqual(len(re.findall(r"\b%s: \"" % cle, js)), 2, cle)   # English and French

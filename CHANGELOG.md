@@ -3,6 +3,12 @@
 ## 3.7.0 (not released)
 
 - **Bots by level, day by day** (Living world): how many bots are level 1-20, 21-40, 41-59 and 60, one point a day over 90 days, with their share and the change over a week, and a word when almost none are left at the low levels. The days already kept show at once; those before this version show 41-60 together. Every daily curve now places its days by date, so a day without a point leaves its gap.
+- **Dungeons and battlegrounds of the day survive a restart of the world**: the world counts from its start and lists its last 8 only, so an evening restart showed a day of 0. The dashboard now keeps the counts and every finished run for the day, by dungeon, by level band and by battleground. When it missed some, the simulated dungeons show the least number the database proves (≥).
+- **Battlegrounds right now**: the winter maps were missing from the page's list, which said "nobody" with 50 bots inside. The page now asks the game's own map list, and any type of battleground has its line on the PvP page.
+- **Battlegrounds day by day**: the games after the evening's last survey are no longer lost.
+- **Level 60 bots and their simulated runs**: the bots below 60 no longer count.
+- **The day in one sentence** at the top of Living world, and **New blood**: the bots by level, online and in reserve, on the realms where characters start again at level 1.
+- **Armory tops**: the achievement points are added up by the database.
 - **PvP page**: the games are counted by the database instead of being loaded one player line at a time: a month of simulated battlegrounds (3 million lines) no longer fills the memory. The figures are the same.
 - **Stuck bots**: only the bots that stayed online at every reading for 2 hours without a point of experience; a bot that had just logged in counted before.
 - **Curves without a visitor**: a point is written every 10 minutes while the world runs, page open or not, so "today and yesterday" has its yesterday.

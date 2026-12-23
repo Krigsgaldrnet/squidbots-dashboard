@@ -185,9 +185,10 @@ class Armory:
         """PvP vendors' pieces, alike before and after CoA Bots 3.6.1 (which notes an honor purchase "honor" and a gold
         one at a battleground's reputation "vendor"): a piece or an equip event of source "vendor" whose item only PvP
         vendors sell becomes "pvpvendor" ("conquest" when it asks for arena points only, and never as a guess: no such vendor stands in the world); one with no origin (green or better) "pvplikely", a guess the page says is
-        one (the simulated battlegrounds put such pieces on with no note before 3.6.1). "honor" stays as it is."""
+        one (the simulated battlegrounds put such pieces on with no note before 3.6.1). "honor" stays as it is, but for a
+        piece that asks for arena points only: CoA Bots 3.7.0 notes the bots' arena purchases "honor" too."""
         def wanted(origin, quality, entry):
-            return entry and (origin == "vendor" or (origin in ("unknown", "") and quality >= 2))
+            return entry and (origin in ("vendor", "honor") or (origin in ("unknown", "") and quality >= 2))
         pieces = [(p, "origin") for p in gear if wanted(p.get("origin"), p.get("quality", 0), p.get("entry"))]
         pieces += [(e, "source") for e in events
                    if e.get("kind") == "equip" and wanted(e.get("source"), e.get("quality", 0), e.get("entry"))]
@@ -196,7 +197,9 @@ class Armory:
         pvp = self._pvp_sold({thing["entry"] for thing, _ in pieces})
         for thing, key in pieces:
             if thing["entry"] in pvp:
-                noted = thing[key] == "vendor"
+                if thing[key] == "honor" and pvp[thing["entry"]] != "conquest":
+                    continue
+                noted = thing[key] in ("vendor", "honor")
                 thing[key] = ("conquest" if noted else thing[key]) if pvp[thing["entry"]] == "conquest" else "pvpvendor" if noted else "pvplikely"
 
     def _pvp_sold(self, entries):
@@ -204,7 +207,7 @@ class Armory:
         its ItemExtendedCost.dbc row asking honor (field 1) or arena points (field 2); marks of honor may come with
         them), or for gold at a battleground's reputation (item_template.RequiredReputationFaction: League of Arathor,
         Defilers, Frostwolf, Stormpike, Warsong Outriders, Silverwing Sentinels). Without ItemExtendedCost.dbc only
-        the reputation counts. "conquest": for arena points only (CoA's name for them, item 43307). {} on any error."""
+        the reputation counts. "conquest": at every vendor for arena points only (CoA's name for them, item 43307). {} on any error."""
         wanted = sorted(e for e in entries if e)
         if not wanted:
             return {}
@@ -218,7 +221,7 @@ class Armory:
         for item, cost, faction in rows:
             item, cost, faction = _int(item), _int(cost), _int(faction)
             honor, arena = (self.dbc.get("ItemExtendedCost", cost, field) for field in (1, 2)) if cost else (0, 0)
-            if faction in BATTLEGROUND_FACTIONS or (honor and not arena):
+            if faction in BATTLEGROUND_FACTIONS or honor:
                 found[item] = "honor"
             elif arena:
                 found.setdefault(item, "conquest")

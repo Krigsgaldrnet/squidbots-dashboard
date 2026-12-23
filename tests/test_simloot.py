@@ -66,7 +66,7 @@ class RaidWeek(unittest.TestCase):
                        "guid = 0": [(409, today), (309, today - 3)],
                        "coa_world_sim_daily": [(1, 40, 1), (2, 25, 1), (3, 9, 1), (4, 1, 1), (2, 30, 0)]})
         out = v._raid_week(now)
-        self.assertTrue(all("COUNT(" in q or "guid = 0" in q for q in v.asked))
+        self.assertTrue(all("COUNT(*)" in q or "guid = 0" in q or "kind = 3" in q for q in v.asked))
         mc = [r for r in out["raids"] if r["map"] == 409][0]
         self.assertEqual((mc["alliance"], mc["horde"], mc["tonight"], mc["name"]), (12, 10, True, "Molten Core"))
         zg = [r for r in out["raids"] if r["map"] == 309][0]
@@ -81,9 +81,13 @@ class RaidWeek(unittest.TestCase):
     def test_groups_of_a_side(self):
         now = 1_800_000_000
         today = vivant.sim_days(now)[0]
-        v = self.make({"DISTINCT squad": [(409, 0, 2), (409, 1, 1)], "guid > 0": [(409, 0, 40, today), (409, 1, 20, today)]})
-        self.assertEqual(v._raid_week(now)["raids"][0]["groups"], {"alliance": 2, "horde": 1})
-        old = self.make({"DISTINCT squad": None, "guid > 0": [(409, 0, 40, today)]})          # no such column: None fails as the error does
+        v = self.make({"kind = 3": [(409, now - 86400, 20, 0), (409, now, 20, 0), (409, now + 60, 18, 0), (409, now, 0, 20)],
+                       "guid > 0": [(409, 0, 58, today), (409, 1, 20, today)]})
+        raid = v._raid_week(now)["raids"][0]
+        self.assertEqual((raid["groups"], len(raid["nights"])), ({"alliance": 2, "horde": 1}, 2))
+        alone = self.make({"kind = 3": [(469, now, 20, 0)]})._raid_week(now)["raids"][0]      # written before its raiders' rows are read
+        self.assertEqual((alone["map"], alone["tonight"], alone["last"]), (469, True, vivant.day_date(today)))
+        old = self.make({"kind = 3": None, "guid > 0": [(409, 0, 40, today)]})                # no table yet: None fails as the error does
         raid = old._raid_week(now)["raids"][0]
         self.assertEqual((raid["alliance"], "groups" in raid), (40, False))
 

@@ -502,16 +502,23 @@ class Vivant:
             for mapid, day in self.query("SELECT map, day FROM {c}.coa_world_raid_sim WHERE guid = 0".format(c=c)):
                 r = raids.setdefault(int(mapid), new(int(mapid)))
                 r["day"] = max(r.get("day", 0), int(day))
-            try:            # how many groups of a side went, on a server that numbers them (squad)
-                for mapid, team, squads in self.query("SELECT map, team, COUNT(DISTINCT squad) FROM {c}.coa_world_raid_sim WHERE guid > 0 "
-                                                      "AND week = {w} GROUP BY map, team".format(c=c, w=int(week))):
-                    raids[int(mapid)].setdefault("groups", {})["horde" if int(team) == 1 else "alliance"] = int(squads)
+            try:            # coa_world_run, kind 3: a line per group and side, at = its start. No table before the first run ends
+                nights = {}
+                monday = local_midnight(now) - (today + 3) % 7 * 86400
+                for mapid, at, alliance, horde in self.query("SELECT map, at, alliance, horde FROM {c}.coa_world_run WHERE kind = 3 "
+                                                             "AND at >= {m}".format(c=c, m=int(monday))):
+                    night = nights.setdefault(int(mapid), {}).setdefault(time.strftime("%Y-%m-%d", time.localtime(int(at))), {"alliance": 0, "horde": 0})
+                    night["alliance"] += int(alliance) > 0
+                    night["horde"] += int(horde) > 0
+                for mapid, by_day in nights.items():
+                    r = raids.setdefault(mapid, new(mapid))
+                    r["nights"], r["groups"] = sorted(by_day), by_day[max(by_day)]      # the groups of the last evening
             except Exception:  # noqa: BLE001
                 pass
             for r in raids.values():
                 day = r.pop("day", 0)
-                r["last"] = day_date(day) if day else None
-                r["tonight"] = day == today
+                r["last"] = max([day_date(day)] * bool(day) + r.get("nights", []), default=None)
+                r["tonight"] = r["last"] == day_date(today)
             runs = {"1": 0, "2": 0, "3": 0}
             joined = 0
             for count, bots, top in self.query("SELECT s.runs, COUNT(*), IFNULL(c.level, 0) >= 60 FROM {c}.coa_world_sim_daily s LEFT JOIN {c}.characters c "

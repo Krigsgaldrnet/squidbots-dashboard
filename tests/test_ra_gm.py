@@ -817,25 +817,26 @@ class PvpVendorGuessTest(unittest.TestCase):
             return [("20047", "0", "509"), ("16483", "2425", "0"), ("33661", "2426", "0"), ("40000", "2500", "0")]
         sheet = armory.Armory.__new__(armory.Armory)
         sheet.query, sheet.world, sheet.dbc = query, "w", Costs()
-        self.assertEqual(sheet._pvp_sold({20047, 16483, 33661, 40000, 0}), {20047, 16483, 33661})
+        self.assertEqual(sheet._pvp_sold({20047, 16483, 33661, 40000, 0}), {20047: "honor", 16483: "honor", 33661: "conquest"})
         self.assertIn("v.item IN (16483, 20047, 33661, 40000)", asked[0])
-        self.assertEqual(sheet._pvp_sold(set()), set())
+        self.assertEqual(sheet._pvp_sold(set()), {})
         self.assertEqual(len(asked), 1)
 
     def test_origins_before_and_after_the_honor_source(self):
         from webapp import armory
         sheet = armory.Armory.__new__(armory.Armory)
-        sheet._pvp_sold = lambda entries: {20047, 19513} & set(entries)
+        sheet._pvp_sold = lambda entries: {k: v for k, v in {20047: "honor", 19513: "honor", 33661: "conquest"}.items() if k in entries}
         gear = [{"entry": 20047, "quality": 3, "origin": "vendor"},     # 3.6.1: bought for gold at a BG reputation
                 {"entry": 19513, "quality": 3, "origin": "unknown"},    # before 3.6.1: no note
                 {"entry": 2589, "quality": 2, "origin": "vendor"},      # an ordinary vendor
                 {"entry": 16483, "quality": 3, "origin": "honor"},      # 3.6.1: bought for honor
-                {"entry": 19513, "quality": 1, "origin": "unknown"}]    # white: not tracked
+                {"entry": 19513, "quality": 1, "origin": "unknown"},    # white: not tracked
+                {"entry": 33661, "quality": 4, "origin": "vendor"}, {"entry": 33661, "quality": 4, "origin": "unknown"}]    # arena points only
         events = [{"kind": "equip", "entry": 20047, "quality": 3, "source": "vendor"},
                   {"kind": "equip", "entry": 19513, "quality": 3, "source": ""},
                   {"kind": "enchant", "entry": 20047, "quality": 3, "source": "vendor"}]
         sheet._pvp_origins(gear, events)
-        self.assertEqual([p["origin"] for p in gear], ["pvpvendor", "pvplikely", "vendor", "honor", "unknown"])
+        self.assertEqual([p["origin"] for p in gear], ["pvpvendor", "pvplikely", "vendor", "honor", "unknown", "conquest", "conquestlikely"])
         self.assertEqual([e["source"] for e in events], ["pvpvendor", "pvplikely", "vendor"])
 
     def test_no_vendor_table(self):
@@ -845,7 +846,7 @@ class PvpVendorGuessTest(unittest.TestCase):
             raise RuntimeError("no table")
         sheet = armory.Armory.__new__(armory.Armory)
         sheet.query, sheet.world, sheet.dbc = query, "w", None
-        self.assertEqual(sheet._pvp_sold({20047}), set())
+        self.assertEqual(sheet._pvp_sold({20047}), {})
 
 
 class ItemEventTest(unittest.TestCase):

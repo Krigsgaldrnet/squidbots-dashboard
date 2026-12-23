@@ -19,12 +19,13 @@ const ARMORY_WORDS = {
     loading: "Loading…", failed: "The dashboard did not answer.", level: "Level",
     backToSearch: "← Search the armory", copyLink: "Copy link", linkCopied: "Link copied",
     avgItemLevel: "Average item level", empty: "Empty", itemLevel: n => "Item level " + n,
-    origin: { self: "Self-craft", crafted: "Crafted", unknown: "Origin unknown", untracked: "Not tracked", honor: "Honor vendor", pvpvendor: "Honor vendor", pvplikely: "Honor vendor", loot: "Looted", quest: "Quest reward", vendor: "Bought from a vendor",
+    origin: { self: "Self-craft", crafted: "Crafted", unknown: "Origin unknown", untracked: "Not tracked", honor: "Honor vendor", pvpvendor: "Honor vendor", pvplikely: "Honor vendor", conquest: "Conquest vendor", conquestlikely: "Conquest vendor", loot: "Looted", quest: "Quest reward", vendor: "Bought from a vendor",
       auction: "Auction House (AH)", trade: "Traded", mail: "Received by mail", craft: "Crafted", start: "Starting gear", dungeonsim: "Dungeon loot", dungeon: "Dungeon loot", raid: "Raid loot", raidsim: "Raid loot", guildbank: "Guild bank", gift: "Gift from an alt", invasion: "Invasion reward", selfcraft: "Self-craft" }, craftedBy: n => "Crafted by " + n, giftFrom: n => "Gift from " + n, enchantedBy: n => "Enchanted by " + n,
     enchanting: "Enchanter", enchSkill: n => "Enchanting " + n, enchFormulas: "Formulas no trainer teaches", enchNoFormula: "None yet: only the trainers' formulas.",
     enchOrders: "Last orders served", enchNoOrder: "No order served yet.", enchFor: (e, item, who) => e + " on " + item + " for " + who,
     pvpLikelyHelp: "Origin not recorded: only PvP vendors sell this piece (honor, arena or a battleground's reputation).",
-    originHelp: "Origin: CoA Bots 3.3 notes where a green or better piece came from when it is put on; white and grey pieces are not tracked, and a piece with no note shows “Origin unknown”, or “Honor vendor” when only PvP vendors sell it (then a guess, as its tooltip says).",
+    arenaRating: (k, r, w, g) => k + " arena: " + r + " (" + w + " won of " + g + ")",
+    originHelp: "Origin: CoA Bots 3.3 notes where a green or better piece came from when it is put on; white and grey pieces are not tracked, and a piece with no note shows “Origin unknown”, or “Honor vendor” or “Conquest vendor” (arena points) when only PvP vendors sell it (then a guess, as its tooltip says).",
     enchanted: (n, m) => n + " of " + m + " pieces enchanted", enchantedMark: "Enchanted",
     requires: n => "Requires level " + n, armorValue: n => n + " Armor", damageRange: (a, b) => a + " - " + b + " Damage",
     speed: n => "Speed " + n, dps: n => "(" + n + " damage per second)",
@@ -72,12 +73,13 @@ const ARMORY_WORDS = {
     loading: "Chargement…", failed: "Le dashboard n'a pas répondu.", level: "Niveau",
     backToSearch: "← Chercher dans l'armurerie", copyLink: "Copier le lien", linkCopied: "Lien copié",
     avgItemLevel: "Niveau d'objet moyen", empty: "Vide", itemLevel: n => "Niveau d'objet " + n,
-    origin: { self: "Fabriqué par lui-même", crafted: "Fabriqué", unknown: "Origine inconnue", untracked: "Non suivi", honor: "Marchand d’honneur", pvpvendor: "Marchand d’honneur", pvplikely: "Marchand d’honneur", loot: "Butin", quest: "Récompense de quête", vendor: "Acheté à un marchand",
+    origin: { self: "Fabriqué par lui-même", crafted: "Fabriqué", unknown: "Origine inconnue", untracked: "Non suivi", honor: "Marchand d’honneur", pvpvendor: "Marchand d’honneur", pvplikely: "Marchand d’honneur", conquest: "Marchand de conquête", conquestlikely: "Marchand de conquête", loot: "Butin", quest: "Récompense de quête", vendor: "Acheté à un marchand",
       auction: "Hôtel des ventes (HV)", trade: "Échangé", mail: "Reçu par courrier", craft: "Fabriqué", start: "Équipement de départ", dungeonsim: "Butin de donjon", dungeon: "Butin de donjon", raid: "Butin de raid", raidsim: "Butin de raid", guildbank: "Banque de guilde", gift: "Don d’un autre personnage", invasion: "Récompense d’invasion", selfcraft: "Fabriqué par lui-même" }, craftedBy: n => "Fabriqué par " + n, giftFrom: n => "Don de " + n, enchantedBy: n => "Enchanté par " + n,
     enchanting: "Enchanteur", enchSkill: n => "Enchantement " + n, enchFormulas: "Formules qu’aucun entraîneur n’enseigne", enchNoFormula: "Aucune pour l’instant : seulement celles des entraîneurs.",
     enchOrders: "Dernières commandes servies", enchNoOrder: "Aucune commande servie pour l’instant.", enchFor: (e, item, who) => e + " sur " + item + " pour " + who,
     pvpLikelyHelp: "Provenance non notée : seuls les marchands JcJ vendent cette pièce (honneur, arène ou réputation d’un champ de bataille).",
-    originHelp: "Provenance : CoA Bots 3.3 note d’où vient une pièce verte ou mieux quand elle est équipée ; les pièces blanches et grises ne sont pas suivies, et une pièce sans note dit « Origine inconnue », ou « Marchand d’honneur » quand seuls les marchands JcJ la vendent (une supposition alors, comme le dit son infobulle).",
+    arenaRating: (k, r, w, g) => "Arène " + k + " : " + r + " (" + w + " gagnées sur " + g + ")",
+    originHelp: "Provenance : CoA Bots 3.3 note d’où vient une pièce verte ou mieux quand elle est équipée ; les pièces blanches et grises ne sont pas suivies, et une pièce sans note dit « Origine inconnue », ou « Marchand d’honneur » ou « Marchand de conquête » (points d’arène) quand seuls les marchands JcJ la vendent (une supposition alors, comme le dit son infobulle).",
     enchanted: (n, m) => n + " pièce" + (n > 1 ? "s" : "") + " enchantée" + (n > 1 ? "s" : "") + " sur " + m, enchantedMark: "Enchanté",
     requires: n => "Niveau " + n + " requis", armorValue: n => "Armure : " + n,
     damageRange: (a, b) => "Dégâts : " + a + " - " + b, speed: n => "Vitesse " + n, dps: n => "(" + n + " dégâts par seconde)",
@@ -319,10 +321,12 @@ async function renderCharacter(name, popup) {
 
   host.innerHTML = back + notes
     + '<div class="sheet-head"><span class="sheet-crest">' + esc(data.name.slice(0, 1)) + '</span><div class="sheet-who">'
-      + '<h2 class="sheet-name">' + esc(data.name) + (data.bot ? ' <span class="badge">' + esc(words.bot) + "</span>" : "") + "</h2>"
+      + '<h2 class="sheet-name">' + esc(data.title ? data.title.replace("%s", data.name) : data.name) + (data.bot ? ' <span class="badge">' + esc(words.bot) + "</span>" : "") + "</h2>"
       + '<div class="meta">' + factionDot(data.faction) + esc(words.level) + " " + data.level + " · " + characterLine(data)
       + (data.guild ? " · &lt;" + esc(data.guild) + "&gt;" : "") + (data.hours === undefined ? "" : " · " + esc(words.hoursPlayed(num(data.hours))))
-      + (data.bot && data.zone ? " · " + esc(data.zone) : "") + "</div>" + '<div class="meta">' + enchantedLine + "</div></div>"
+      + (data.bot && data.zone ? " · " + esc(data.zone) : "") + "</div>"
+      + (Object.keys(data.arena || {}).length ? '<div class="meta">' + ["1v1", "2v2", "3v3"].filter(k => data.arena[k]).map(k => esc(words.arenaRating(k, num(data.arena[k].rating), num(data.arena[k].wins), num(data.arena[k].games)))).join(" · ") + "</div>" : "")
+      + '<div class="meta">' + enchantedLine + "</div></div>"
       + '<div class="sheet-ilvl"><b>' + data.itemLevel + "</b><span>" + esc(words.avgItemLevel) + "</span></div>"
       + (popup ? '<a class="btn small" href="#armory/' + esc(encodeURIComponent(data.name)) + '" data-sheet-page>'
         + esc(words.fullPage) + "</a>"
@@ -423,7 +427,7 @@ function itemTipHtml(piece, slotWord) {
   for (const gem of piece.gems) lines.push('<div class="tip-gem">◆ ' + esc(gem) + "</div>");
   if (piece.requiredLevel > 1) lines.push("<div>" + esc(words.requires(piece.requiredLevel)) + "</div>");
   if (piece.origin) lines.push('<div class="tip-origin">' + esc(originWord(piece, words)) + "</div>");
-  if (piece.origin === "pvplikely" && words.pvpLikelyHelp) lines.push('<div class="meta">' + esc(words.pvpLikelyHelp) + "</div>");
+  if ((piece.origin === "pvplikely" || piece.origin === "conquestlikely") && words.pvpLikelyHelp) lines.push('<div class="meta">' + esc(words.pvpLikelyHelp) + "</div>");
   return lines.join("");
 }
 

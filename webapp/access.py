@@ -274,7 +274,8 @@ class Access:
 # ---- what a visitor's armory shows: chosen key by key, so that a new one stays private until it is listed
 ANYONE = ("name", "race", "class", "spec", "level", "faction", "guild", "bot")
 # Achievements: shown to visitors too (the user, 05/12: « oui vue des hauts fait pour les visiteurs je valide »).
-SHEET = ANYONE + ("gear", "itemLevel", "stats", "names", "icons", "achievements")
+SHEET = ANYONE + ("gear", "itemLevel", "stats", "names", "icons", "achievements", "title", "arena")
+STAR = ("value", "games", "wins", "kills", "title", "honorPieces", "conquestPieces")     # the PvP tops
 BOT_ONLY = ("online", "zone", "hours", "skills")
 PIECE_DROP = ("giver", "crafter", "enchantedBy", "originDetail")     # these may name someone
 
@@ -290,8 +291,11 @@ def public_armory(payload, players=True):
     """/api/armory or /api/armory/character for a visitor; None when the character is not shown."""
     if "every" in payload and "unit" in payload:               # the front page's tops (a sheet has itemLevel and achievements too)
         keep = lambda rows: [dict(public_character(c), value=c["value"]) for c in rows if players or c.get("bot")]  # noqa: E731
+        star = lambda c: dict(public_character(c), **{k: c[k] for k in STAR if k in c})     # noqa: E731
+        pvp = {key: {kind: [star(c) for c in rows if players or c.get("bot")] if players or kind != "players" else [] for kind, rows in lists.items()}
+               for key, lists in (payload.get("pvp") or {}).items()}
         return dict({key: {kind: keep(rows) if players or kind != "players" else [] for kind, rows in payload[key].items()}
-                     for key in ("itemLevel", "achievements")}, at=payload["at"], every=payload["every"], unit=payload["unit"])
+                     for key in ("itemLevel", "achievements")}, pvp=pvp, at=payload["at"], every=payload["every"], unit=payload["unit"])
     if "characters" in payload:
         return {"characters": [public_character(c) for c in payload["characters"] if players or c.get("bot")]}
     if not players and not payload.get("bot"):

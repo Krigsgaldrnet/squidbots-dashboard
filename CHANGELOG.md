@@ -8,6 +8,8 @@
 - **Battlegrounds day by day**: the games after the evening's last survey are no longer lost.
 - **Level 60 bots and their simulated runs**: the bots below 60 no longer count.
 - **The day in one sentence** at the top of Living world, and **New blood**: the bots by level, online and in reserve, on the realms where characters start again at level 1.
+- **PvP stars**: the PvP page shows who won the most battlegrounds and the best arena ratings (1v1, 2v2, 3v3), with their title and the PvP pieces they wear; an armory sheet shows the title and the arena ratings. The cards show once there are games to count.
+- **Conquest vendor**: in the armory, a piece sold for arena points only now says so, apart from "Honor vendor".
 - The bots stuck "since" an hour are those stuck **at some point** since then, not now: the label says it. The PvP page no longer says "Journals are off" when only the players' chat is.
 - **Armory tops**: the achievement points are added up by the database.
 - **PvP page**: the games are counted by the database instead of being loaded one player line at a time: a month of simulated battlegrounds (3 million lines) no longer fills the memory. The figures are the same.

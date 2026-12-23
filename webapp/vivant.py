@@ -28,31 +28,14 @@ RAMP_SHARE = .95    # the bots are "all in" from 95 % of the number asked for...
 RAMP_AFTER = 300    # ...and the tick is counted from 5 minutes later (the user, 09/11: ignore the start-up)
 
 
-def percentile_levels(bots):
-    """world.json leveling.bots (bots per level, level 1 first) -> {"p10", "p50", "p90"} levels, or {} when empty."""
-    total = sum(bots or [])
-    if not total:
-        return {}
-    out, run = {}, 0
-    marks = [(0.1, "p10"), (0.5, "p50"), (0.9, "p90")]
-    for level, count in enumerate(bots, 1):
-        run += count
-        while marks and run >= total * marks[0][0]:
-            out[marks.pop(0)[1]] = level
-    return out
-
-
 def day_extra(out):
-    """What the daily point keeps besides the equipment: the bots' gold (economy.json, real only) and the level
-    percentiles of the random bots (world.json leveling), for curves longer than the files' own history."""
+    """What the daily point keeps besides the survey: the bots' gold (economy.json, real only). The levels come from the
+    survey itself (gear.level_spread): world.json counts the bots that never played too."""
     demo = out.get("demo") or []
     extra = {}
     economy = out.get("economy") or {}
     if "economy" not in demo and economy.get("gold_bots") is not None:
         extra["gold"] = economy["gold_bots"]
-    leveling = (out.get("world") or {}).get("leveling") if "world" not in demo else None
-    if leveling:
-        extra.update(percentile_levels(leveling.get("bots")))
     return extra
 
 

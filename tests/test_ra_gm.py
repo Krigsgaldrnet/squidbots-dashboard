@@ -627,14 +627,17 @@ class GearTest(unittest.TestCase):
 
     def test_daily_point_keeps_gold_levels_and_battlegrounds(self):
         from webapp import gear, vivant
-        self.assertEqual(vivant.percentile_levels([5, 0, 3, 2]), {"p10": 1, "p50": 1, "p90": 4})
-        self.assertEqual(vivant.percentile_levels([]), {})
+        self.assertEqual(gear.level_spread({1: 5, 3: 3, 4: 2}), {"to20": 10, "to40": 0, "to59": 0, "cap": 0, "p10": 1, "p50": 1, "p90": 4})
+        self.assertEqual(gear.level_spread({20: 1, 21: 1, 40: 1, 41: 1, 59: 1, 60: 5}),
+                         {"to20": 1, "to40": 2, "to59": 2, "cap": 5, "p10": 20, "p50": 59, "p90": 60})
+        self.assertEqual(gear.level_spread({}), {"to20": 0, "to40": 0, "to59": 0, "cap": 0})
         out = {"demo": [], "economy": {"gold_bots": 123456}, "world": {"leveling": {"bots": [0, 10]}}}
-        self.assertEqual(vivant.day_extra(out), {"gold": 123456, "p10": 2, "p50": 2, "p90": 2})
+        self.assertEqual(vivant.day_extra(out), {"gold": 123456})
         self.assertEqual(vivant.day_extra(dict(out, demo=["economy", "world"])), {})
         g = gear.Gear.__new__(gear.Gear)
         g.last, g.extra = {}, lambda: {"gold": 5, "p50": None}
-        kept = g._keep({"at": 1000, "bands": [], "bgToday": 7, "maxLevel": 40})
+        kept = g._keep({"at": 1000, "bands": [], "bgToday": 7, "maxLevel": 40, "spread": {"to20": 3}})
+        self.assertEqual(kept["days"][0]["spread"], {"to20": 3})
         self.assertEqual({k: kept["days"][0].get(k) for k in ("bg", "maxLevel", "gold", "p50")}, {"bg": 7, "maxLevel": 40, "gold": 5, "p50": None})
 
     def test_gold_one_value_a_day_for_90_days(self):
@@ -679,7 +682,7 @@ class GearTest(unittest.TestCase):
             time.sleep(0.05)
         got = survey.get()
         self.assertIsNone(got["error"])
-        self.assertEqual((got["bands"][0]["ilvl"], len(got["days"]), len(asked)), (10.0, 1, 6))
+        self.assertEqual((got["bands"][0]["ilvl"], len(got["days"]), len(asked)), (10.0, 1, 7))
         # the gold query's rows (guid, money): the fake answers ("0", "2", ...), so character 0 has 2 copper today
         self.assertEqual([v for _, v in survey.gold_of(0)], [2])
         self.assertTrue(os.path.exists(realm.file("vivant-gold.json")))

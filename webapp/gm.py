@@ -161,6 +161,23 @@ ACTIONS = ("announce", "notify", "saveall", "kick", "revive", "unstuck", "telepo
 REFUSED = re.compile(r"(not found|no such|^no open|incorrect|wrong|syntax|unknown|does not exist|doesn't exist|can't|cannot)", re.I)
 
 
+ACCOUNT_OF = re.compile(r"\baccount (?:set gmlevel |create )?(?!(?:create|set)\b)([A-Za-z0-9_]+)")
+
+
+def hide_account(entry):
+    """A journal line for a GM who does not see the players' account names (below level 3): the name out of the command
+    and of the server's answer."""
+    if entry.get("action") not in ("ban", "unban", "gmlevel", "newaccount"):
+        return entry
+    entry, names = dict(entry), set()
+    for found in ACCOUNT_OF.finditer(str(entry.get("command") or "")):
+        names.add(found.group(1))
+    for key in ("command", "answer"):
+        for name in names:
+            entry[key] = re.sub(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(name), "***", str(entry.get(key) or ""), flags=re.I)
+    return entry
+
+
 class Gm:
     def __init__(self, root, query, journal):
         self.root, self.query, self.journal = root, query, journal

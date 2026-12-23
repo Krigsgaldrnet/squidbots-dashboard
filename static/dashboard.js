@@ -107,6 +107,10 @@ const WORDS = {
     settingsTitle: "Bot settings", reload: "Reload", applyChanges: "Apply changes",
     online: n => n + " bots online", stopped: "server stopped", unreachable: "page unreachable",
     updated: at => "updated at " + at,
+    offlineTitle: "The game server is not reachable.", offlineShort: "Live figures are unavailable.",
+    offlineSettings: "Live figures are unavailable, but bot settings can still be changed: the configuration files are read when the server starts, so edits made now apply at the next start.",
+    dbSilent: "The database did not answer.", dbSilentSince: at => "The figures below are those of " + at + "; the page tries again by itself.",
+    dbSilentWait: "The world is running; the figures come as soon as the database answers.",
     figBots: "Bots online", figBotsFoot: n => "of " + n + " characters",
     figLevel: "Average level", figLevelFoot: n => "best: " + n,
     figKills: "Mobs killed", figKillsFoot: n => n + " per hour",
@@ -126,7 +130,7 @@ const WORDS = {
     watchTitle: "Watch post", watchSub: "what deserves a look",
     watchDead: "Dead right now", watchStuck: "Stuck bots", watchCrashes: "Crashes 24 h",
     watchNoJournal: "Watch journal not configured.", watchQuiet: "No incident: no crash, no freeze.",
-    stuckLine: (h, names) => "Not a single point of experience in " + h + " h: " + names,
+    stuckLine: (h, names) => "Online for " + h + " h without a single point of experience: " + names,
     levelsTitle: "Level spread", levelsSub: "bots online now",
     xpTitle: "Best experience gains", xpSpan: h => "over the last " + h + " hours", xpMeasuring: "measuring",
     xpWait: "First reading under way: the ranking starts after an hour of play.",
@@ -241,6 +245,10 @@ const WORDS = {
     settingsTitle: "Réglages des bots", reload: "Recharger", applyChanges: "Appliquer",
     online: n => n + " bots en ligne", stopped: "serveur arrêté", unreachable: "page injoignable",
     updated: at => "mis à jour à " + at,
+    offlineTitle: "Le serveur de jeu est injoignable.", offlineShort: "Pas de chiffres en direct.",
+    offlineSettings: "Pas de chiffres en direct, mais les réglages des bots restent modifiables : les fichiers de configuration sont lus au démarrage du serveur, un changement fait maintenant s'applique donc au prochain démarrage.",
+    dbSilent: "La base de données n'a pas répondu.", dbSilentSince: at => "Les chiffres ci-dessous datent de " + at + " ; la page réessaie toute seule.",
+    dbSilentWait: "Le monde tourne ; les chiffres arrivent dès que la base répond.",
     figBots: "Bots en ligne", figBotsFoot: n => "sur " + n + " personnages",
     figLevel: "Niveau moyen", figLevelFoot: n => "meilleur : " + n,
     figKills: "Monstres tués", figKillsFoot: n => n + " par heure",
@@ -261,7 +269,7 @@ const WORDS = {
     watchDead: "Morts à cet instant", watchStuck: "Bots bloqués", watchCrashes: "Plantages 24 h",
     watchNoJournal: "Journal de surveillance non configuré.",
     watchQuiet: "Aucun incident : ni plantage, ni blocage.",
-    stuckLine: (h, names) => "Pas un point d'expérience depuis " + h + " h : " + names,
+    stuckLine: (h, names) => "En ligne depuis " + h + " h sans un point d'expérience : " + names,
     levelsTitle: "Répartition des niveaux", levelsSub: "bots connectés",
     xpTitle: "Meilleurs gains d'expérience", xpSpan: h => "sur les " + h + " dernières heures",
     xpMeasuring: "mesure en cours",
@@ -890,7 +898,7 @@ function renderWatch(data) {
       '">' + esc(cell[1] === undefined ? "-" : cell[1]) + "</div>"));
   }
 
-  const span = (data.xpRate || {}).hours;
+  const span = watch.stuckHours || 2;
   const names = document.getElementById("stuckNames");
   names.innerHTML = (watch.stuckNames && watch.stuckNames.length)
     ? '<p class="meta" style="margin:10px 0 0">' + esc(W.stuckLine(one(span),
@@ -2355,9 +2363,13 @@ document.getElementById("recipes").addEventListener("click", event => {
 function renderOffline(data) {
   const banner = document.getElementById("offlineBanner");
   banner.hidden = false;
-  banner.innerHTML = "<strong>The game server is not reachable.</strong> Live figures are unavailable"
-    + (PUBLIC ? "." : ", but bot settings can still be changed: the configuration files are "
-      + "read when the server starts, so edits made now apply at the next start.");
+  const up = (data.server || {}).running;        // the world runs, its database is silent: nothing is stopped
+  banner.innerHTML = "<strong>" + esc(up ? W.dbSilent : W.offlineTitle) + "</strong> " + esc(up ? W.dbSilentWait : PUBLIC ? W.offlineShort : W.offlineSettings);
+  if (up) {
+    document.getElementById("stateText").textContent = W.dbSilent;
+    document.getElementById("stateDot").className = "dot live";
+    return;
+  }
   document.getElementById("stateText").textContent = W.stopped;
   document.getElementById("stateDot").className = "dot off";
   document.getElementById("updatedPill").textContent = W.updated("-");
@@ -2374,8 +2386,11 @@ async function refresh() {
   try {
     const answer = await fetch(realmFile(API) + (PUBLIC ? "?t=" + Date.now() : ""), { cache: "no-store" });
     const data = await answer.json();
-    if (data && data.error) { renderOffline(data); document.getElementById("firstLoad").hidden = true; return; }
-    document.getElementById("offlineBanner").hidden = true;
+    const silent = data && data.error;
+    if (silent && !(data.totals && (data.server || {}).running)) { renderOffline(data); document.getElementById("firstLoad").hidden = true; return; }
+    const banner = document.getElementById("offlineBanner");
+    banner.hidden = !silent;
+    if (silent) banner.innerHTML = "<strong>" + esc(W.dbSilent) + "</strong> " + esc(W.dbSilentSince(data.generatedAt || "-"));
     render(data);
     renderMap(data);
   } catch (error) {

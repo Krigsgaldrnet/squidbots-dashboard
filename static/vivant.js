@@ -8,7 +8,12 @@ const VIVANT_WORDS = {
     tabs: { population: "Population", monde: "World life", economy: "Economy", enchanters: "Enchanters", equipment: "Equipment", groups: "Groups & dungeons", loot: "General loot", health: "Health & journal" },
     journal: "Journal", details: "Details", settingsLike: "Souls and surnames (settings of the realm)",
     lootAll: "All", lootWhere: { dungeon: "Dungeons", raid: "Raids", world: "World" }, lootMin: { 4: "Epic and better", 3: "Rare and better", 2: "Uncommon and better" },
-    lootWorld: "world", spreadOnStats: "The spread by level is on the Stats page.",
+    lootWorld: "world", spreadOnStats: "The bots online by level are on the Rankings page.",
+    spreadTitle: "Bots by level, day by day", spreadHelp: "The bots that have played at least once, online or not. One point a day, 90 days kept.",
+    spreadGroups: { to20: "Levels 1-20", to40: "Levels 21-40", to59: "Levels 41-59", cap: "Level 60" }, spreadMerged: "Levels 41-60",
+    spreadWeek: (n, days) => (n > 0 ? "+" : "") + num(n) + " in " + days + " days", spreadShare: p => p + " %",
+    spreadLow: p => "Only " + p + " % of them are level 20 or below: a new player meets few bots of their level.",
+    spreadSplit: day => "Before " + day + " the survey did not tell level 60 from 41-59: those days show both together.",
     capitalsTitle: "Capitals, last hour", capFloor: "Freed from the floor", capStill: "Standing still, moved", capCapped: "Over the hour's cap",
     capNoArrival: "No checked arrival", capZones: "Found in capitals", capOff: "City unstick is off: counted, not moved.", capNone: "No city squares line in CoaBots.log yet (once an hour).",
     buysTitle: "Auction-house buys: upgrades and bags", buysNone: "No buy noted yet: the bots write them with AiPlayerbot.CoaEconomy.BotAuctions.BuyLog = 1 (CoA Bots 3.2).",
@@ -35,7 +40,7 @@ const VIVANT_WORDS = {
     gearFail: e => "The survey failed: " + e, gearCurve: "Day by day, by band of levels", gearCurveWait: "One point a day: the curve starts on the second day.",
     gearMetric: { ilvl: "Average item level", empty: "Empty slots %", ench: "Enchanted pieces %" },
     goldDays: "Bots' gold, day by day (30 days)", bgDays: "Battlegrounds played, day by day (30 days, as of the day's last survey)",
-    levelDays: "Random bots' levels, day by day (30 days)",
+    levelDays: "Levels of the bots that have played, day by day (30 days)",
     gearNote: "Bots that have played at least once. Empty slots: of the 16 a bot is expected to fill (not the shirt, the off hand or the tabard). Self-made: items whose creator is the bot (CoA Bots' artisans sign what they make).",
     qualityNames: ["Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Artifact", "Heirloom"],
     allKinds: "All", noEvent: "Nothing in the journal yet.", eventsHelp: "The newest 10 lines of events.jsonl, written by the server as things happen (counts over the newest 200).",
@@ -47,7 +52,7 @@ const VIVANT_WORDS = {
     leveling: "XP catch-up", catchOn: "Catch-up on", catchOff: "Catch-up off (AiPlayerbot.CoaFreshStart.CatchUp.Enable = 0): the bots level at the normal pace.",
     frontIs: (lv, n) => "Players' front: level " + lv + " (median of " + n + " active players)", noFront: n => "No players' front: " + n + " active players, too few to set one.",
     surveyed: t => "counted " + t + " ago, every 10 minutes", byLevel: "Random bots by level (online or not)", pcts: (a, b, c) => "p10 " + a + " · p50 " + b + " · p90 " + c,
-    hourlyTitle: "Bots' levels and players' front, hour by hour", front: "Players' front", hourlyWait: "One point an hour: the curve starts after the second hour.",
+    hourlyTitle: "Bots' levels (those that never played too) and players' front, hour by hour", front: "Players' front", hourlyWait: "One point an hour: the curve starts after the second hour.",
     raid: "Capital raid", raidPhase: { gathering: "gathering", assault: "assault" }, raidLine: (a, d) => a + " attackers · " + d + " defenders",
     king: n => "leader at " + n + " % health", stepOf: (a, b) => "step " + a + "/" + b, assaultAt: "assault",
     realNow: "Real groups in instances", simNow: "Simulated dungeons", bgNow: "Battlegrounds and arenas", bgSimOff: "Simulated battlegrounds: off.", bgSimTitle: "Simulated",
@@ -105,7 +110,7 @@ const VIVANT_WORDS = {
     by: "by", forWhom: "for", profit: "profit", auctionsWeek: "Auctions, 48 h",
     runsToday: "Runs today", cleared: "Cleared", wipes: "Wipes", bossKills: "Bosses killed", running: "Running now",
     noRun: "No group in a dungeon right now.", dungeon: "Dungeon", runs: "Runs", median: "Median", best: "Best", started: "started",
-    bosses: "bosses", lastRuns: "Last runs", result: { clear: "cleared", wipe: "wiped", aborted: "aborted", setup_failed: "failed to start", left: "left" }, difficulty: ["", "heroic", "mythic"], perDungeon: "By dungeon", byBand: "Dungeons by level band (the group's average level): real runs, then simulated ones", band: "Levels",
+    bosses: "bosses", lastRuns: "Last runs", result: { clear: "cleared", wipe: "wiped", aborted: "aborted", setup_failed: "failed to start", left: "left" }, difficulty: ["", "heroic", "mythic"], perDungeon: "By dungeon", byBand: (real, sim) => "The last dungeons by level band (the group's average level): " + real + " real, " + sim + " simulated", band: "Levels",
     tick: "World tick", tickFoot: (p, m) => (p === null ? "" : "p95 " + p + " ms · ") + (m === null ? "" : "max " + m + " ms"), botsCpu: "Bots per tick", botsCpuFoot: p => "p95 " + p + " ms",
     build: "Snapshot cost", buildFoot: "on the world thread, all files", strategies: "Cost by strategy, microseconds per tick",
     stuckList: "Stuck bots", noStuck: "No bot is stuck.", since: "since", tickChart: "Tick (ms), 6 h", botsChart: "Bots online, 6 h", curveWait: "The curve draws itself as readings come in: a point every 5 minutes while this page is open.",
@@ -115,7 +120,12 @@ const VIVANT_WORDS = {
     tabs: { population: "Population", monde: "Vie du monde", economy: "Économie", enchanters: "Enchanteurs", equipment: "Équipement", groups: "Groupes et donjons", loot: "Butin général", health: "Santé et journal" },
     journal: "Journal", details: "Détails", settingsLike: "Âmes et noms de famille (réglages du royaume)",
     lootAll: "Tout", lootWhere: { dungeon: "Donjons", raid: "Raids", world: "Monde" }, lootMin: { 4: "Épique et mieux", 3: "Rare et mieux", 2: "Inhabituel et mieux" },
-    lootWorld: "monde", spreadOnStats: "La répartition par niveau est sur la page Stats.",
+    lootWorld: "monde", spreadOnStats: "Les bots en ligne par niveau sont sur la page Classements.",
+    spreadTitle: "Bots par niveau, jour par jour", spreadHelp: "Les bots qui ont joué au moins une fois, en ligne ou non. Un point par jour, gardé 90 jours.",
+    spreadGroups: { to20: "Niveaux 1-20", to40: "Niveaux 21-40", to59: "Niveaux 41-59", cap: "Niveau 60" }, spreadMerged: "Niveaux 41-60",
+    spreadWeek: (n, days) => (n > 0 ? "+" : "") + num(n) + " en " + days + " jours", spreadShare: p => String(p).replace(".", ",") + " %",
+    spreadLow: p => "Seulement " + String(p).replace(".", ",") + " % d’entre eux sont au niveau 20 ou moins : un joueur qui débute croise peu de bots de son niveau.",
+    spreadSplit: day => "Avant le " + day + ", le relevé ne séparait pas le niveau 60 des niveaux 41-59 : ces jours montrent les deux ensemble.",
     capitalsTitle: "Capitales, dernière heure", capFloor: "Sortis du sol", capStill: "Immobiles, déplacés", capCapped: "Au-delà du plafond de l’heure",
     capNoArrival: "Arrivée non vérifiée", capZones: "Trouvés en capitale", capOff: "Le déblocage en ville est coupé : compté, pas déplacé.", capNone: "Pas encore de ligne city squares dans CoaBots.log (une par heure).",
     buysTitle: "Achats à l’hôtel des ventes : améliorations et sacs", buysNone: "Aucun achat noté pour l’instant : les bots les écrivent avec AiPlayerbot.CoaEconomy.BotAuctions.BuyLog = 1 (CoA Bots 3.2).",
@@ -142,7 +152,7 @@ const VIVANT_WORDS = {
     gearFail: e => "Le relevé a échoué : " + e, gearCurve: "Jour par jour, par tranche de niveaux", gearCurveWait: "Un point par jour : la courbe commence le deuxième jour.",
     gearMetric: { ilvl: "Niveau d’objet moyen", empty: "Emplacements vides %", ench: "Pièces enchantées %" },
     goldDays: "Or des bots, jour par jour (30 jours)", bgDays: "Champs de bataille joués, jour par jour (30 jours, au dernier relevé du jour)",
-    levelDays: "Niveaux des bots aléatoires, jour par jour (30 jours)",
+    levelDays: "Niveaux des bots ayant déjà joué, jour par jour (30 jours)",
     gearNote: "Bots qui ont joué au moins une fois. Emplacements vides : parmi les 16 qu’un bot doit remplir (ni la chemise, ni la main gauche, ni le tabard). Fait soi-même : objets dont le créateur est le bot (les artisans de CoA Bots signent ce qu’ils fabriquent).",
     qualityNames: ["Médiocre", "Commun", "Inhabituel", "Rare", "Épique", "Légendaire", "Artefact", "Héritage"],
     allKinds: "Tout", noEvent: "Rien dans le journal pour l’instant.", eventsHelp: "Les 10 dernières lignes d’events.jsonl, écrites par le serveur au fil de l’eau (comptes sur les 200 dernières).",
@@ -154,7 +164,7 @@ const VIVANT_WORDS = {
     leveling: "Rattrapage d’XP", catchOn: "Rattrapage actif", catchOff: "Rattrapage coupé (AiPlayerbot.CoaFreshStart.CatchUp.Enable = 0) : les bots montent au rythme normal.",
     frontIs: (lv, n) => "Front des joueurs : niveau " + lv + " (médiane de " + n + " joueurs actifs)", noFront: n => "Pas de front des joueurs : " + n + " joueurs actifs, trop peu pour en fixer un.",
     surveyed: t => "compté il y a " + t + ", toutes les 10 minutes", byLevel: "Bots aléatoires par niveau (en ligne ou non)", pcts: (a, b, c) => "p10 " + a + " · p50 " + b + " · p90 " + c,
-    hourlyTitle: "Niveaux des bots et front des joueurs, heure par heure", front: "Front des joueurs", hourlyWait: "Un point par heure : la courbe commence après la deuxième heure.",
+    hourlyTitle: "Niveaux des bots (jamais connectés compris) et front des joueurs, heure par heure", front: "Front des joueurs", hourlyWait: "Un point par heure : la courbe commence après la deuxième heure.",
     raid: "Raid de capitale", raidPhase: { gathering: "rassemblement", assault: "assaut" }, raidLine: (a, d) => a + " attaquants · " + d + " défenseurs",
     king: n => "chef à " + n + " % de vie", stepOf: (a, b) => "étape " + a + "/" + b, assaultAt: "assaut",
     realNow: "Groupes réels en instance", simNow: "Donjons simulés", bgNow: "Champs de bataille et arènes", bgSimOff: "BG simulés : coupés.", bgSimTitle: "Simulés",
@@ -212,7 +222,7 @@ const VIVANT_WORDS = {
     by: "par", forWhom: "pour", profit: "bénéfice", auctionsWeek: "Enchères, 48 h",
     runsToday: "Runs du jour", cleared: "Terminés", wipes: "Wipes", bossKills: "Boss tués", running: "En cours",
     noRun: "Aucun groupe en donjon pour l'instant.", dungeon: "Donjon", runs: "Runs", median: "Médiane", best: "Record", started: "commencé",
-    bosses: "boss", lastRuns: "Derniers runs", result: { clear: "terminé", wipe: "wipe", aborted: "abandonné", setup_failed: "échec au départ", left: "quitté" }, difficulty: ["", "héroïque", "mythique"], perDungeon: "Par donjon", byBand: "Donjons par tranche de niveaux (niveau moyen du groupe) : courses réelles, puis simulées", band: "Niveaux",
+    bosses: "boss", lastRuns: "Derniers runs", result: { clear: "terminé", wipe: "wipe", aborted: "abandonné", setup_failed: "échec au départ", left: "quitté" }, difficulty: ["", "héroïque", "mythique"], perDungeon: "Par donjon", byBand: (real, sim) => "Derniers donjons par tranche de niveaux (niveau moyen du groupe) : " + real + " réels, " + sim + " simulés", band: "Niveaux",
     tick: "Tick du monde", tickFoot: (p, m) => (p === null ? "" : "p95 " + p + " ms · ") + (m === null ? "" : "max " + m + " ms"), botsCpu: "Bots par tick", botsCpuFoot: p => "p95 " + p + " ms",
     build: "Coût des snapshots", buildFoot: "sur le thread monde, tous fichiers", strategies: "Coût par stratégie, microsecondes par tick",
     stuckList: "Bots coincés", noStuck: "Aucun bot coincé.", since: "depuis", tickChart: "Tick (ms), 6 h", botsChart: "Bots en ligne, 6 h", curveWait: "La courbe se dessine au fil des relevés : un point toutes les 5 minutes tant que cette page est ouverte.",
@@ -320,11 +330,11 @@ function vivantPopulation(body, w) {
     // Where they are left (the user, 05/12: Overview shows the zones already). Most talkative beside What they do
     // (the user, 05/12: not worth a menu link of its own).
     '<section class="card"><h2>' + esc(W.chatTitle) + ' <span class="sub" id="chatSub"></span></h2><div class="talkers" id="chat"></div></section></div>' +
-    everyoneCard + '<div id="vvAfterEveryone"></div>' + levelingCard(w, d.leveling);
+    everyoneCard + spreadCard(w, (VIVANT.gear || {}).days) + '<div id="vvAfterEveryone"></div>' + levelingCard(w, d.leveling);
   if (typeof renderChat === "function") renderChat();
   if (d.leveling && document.getElementById("vvHourly")) levelCharts(w, d.leveling);
   dayLines(document.getElementById("vvLevelDays"), w, (VIVANT.gear || {}).days, [["p90", "var(--gold-bright)"], ["p50", "var(--gold)"], ["p10", "#c96b3a"]]
-    .map(l => ({ name: l[0], colour: l[1], get: p => p[l[0]] })), w.levelDays, 30);
+    .map(l => ({ name: l[0], colour: l[1], get: p => (p.spread || {})[l[0]] })), w.levelDays, 30);
   const caps = zones.filter(z => z.capital), capHost = document.getElementById("vvCaps");
   if (!caps.length) capHost.innerHTML = '<p class="empty">' + esc(w.noCapital) + "</p>";
   else splitBar(capHost, caps.map((z, i) => ({ label: z.name || "#" + z.zone, count: z.bots,
@@ -521,7 +531,7 @@ function vivantEconomy(body, w) {
 // Dungeon Clear's finished runs (runs.jsonl lines: camelCase, times in ms), newest first.
 function lastRunsCard(w, runs) {
   const label = r => esc(r.dungeonName || r.dungeon) + (r.difficulty ? ' <span class="meta">' + esc(w.difficulty[r.difficulty] || "") + "</span>" : "");
-  const rows = runs.map(r => "<tr><td>" + label(r) + '<div class="meta">' + esc((r.comp || []).map(c => c.name).concat(r.players || []).join(", ")) +
+  const rows = runs.map(r => "<tr><td>" + label(r) + '<div class="meta">' + esc([...new Set((r.comp || []).map(c => c.name).concat(r.players || []))].join(", ")) +
     (r.parts > 1 ? " · " + esc(w.parts(r.parts)) : "") + "</div></td><td>" + esc(w.result[r.result] || r.result) + ' <span class="meta">' + r.bossesKilled + "/" + r.bossesTotal +
     '</span></td><td class="r">' + duration(r.durationS) + '</td><td class="r">' + (r.wipes || 0) + '</td><td class="r meta">' + esc(ago(r.endedAtMs / 1000)) + "</td></tr>").join("");
   return '<section class="card"><h2>' + esc(w.lastRuns) + '</h2><div class="scroll"><table><tbody>' + rows + "</tbody></table></div></section>";
@@ -606,6 +616,58 @@ document.addEventListener("click", event => {
   renderVivant();
 });
 
+// Where the i-th daily point stands between the first and the last (0 to 1), by its date: a day without a point leaves a gap.
+function dayPlace(days) {
+  const time = i => Date.parse(days[i].day + "T00:00:00Z"), first = time(0), whole = time(days.length - 1) - first;
+  return i => whole > 0 ? (time(i) - first) / whole : 0;
+}
+
+// The bots by level over time, stacked: the user's question is whether the low levels go away. The days before 3.7.0 only
+// have bands of ten levels (bands[].band 4 and more: 41 to 60 together).
+const SPREAD_KEYS = ["to20", "to40", "to59", "cap"], SPREAD_COLORS = { to20: "#d3e5f5", to40: "#86b5dd", to59: "#4377ab", cap: "var(--gold)", merged: "#6c7d90" };
+function spreadOf(day) {
+  if (day.spread) return { day: day.day, split: true, to20: day.spread.to20 || 0, to40: day.spread.to40 || 0, to59: day.spread.to59 || 0, cap: day.spread.cap || 0 };
+  const sum = (from, to) => (day.bands || []).filter(b => b.band >= from && b.band <= to).reduce((n, b) => n + (b.bots || 0), 0);
+  return { day: day.day, split: false, to20: sum(0, 1), to40: sum(2, 3), to59: sum(4, 9), cap: 0 };
+}
+
+function spreadCard(w, all) {
+  const days = (all || []).map(spreadOf).filter(d => d.to20 + d.to40 + d.to59 + d.cap);
+  if (!days.length) return "";
+  const total = d => d.to20 + d.to40 + d.to59 + d.cap, last = days[days.length - 1];
+  const share = (n, d) => Math.round(n / Math.max(1, total(d)) * 1000) / 10;
+  const label = (d, k) => k === "to59" && !d.split ? w.spreadMerged : w.spreadGroups[k];
+  const keys = d => SPREAD_KEYS.filter(k => k !== "cap" || d.split);
+  // Against the point of a week ago, or the nearest before it; 41-59 and 60 only when that day told them apart too.
+  const ms = d => Date.parse(d.day + "T00:00:00Z"), then = days.filter(d => ms(last) - ms(d) >= 7 * 864e5).pop() || (days.length > 1 ? days[0] : null);
+  const figures = vivantFigures(keys(last).map(k => [label(last, k), num(last[k]), w.spreadShare(share(last[k], last)) +
+    (then && (k === "to20" || k === "to40" || then.split === last.split) ? " · " + w.spreadWeek(last[k] - then[k], Math.round((ms(last) - ms(then)) / 864e5)) : "")]));
+  const low = share(last.to20, last);
+  const head = '<section class="card"><h2>' + esc(w.spreadTitle) + '</h2><p class="meta">' + esc(w.spreadHelp) + "</p>" + figures +
+    (low < 5 ? '<p class="meta"><strong>' + esc(w.spreadLow(low)) + "</strong></p>" : "");
+  if (days.length < 2) return head + '<p class="empty">' + esc(w.gearCurveWait) + "</p></section>";
+  const W0 = 640, H0 = 220, L = 40, R = 8, T = 8, B = 22, hi = Math.max(...days.map(total)), at = dayPlace(days);
+  const x = i => L + (W0 - L - R) * at(i), y = v => T + (H0 - T - B) * (1 - v / hi);
+  const split = days.findIndex(d => d.split), every = days.map((d, i) => i);
+  const area = (on, low, high, colour) => on.length < 2 ? "" : '<path d="M' + on.map(i => x(i).toFixed(1) + " " + y(high(days[i])).toFixed(1)).join("L") + "L" +
+    on.slice().reverse().map(i => x(i).toFixed(1) + " " + y(low(days[i])).toFixed(1)).join("L") + 'Z" fill="' + colour + '" stroke="var(--panel, #14161c)" stroke-width="1"/>';
+  const two = d => d.to20 + d.to40, told = split < 0 ? [] : every.slice(split);
+  const areas = area(every, () => 0, d => d.to20, SPREAD_COLORS.to20) + area(every, d => d.to20, two, SPREAD_COLORS.to40) +
+    area(split < 0 ? every : every.slice(0, split + 1), two, total, SPREAD_COLORS.merged) +
+    area(told, two, d => two(d) + d.to59, SPREAD_COLORS.to59) + area(told, d => two(d) + d.to59, total, SPREAD_COLORS.cap);
+  const edge = i => i < 0 ? L : i >= days.length - 1 ? W0 - R : (x(i) + x(i + 1)) / 2;
+  const hovers = days.map((d, i) => '<rect class="spread-day" x="' + edge(i - 1).toFixed(1) + '" y="' + T + '" width="' + Math.max(1, edge(i) - edge(i - 1)).toFixed(1) + '" height="' + (H0 - T - B) +
+    '" fill="transparent"><title>' + esc(d.day + "\n" + keys(d).map(k => label(d, k) + " : " + num(d[k]) + " (" + w.spreadShare(share(d[k], d)) + ")").join("\n")) + "</title></rect>").join("");
+  const mixed = split > 0, key = (colour, text) => '<span style="color:' + colour + '">■</span> ' + esc(text);
+  return head + '<div class="chart"><svg viewBox="0 0 ' + W0 + " " + H0 + '" role="img" aria-label="' + esc(w.spreadTitle) + '" style="width:100%;height:auto">' +
+    [0, hi / 2, hi].map(v => '<line x1="' + L + '" x2="' + (W0 - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--hairline)"/><text x="' + (L - 4) + '" y="' + (y(v) + 4) +
+      '" text-anchor="end" font-size="10" fill="var(--text-muted)">' + num(Math.round(v)) + "</text>").join("") + areas + hovers +
+    '<text x="' + L + '" y="' + (H0 - 6) + '" font-size="10" fill="var(--text-muted)">' + esc(days[0].day) + '</text><text x="' + (W0 - R) + '" y="' + (H0 - 6) +
+    '" text-anchor="end" font-size="10" fill="var(--text-muted)">' + esc(last.day) + "</text></svg></div>" +
+    '<p class="meta">' + keys(last).map(k => key(k === "to59" && !last.split ? SPREAD_COLORS.merged : SPREAD_COLORS[k], label(last, k))).concat(mixed ? [key(SPREAD_COLORS.merged, w.spreadMerged)] : []).join(" &nbsp; ") + "</p>" +
+    (mixed ? '<p class="meta">' + esc(w.spreadSplit(days[split].day)) + "</p>" : "") + "</section>";
+}
+
 // Curves of the daily points (webapp/gear.py keeps one a day, 90 days): the last `span` days, one line per series.
 function dayLines(host, w, days, series, label, span) {
   if (!host) return;
@@ -615,7 +677,7 @@ function dayLines(host, w, days, series, label, span) {
   if (days.length < 2 || !vals.length) { host.innerHTML = '<p class="empty">' + esc(w.gearCurveWait) + "</p>"; return; }
   const W0 = 640, H0 = 200, L = 40, R = 8, T = 8, B = 22;
   const lo = Math.max(0, Math.min(...vals) - 1), hi = Math.max(...vals) + 1;
-  const x = i => L + (W0 - L - R) * i / (days.length - 1), y = v => T + (H0 - T - B) * (1 - (v - lo) / Math.max(1, hi - lo));
+  const at = dayPlace(days), x = i => L + (W0 - L - R) * at(i), y = v => T + (H0 - T - B) * (1 - (v - lo) / Math.max(1, hi - lo));
   const path = s => { let pen = "M"; return days.map((d, i) => { const v = s.get(d); if (!has(v)) { pen = "M"; return ""; } const p = pen + x(i).toFixed(1) + " " + y(v).toFixed(1); pen = "L"; return p; }).join(" "); };
   const tick = v => Math.round(v * 10) / 10;
   host.innerHTML = '<svg viewBox="0 0 ' + W0 + " " + H0 + '" role="img" aria-label="' + esc(label || "") + '" style="width:100%;height:auto">' +
@@ -708,7 +770,7 @@ function vivantGroups(body, w) {
     raidsCard +
     (byRows ? '<section class="card"><h2>' + esc(w.perDungeon) + "</h2>" + table("<th>" + esc(w.dungeon) + '</th><th class="r">' + esc(w.runs) + '</th><th class="r">' +
       esc(w.cleared) + '</th><th class="r">' + esc(w.wipes) + '</th><th class="r">' + esc(w.median) + '</th><th class="r">' + esc(w.best) + "</th>", byRows) + "</section>" : "") +
-    (bandRows ? '<section class="card"><h2>' + esc(w.byBand) + "</h2>" + table("<th>" + esc(w.band) + '</th><th class="r">' + esc(w.runs) + '</th><th class="r">' +
+    (bandRows ? '<section class="card"><h2>' + esc(w.byBand(...Object.values(bands).reduce((n, b) => [n[0] + b.runs, n[1] + b.sim], [0, 0]))) + "</h2>" + table("<th>" + esc(w.band) + '</th><th class="r">' + esc(w.runs) + '</th><th class="r">' +
       esc(w.cleared) + '</th><th class="r">' + esc(w.wipes) + '</th><th class="r">' + esc(w.bgSimTitle) + "</th>", bandRows) + "</section>" : "") +
     '<div class="grid two"><section class="card"><h2>' + esc(w.lastReal) + "</h2>" + (realLast ? table("", realLast) : note(realOff || w.noRealRun)) + "</section>" +
     '<section class="card"><h2>' + esc(w.lastSim) + "</h2>" + (simLast ? table("", simLast) : note(simOff || w.noSim)) + "</section></div>" +

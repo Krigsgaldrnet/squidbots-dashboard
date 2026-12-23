@@ -70,6 +70,7 @@ class Gear:
                 threading.Thread(target=self._run, args=(why,), daemon=True).start()
             return {"at": self.last.get("at"), "bands": self.last.get("bands") or [], "days": self.last.get("days") or [],
                     "maxLevel": self.last.get("maxLevel"), "maxSince": self.last.get("maxSince"), "bgToday": self.last.get("bgToday"),
+                    "spread": self.last.get("spread"),
                     "running": self.running, "error": self.error, "every": self.every}
 
     def item_levels(self):
@@ -125,6 +126,10 @@ class Gear:
             "WHERE a.username LIKE '{bots}' AND c.totaltime > 0 GROUP BY band, it.Quality").format(
                 bots=bots, expected=",".join(map(str, EXPECTED)), **db))
         out = summarize(people, items)
+        spread = self._timed("bots per level", (
+            "SELECT c.level, COUNT(*) FROM {characters}.characters c JOIN {auth}.account a ON a.id = c.account "
+            "WHERE a.username LIKE '{bots}' AND c.totaltime > 0 GROUP BY c.level").format(bots=bots, **db))
+        out["spread"] = level_spread({int(level): int(count) for level, count, *_ in spread})
         # Each bot's average item level worn, for the Bots page's roster (kept with the survey, not sent to Living world).
         each = self._timed("item level per bot", (
             "SELECT c.name, ROUND(AVG(it.ItemLevel), 1) "
@@ -155,6 +160,8 @@ class Gear:
         days = [d for d in self.last.get("days") or [] if d.get("day") != day]
         point = {"day": day, "at": survey["at"], "bg": survey.get("bgToday"), "maxLevel": survey.get("maxLevel"),
                  "bands": [{k: b[k] for k in ("band", "bots", "level", "ilvl", "empty", "self", "other", "ench") if k in b} for b in survey["bands"]]}
+        if survey.get("spread"):
+            point["spread"] = survey["spread"]
         try:
             point.update({k: v for k, v in (self.extra() if self.extra else {}).items() if v is not None})
         except Exception:  # noqa: BLE001  a missing file must not cost the day's point
@@ -176,6 +183,22 @@ class Gear:
                 os.replace(tmp, path)
             except OSError:
                 pass
+
+
+def level_spread(counts):
+    """{level: bots} of the bots that have played -> how many are 1-20, 21-40, 41-59 and at the cap of 60, and the levels
+    10 %, half and 90 % of them have not passed. The bots that never logged in are left out: a thousand of them still at
+    level 1 kept the lowest figure at 1 for ever."""
+    out = {"to20": 0, "to40": 0, "to59": 0, "cap": 0}
+    for level, count in counts.items():
+        out["to20" if level <= 20 else "to40" if level <= 40 else "to59" if level < 60 else "cap"] += count
+    total, run = sum(counts.values()), 0
+    marks = [(.1, "p10"), (.5, "p50"), (.9, "p90")] if total else []
+    for level in sorted(counts):
+        run += counts[level]
+        while marks and run >= total * marks[0][0]:
+            out[marks.pop(0)[1]] = level
+    return out
 
 
 def keep_gold(gold, day, money):

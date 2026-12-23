@@ -10,6 +10,7 @@ The figures come from the server database, so they follow how often characters a
 """
 import datetime
 import glob
+import gzip
 import hashlib
 import http.server
 import ipaddress
@@ -103,6 +104,9 @@ CACHE_SECONDS = 20
 HISTORY_EVERY = 10 * 60        # one point every 10 minutes
 HISTORY_KEEP = 7 * 24 * 3600   # a week of points
 # Experience of every bot, once an hour, to work out who gains the most over a day.
+QUESTS_EVERY = 5 * 60
+STUCK_AFTER = 2 * 3600         # a bot is stuck when it stayed online this long without a point of experience
+STUCK_GAP = 25 * 60            # two readings further apart than this say nothing of what happened between
 XP_EVERY = 3600
 XP_KEEP = 25 * 3600
 # Optional public copy: a folder a web server serves, on a NAS or anywhere else. The dashboard only
@@ -128,6 +132,37 @@ COUNT_RE = re.compile(r"([a-z ]+?) (\d+)/(\d+)")
 SPELL_RE = re.compile(r"\s*([^,]+?) \((\d+)\) x(\d+)")  # entries are separated by ", "
 
 
+USAGE_READ = {}         # CoaBots.log -> how far it was read, and the reports found there
+USAGE_LOCK = threading.Lock()
+
+
+def usage_reports(path):
+    """The action and spell reports of CoaBots.log, [(when, "usage" | "interrupt" | "dispel", counts)]: the file grows for
+    weeks, so only what was added since the last call is read; a file that shrank (a new one) is read from its start."""
+    with USAGE_LOCK:
+        seen = USAGE_READ.get(path)
+        with open(path, "rb") as handle:
+            size = handle.seek(0, os.SEEK_END)
+            if seen is None or size < seen["offset"]:
+                seen = USAGE_READ[path] = {"offset": 0, "reports": []}
+            handle.seek(seen["offset"])
+            for raw in handle:
+                if not raw.endswith(b"\n"):         # a line being written: read whole next time
+                    break
+                seen["offset"] += len(raw)
+                line = raw.decode("utf-8", "replace").strip()
+                match = USAGE_RE.match(line) or SPELLS_RE.match(line)
+                if not match:
+                    continue
+                stamp = time.mktime(time.strptime(match.group(1), "%Y-%m-%d %H:%M:%S"))
+                if match.re is USAGE_RE:
+                    seen["reports"].append((stamp, "usage", {name.strip(): (int(cast), int(tried))
+                                                             for name, cast, tried in COUNT_RE.findall(match.group(2))}))
+                else:
+                    seen["reports"].append((stamp, match.group(2), {name: int(n) for name, _, n in SPELL_RE.findall(match.group(3))}))
+        return list(seen["reports"])
+
+
 def action_usage(hours=24, path=None):
     """Casts and tries of each bot action over the last `hours`, from CoaBots.log.
 
@@ -140,12 +175,8 @@ def action_usage(hours=24, path=None):
     since = time.time() - hours * 3600
     totals, previous, first = {}, None, None
     runs, spells = [], {}
-    for raw in open(path, encoding="utf-8", errors="replace"):
-        line = raw.strip()
-        match = USAGE_RE.match(line)
-        if match:
-            stamp = time.mktime(time.strptime(match.group(1), "%Y-%m-%d %H:%M:%S"))
-            counts = {name.strip(): (int(cast), int(tried)) for name, cast, tried in COUNT_RE.findall(match.group(2))}
+    for stamp, kind, counts in usage_reports(path):
+        if kind == "usage":
             restarted = previous is None or any(counts.get(name, (0, 0))[1] < tried
                                                 for name, (_, tried) in previous.items())
             if restarted and spells:
@@ -159,11 +190,9 @@ def action_usage(hours=24, path=None):
                     total[0] += max(0, cast - base_cast)
                     total[1] += max(0, tried - base_tried)
             previous = counts
-            continue
-        match = SPELLS_RE.match(line)
-        if match and time.mktime(time.strptime(match.group(1), "%Y-%m-%d %H:%M:%S")) >= since:
+        elif stamp >= since:
             # The latest list of a run holds that run's totals.
-            spells[match.group(2)] = {name: int(n) for name, _, n in SPELL_RE.findall(match.group(3))}
+            spells[kind] = counts
     if spells:
         runs.append(spells)
 
@@ -199,9 +228,10 @@ def chat_stats(hours=24, limit=12, bots=None, path=None):
     first = None
     with open(path, "rb") as handle:
         handle.seek(0, os.SEEK_END)
+        cut = handle.tell() > CHAT_TAIL
         handle.seek(max(0, handle.tell() - CHAT_TAIL))
         raw = handle.read().decode("utf-8", "replace")
-    for line in raw.splitlines()[1:]:               # the first line may be cut in half
+    for line in raw.splitlines()[1 if cut else 0:]:     # the first line may be cut in half
         match = CHAT_RE.match(line.strip())
         if not match:
             continue
@@ -563,9 +593,10 @@ def loot_feed(limit=12, hours=48, path=None):
     found = []
     with open(path, "rb") as handle:
         handle.seek(0, os.SEEK_END)
+        cut = handle.tell() > 2 * 1024 * 1024
         handle.seek(max(0, handle.tell() - 2 * 1024 * 1024))
         raw = handle.read().decode("utf-8", "replace")
-    for line in raw.splitlines()[1:]:
+    for line in raw.splitlines()[1 if cut else 0:]:
         match = LOOT_RE.match(line.strip())
         if not match:
             continue
@@ -872,6 +903,14 @@ def recent_crashes(folders, since):
             for f in glob.glob(os.path.join(glob.escape(folder), "*.txt")) if os.path.getmtime(f) > since]
 
 
+def save_json(path, data):
+    """Write aside, then swap: a stop in the middle never leaves half a file. A disk that refuses costs this point only."""
+    try:
+        write_atomic(path, json.dumps(data).encode("utf-8"))
+    except OSError as error:
+        print("%s not written: %s" % (os.path.basename(path), error), flush=True)
+
+
 def _load(path, empty):
     try:
         return json.load(open(path, encoding="utf-8"))
@@ -905,6 +944,19 @@ def load_names():
             NAMES["xp_levels"] = levels
 
 
+def still_bots(before, bots, now):
+    """Since when each online bot under the level cap has not earned a point of experience. A bot that logged out, or
+    earned some, starts again; so does everyone after a gap (dashboard stopped): nobody knows what happened meanwhile."""
+    fresh = not before.get("at") or not 0 <= now - before["at"] <= STUCK_GAP
+    known = {} if fresh else before.get("bots") or {}
+    out = {}
+    for b in bots:
+        if b["online"] and b["level"] < 60:
+            xp, since = known.get(b["name"]) or (None, now)
+            out[b["name"]] = [b["totalXp"], since if xp == b["totalXp"] else round(now)]
+    return {"at": round(now), "since": round(now) if fresh else before.get("since") or round(now), "bots": out}
+
+
 class Stats:
     def __init__(self, ctx):
         self.ctx = ctx
@@ -917,6 +969,9 @@ class Stats:
         self.level_ups = _load(self.levels_file, {})
         self.history = _load(self.history_file, [])
         self.xp_history = _load(self.xp_file, [])
+        self.quests, self.quests_at = {}, 0
+        self.still_file = ctx.file("stuck.json")
+        self.still = _load(self.still_file, {})     # {"at": last reading, "since": .., "bots": {name: [xp, since when]}}
 
     # The shared names, under the names the code below always used.
     specs = property(lambda self: NAMES["specs"])
@@ -935,6 +990,10 @@ class Stats:
                 except Exception as error:  # keep the last good data, report the problem
                     data = dict(self.data or {})
                     data["error"] = str(error)
+                    try:            # is the world itself up? The page tells a silent database from a stopped server
+                        data["server"] = server_state(self.ctx)
+                    except Exception:  # noqa: BLE001
+                        data["server"] = {"running": False}
                     self.data = data
                 self.cached_at = time.time()
             return self.data
@@ -948,23 +1007,26 @@ class Stats:
         class_names = self.classes
         rows = mysql(
             "SELECT c.name, c.class, c.level, c.xp, c.online, TRIM(IFNULL(s.data, '0')), IFNULL(k.counter, 0), "
-            "IFNULL(q.n, 0), c.totaltime, c.race, c.money, c.health, c.zone, "
+            "c.guid, c.totaltime, c.race, c.money, c.health, c.zone, "
             "c.map, c.position_x, c.position_y "
             "FROM {characters}.characters c JOIN {auth}.account a ON a.id = c.account "
             "LEFT JOIN {characters}.character_settings s ON s.guid = c.guid AND s.source = 'core.ascension_active_spec' "
             "LEFT JOIN {characters}.character_achievement_progress k ON k.guid = c.guid AND k.criteria = 5529 "
-            "LEFT JOIN (SELECT guid, COUNT(*) n FROM {characters}.character_queststatus_rewarded GROUP BY guid) q "
-            "ON q.guid = c.guid "
             "WHERE a.username LIKE '{bots}'".format(bots=ctx.bot_like, **db))
+        # Every quest ever turned in is a long count: kept QUESTS_EVERY seconds.
+        if time.time() - self.quests_at > QUESTS_EVERY:
+            self.quests = {guid: int(n) for guid, n in mysql(
+                "SELECT guid, COUNT(*) FROM {characters}.character_queststatus_rewarded GROUP BY guid".format(**db))}
+            self.quests_at = time.time()
         bots = []
         counted = ctx.kills.update()
-        for (name, cls, level, xp, online, spec, kills, quests, totaltime, race, money, health,
+        for (name, cls, level, xp, online, spec, kills, guid, totaltime, race, money, health,
              zone, cmap, pos_x, pos_y) in rows:
             cls, spec, level, xp = int(cls), int(spec or 0), int(level), int(xp)
             bots.append({
                 "name": name, "cls": class_names.get(cls, str(cls)), "level": level, "xp": xp,
                 "online": online == "1", "spec": self.specs.get("%d:%d" % (cls, spec), "") if spec else "",
-                "role": role_of(spec), "kills": max(int(kills), counted.get(name, 0)), "quests": int(quests), "hours": int(totaltime) / 3600.0,
+                "role": role_of(spec), "kills": max(int(kills), counted.get(name, 0)), "quests": self.quests.get(guid, 0), "hours": int(totaltime) / 3600.0,
                 "faction": "alliance" if int(race) in ALLIANCE_RACES else "horde",
                 "totalXp": self.xp_levels.get(level, 0) + xp,
                 "gold": int(money) / 10000.0, "dead": int(health) == 0, "zone": int(zone),
@@ -988,12 +1050,12 @@ class Stats:
         # Delete baseline.json to start a new session.
         baseline_file = self.baseline_file
         if self.baseline is None and os.path.exists(baseline_file):
-            self.baseline = json.load(open(baseline_file, encoding="utf-8"))
+            self.baseline = _load(baseline_file, None)      # unreadable: the count starts again
         if self.baseline is None:
             self.baseline = {"at": datetime.datetime.now().strftime("%d/%m %H:%M"), "ts": time.time(),
                              "kills": totals["kills"], "quests": totals["quests"],
                              "levels": sum(b["level"] for b in bots)}
-            json.dump(self.baseline, open(baseline_file, "w", encoding="utf-8"))
+            save_json(baseline_file, self.baseline)
         session = {
             "since": self.baseline["at"],
             "hours": round((time.time() - self.baseline["ts"]) / 3600.0, 3),
@@ -1036,7 +1098,7 @@ class Stats:
                 self.level_ups["gained"] += b["level"] - before
                 self.level_ups["total"] = self.level_ups.get("total", 0) + b["level"] - before
             last[b["name"]] = b["level"]
-        json.dump(self.level_ups, open(self.levels_file, "w", encoding="utf-8"))
+        save_json(self.levels_file, self.level_ups)
         session["levels"] = self.level_ups["gained"]
         # Most bots already sit at the level cap: say how many, or "7 levels gained" reads as little.
         top = max((b["level"] for b in bots), default=0)
@@ -1052,15 +1114,22 @@ class Stats:
                                  "online": totals["online"],
                                  "dead": sum(1 for b in online if b["dead"])})
             self.history = [p for p in self.history if now - p["ts"] <= HISTORY_KEEP]
-            json.dump(self.history, open(self.history_file, "w", encoding="utf-8"))
+            save_json(self.history_file, self.history)
 
         # Experience of every bot once an hour: the gain over the last day is what the ranking uses.
         if not self.xp_history or now - self.xp_history[-1]["ts"] >= XP_EVERY:
             self.xp_history.append({"ts": round(now), "xp": {b["name"]: b["totalXp"] for b in bots}})
             self.xp_history = [p for p in self.xp_history if now - p["ts"] <= XP_KEEP]
-            json.dump(self.xp_history, open(self.xp_file, "w", encoding="utf-8"))
+            save_json(self.xp_file, self.xp_history)
 
-        gains, stuck, oldest = [], None, self.xp_history[0] if self.xp_history else None
+        self.still = still_bots(self.still, bots, now)
+        save_json(self.still_file, self.still)
+        # Online at every reading for STUCK_AFTER, under the level cap, without one point of experience: go and look at it.
+        stuck = None
+        if now - self.still["since"] >= STUCK_AFTER:
+            stuck = [b for b in bots if now - self.still["bots"].get(b["name"], (0, now))[1] >= STUCK_AFTER]
+
+        gains, oldest = [], self.xp_history[0] if self.xp_history else None
         if oldest and now - oldest["ts"] >= 600:      # under ten minutes the rate means nothing yet
             span = (now - oldest["ts"]) / 3600.0
             for b in bots:
@@ -1071,12 +1140,6 @@ class Stats:
                               "level": b["level"], "online": b["online"], "faction": b["faction"],
                               "xpPerHour": round((b["totalXp"] - before) / span)})
             gains.sort(key=lambda g: g["xpPerHour"], reverse=True)
-            # A bot that is logged in, under the level cap and has not earned a single point of
-            # experience over that whole span is stuck on something: that is what to go and look at.
-            # Under an hour the figure means nothing - a bot can simply be walking to its next fight.
-            if now - oldest["ts"] >= 3600:
-                stuck = [b for b in bots if b["online"] and b["level"] < 60
-                         and oldest["xp"].get(b["name"]) == b["totalXp"]]
 
         zone_counts = {}
         for b in online:
@@ -1162,6 +1225,7 @@ class Stats:
             "watch": {
                 "deadNow": sum(1 for b in online if b["dead"]),
                 "stuck": None if stuck is None else len(stuck),
+                "stuckHours": STUCK_AFTER // 3600,
                 "stuckNames": None if stuck is None else [b["name"] for b in sorted(
                     stuck, key=lambda b: b["level"])[:8]],
                 "incidents": incidents() if ctx.realm.key == "coa" else None,
@@ -1198,14 +1262,16 @@ class Pvp:
         self.ctx = ctx
         self.path = ctx.file("pvp.json")
         self.lock = threading.Lock()
-        self.built = 0
+        self.built, self.rest = 0, PVP_EVERY
         self.body = None
 
     def get(self):
         with self.lock:
-            if self.body is None or time.time() - self.built > PVP_EVERY:
+            if self.body is None or time.time() - self.built > self.rest:
+                start = time.time()
                 self.body = self.build()
                 self.built = time.time()
+                self.rest = max(PVP_EVERY, 20 * (self.built - start))     # a month of battlegrounds takes a while to count
             return self.body
 
     def build(self):
@@ -1531,6 +1597,15 @@ def public_vivant(payload):
         elif isinstance(node, list):
             for item in node:
                 clean(item)
+    # A Dungeon Clear run lists its whole group in "comp", the real players again in "players": the bots' names only.
+    for run in (data.get("groups") or {}).get("dc") or []:
+        if isinstance(run, dict) and isinstance(run.get("comp"), list):
+            people = run.get("players")
+            if isinstance(people, list):
+                people = {str(name).casefold() for name in people}
+                run["comp"] = [c for c in run["comp"] if isinstance(c, dict) and str(c.get("name")).casefold() not in people]
+            else:
+                run["comp"] = []        # nothing says who is a player
     clean(data)
     return data
 
@@ -1541,7 +1616,7 @@ def public_copy(data):
     public = {key: data[key] for key in PUBLIC_KEYS if key in data}
     public["server"] = {"running": bool((data.get("server") or {}).get("running"))}
     watch = data.get("watch") or {}
-    public["watch"] = {key: watch.get(key) for key in ("deadNow", "stuck", "stuckNames")}
+    public["watch"] = {key: watch.get(key) for key in ("deadNow", "stuck", "stuckHours", "stuckNames")}
     # Only what bots said, counted: no line of text, and no real player's name.
     public["chat"] = (data.get("chat") or {}).get("bots")
     # The bots online only: the map and the roster show nothing else, and the offline ones were two
@@ -1738,6 +1813,20 @@ def survey_loop():
                 ctx.vivant.unattended(lambda key=ctx.realm.key: bool(MONITOR.state(key).get("running")), SURVEY_STOP)
             except Exception as error:  # noqa: BLE001  one realm's trouble never stops the others
                 print("Unattended survey of %s failed:" % ctx.realm.key, error, flush=True)
+
+
+def stats_loop():
+    """A point of the curves every HISTORY_EVERY, page open or not: "today and yesterday" and the stuck bots need them all."""
+    while not SURVEY_STOP.wait(60):
+        for ctx in CONTEXTS:
+            history = ctx.stats.history
+            if ctx.realm.disabled or SURVEY_STOP.is_set() or (history and time.time() - history[-1]["ts"] < HISTORY_EVERY) \
+                    or not MONITOR.state(ctx.realm.key).get("running"):
+                continue
+            try:
+                ctx.stats.get()
+            except Exception as error:  # noqa: BLE001  one realm's trouble never stops the others
+                print("Unattended figures of %s failed:" % ctx.realm.key, error, flush=True)
 
 
 def publish_loop():
@@ -2207,6 +2296,7 @@ def gm_for(data, level):
     accounts. An administrator (3): everything, the world's restart and its plan too."""
     if level < 3:
         data.pop("world", None)
+        data["journal"] = [gm.hide_account(j) for j in data["journal"]]
         for player in data["players"]:
             player["account"] = ""
     if level < 2:
@@ -2227,8 +2317,19 @@ def answer_or_error(work):
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
+    def _zip(self, body, content_type):
+        """(body, whether it is compressed): the figures of 3 000 bots are 1 MB of text, a tenth of it once compressed."""
+        asked = [part.replace(" ", "").lower() for part in (self.headers.get("Accept-Encoding") or "").split(",")]
+        if len(body) > 2048 and content_type.split("/")[0] in ("text", "application") \
+                and any(part == "gzip" or part.startswith("gzip;") and not re.match(r"gzip;q=0(\.0*)?$", part) for part in asked):
+            return gzip.compress(body, 5), True
+        return body, False
+
     def _send(self, body, content_type, status=200):
+        body, zipped = self._zip(body, content_type)
         self.send_response(status)
+        if zipped:
+            self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Type", content_type)
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
@@ -2267,9 +2368,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return True
 
     def _realm(self):
-        """The realm a request is about: ?realm=<key>, the CoA realm without one."""
+        """The realm a request is about: ?realm=<key>, the CoA realm without one; None (404 sent) for one nobody knows."""
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-        return context((query.get("realm") or ["coa"])[0])
+        key = (query.get("realm") or ["coa"])[0]
+        if key != "coa" and key not in BY_KEY:
+            self._json({"error": "Unknown realm."}, 404)
+            return None
+        return context(key)
 
     def _minds(self, ctx, action, body):
         """The Minds page's buttons: test the address (this machine only), then minds_run's."""
@@ -2307,7 +2412,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not self._own_host():
             return
         path = self.path.split("?")[0]
-        ctx = self._realm()
+        ctx = self._realm() if path.startswith("/api/") else CONTEXTS[0]      # the page itself opens whatever its address says
+        if ctx is None:
+            return
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
         first = lambda key: (query.get(key) or [None])[0]  # noqa: E731
         if path == "/api/stats":
@@ -2426,6 +2533,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         path = self.path.split("?")[0]
         ctx = self._realm()
+        if ctx is None:
+            return
         if path == "/api/pvpsetup":
             # Keeping the battlegrounds played is for this dashboard alone: nothing else sets it, and the launcher does
             # not manage it. Written where every realm's next start takes it from (the CoA realm's template and file).
@@ -2726,6 +2835,8 @@ class SharedHandler(LanHandler):
     def _serve(self, routes, body=None):
         level, work = routes[urllib.parse.urlsplit(self.path).path]
         ctx = self._realm()
+        if ctx is None:
+            return
         if not ACCESS_BUSY.acquire(timeout=10):
             self._json({"error": "The dashboard is busy. Try again in a moment."}, 503)
             return
@@ -2745,7 +2856,9 @@ class SharedHandler(LanHandler):
             status, payload, headers = 503, {"error": "The server did not answer."}, {}
         finally:
             ACCESS_BUSY.release()
-        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        data, zipped = self._zip(json.dumps(payload, ensure_ascii=False).encode("utf-8"), "application/json")
+        if zipped:
+            headers = dict(headers, **{"Content-Encoding": "gzip"})
         self.send_response(status)
         for name, value in dict(headers, **{"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store",
                                             "Content-Length": str(len(data))}).items():
@@ -2915,6 +3028,7 @@ if __name__ == "__main__":
         print("Realms: %s" % ", ".join("%s (%s)" % (r.name, r.key) for r in REALMS), flush=True)
     MONITOR.start()
     threading.Thread(target=survey_loop, daemon=True).start()
+    threading.Thread(target=stats_loop, daemon=True).start()
     if CHAT_KEEP_DAYS > 0:
         threading.Thread(target=chat_keep_loop, daemon=True).start()
     if GM_ENABLED:

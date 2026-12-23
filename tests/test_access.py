@@ -106,8 +106,12 @@ class AccessTest(unittest.TestCase):
 
     def test_five_tries_then_a_wait(self):
         for i in range(5):
+            self.refused(lambda: self.login("MODO", "faux", "voisin"), 401)
+        self.refused(lambda: self.login("MODO", "Sable7", "voisin"), 429)
+        self.login("MODO", "Sable7", "autre")            # five tries from one address do not lock the GM out elsewhere
+        for i in range(15):
             self.refused(lambda: self.login("MODO", "faux", "ip%d" % i), 401)
-        self.refused(lambda: self.login("MODO", "Sable7", "autre"), 429)
+        self.refused(lambda: self.login("MODO", "Sable7", "encore"), 429)       # twenty on one account, from anywhere
         self.fake.now += 15 * 60 + 1
         self.login("MODO", "Sable7")
 

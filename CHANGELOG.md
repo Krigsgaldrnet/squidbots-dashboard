@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.7.0 (not released)
+
+- **Bots by level, day by day** (Living world): how many bots are level 1-20, 21-40, 41-59 and 60, one point a day over 90 days, with their share and the change over a week, and a word when almost none are left at the low levels. The days already kept show at once; those before this version show 41-60 together. Every daily curve now places its days by date, so a day without a point leaves its gap.
+- **PvP page**: the games are counted by the database instead of being loaded one player line at a time: a month of simulated battlegrounds (3 million lines) no longer fills the memory. The figures are the same.
+- **Stuck bots**: only the bots that stayed online at every reading for 2 hours without a point of experience; a bot that had just logged in counted before.
+- **Curves without a visitor**: a point is written every 10 minutes while the world runs, page open or not, so "today and yesterday" has its yesterday.
+- **Levels day by day**: the bots that never logged in no longer count; they kept the lowest figure at 1.
+- **A silent database** no longer reads as a stopped server: the page keeps the last figures and says when they were read.
+- **Public page**: a real player's name could show in the group of a finished Dungeon Clear run. Closed.
+- **Game master page**: a game master of level 2 no longer reads account names in the journal of bans. Five wrong passwords block the address they come from, not the game master everywhere (20 on one account still do).
+- Dungeons by level band says how many runs it covers; an address with an unknown realm answers 404; a stop of the world nobody asked for from the page says so; pages are sent compressed; the files of the curves are never left half written; the first line of a new loot or chat log counts.
+
 ## 3.6.1 (2026-12-22, for CoA Bots 3.6.1)
 
 - **Armory: every piece says where it came from**: a piece with no note now shows "Origin unknown" on its slot (it showed nothing there, only in its tooltip), a white or grey piece "Not tracked" (CoA Bots notes green or better only), and the evening raids' pieces "Raid loot". The note under the sheet says so.

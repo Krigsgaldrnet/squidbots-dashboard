@@ -11,6 +11,7 @@
 - **PvP stars**: the PvP page shows who won the most battlegrounds and the best arena ratings (1v1, 2v2, 3v3), with their title and the PvP pieces they wear; an armory sheet shows the title and the arena ratings. The cards show once there are games to count.
 - **Conquest vendor**: in the armory, a piece bought for arena points only says so, apart from "Honor vendor"; with no note of its origin it says "Origin unknown".
 - **Evening raids**: how many groups of each side went on the last evening, the evenings already done this week and those planned, with a server that writes them.
+- **Dungeon Clear's runs** say how many bosses were skipped; the tooltip names them and why (out of reach, or a player asked), with a Dungeon Clear that writes it.
 - The bots stuck "since" an hour are those stuck **at some point** since then, not now: the label says it. The PvP page no longer says "Journals are off" when only the players' chat is.
 - **Armory tops**: the achievement points are added up by the database.
 - **PvP page**: the games are counted by the database instead of being loaded one player line at a time: a month of simulated battlegrounds (3 million lines) no longer fills the memory. The figures are the same.

@@ -122,10 +122,12 @@ class RaidWeek(unittest.TestCase):
             v = self.make({})
             v.dir = folder
             with open(folder + "/runs.jsonl", "w", encoding="utf-8") as f:
-                f.write("\n".join([line(instance=3), line(bossesSkipped=1), line(bossesSkipped=1)]) + "\n")
+                a, b = {"entry": 3886, "name": "Razorclaw", "why": "unreachable"}, {"entry": 4279, "name": "Odo", "why": "player"}
+                f.write("\n".join([line(instance=3), line(bossesSkipped=2, skipped=[a, b]),
+                                   line(bossesSkipped=1, skipped=[a], bossTimeline=[{"t": 5, "entry": 4279}])]) + "\n")
             new, old = v._last_runs()
-        self.assertEqual((new["bossesKilled"], new["bossesSkipped"]), (4, 1))
-        self.assertNotIn("bossesSkipped", old)
+        self.assertEqual((new["bossesKilled"], new["skipped"]), (4, [{"name": "Razorclaw", "why": "unreachable"}]))   # Odo died later
+        self.assertNotIn("skipped", old)
 
     def test_written_runs(self):
         now = 1_800_000_000

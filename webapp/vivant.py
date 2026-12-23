@@ -661,14 +661,17 @@ class Vivant:
             if run.get("bossesTotal"):
                 run["bossesKilled"] = min(run["bossesKilled"], run["bossesTotal"])
             run["wipes"] = (run.get("wipes") or 0) + (row.get("wipes") or 0)
-            if run.get("bossesSkipped") or row.get("bossesSkipped"):
-                run["bossesSkipped"] = (run.get("bossesSkipped") or 0) + (row.get("bossesSkipped") or 0)
-                if run.get("bossesTotal"):              # the same boss skipped again after a wipe
-                    run["bossesSkipped"] = min(run["bossesSkipped"], max(0, run["bossesTotal"] - run["bossesKilled"]))
+            run["skipped"] = (run.get("skipped") or []) + (row.get("skipped") or [])
             run["durationS"] = (run.get("durationS") or 0) + (row.get("durationS") or 0)
             if row.get("startedAtMs"):
                 run["startedAtMs"] = min(run.get("startedAtMs") or row["startedAtMs"], row["startedAtMs"])
             run["bossTimeline"] = (row.get("bossTimeline") or []) + (run.get("bossTimeline") or [])
+        for run in runs:        # each boss once, and not one that a line of the run killed
+            killed = {b.get("entry") for b in run.get("bossTimeline") or []}
+            skipped = {b.get("entry"): b for b in run.pop("skipped", None) or [] if b.get("entry") not in killed}
+            run.pop("bossesSkipped", None)
+            if skipped:
+                run["skipped"] = [{"name": b.get("name"), "why": b.get("why")} for b in skipped.values()]
         return runs[:keep]
 
     def _events(self, keep=200):

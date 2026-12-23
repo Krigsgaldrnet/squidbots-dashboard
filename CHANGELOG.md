@@ -7,7 +7,7 @@
 - **Battlegrounds right now**: the winter maps were missing from the page's list, which said "nobody" with 50 bots inside. The page now asks the game's own map list, and any type of battleground has its line on the PvP page.
 - **Battlegrounds day by day**: the games after the evening's last survey are no longer lost.
 - **Level 60 bots and their simulated runs**: the bots below 60 no longer count.
-- **The day in one sentence** at the top of Living world, and **New blood**: the bots by level, online and in reserve, on the realms where characters start again at level 1.
+- **The day in one sentence** at the top of Living world, and **New blood**: the bots by level, online and in reserve, on the realms where characters start again at level 1, with how many grew to 60 and were replaced.
 - **PvP stars**: the PvP page shows who won the most battlegrounds and the best arena ratings (1v1, 2v2, 3v3), with their title and the PvP pieces they wear; an armory sheet shows the title and the arena ratings. The cards show once there are games to count.
 - **Conquest vendor**: in the armory, a piece sold for arena points only now says so, apart from "Honor vendor".
 - The bots stuck "since" an hour are those stuck **at some point** since then, not now: the label says it. The PvP page no longer says "Journals are off" when only the players' chat is.

@@ -472,6 +472,10 @@ class Vivant:
                 made = before[0][0] if before and before[0] else None
                 out = {"at": rows[0][0], "made": max(r[4] for r in rows), "madeDay": None if made in (None, "NULL", "") else max(r[4] for r in rows) - int(made),
                        "bands": [{"from": r[1], "online": r[2], "offline": r[3]} for r in rows]}
+                try:        # the rerolls grown to 60 and replaced; a table without the column has no such figure
+                    out["recycled"] = int(self.query("SELECT MAX(recycled) FROM %s WHERE at = %d" % (table, rows[0][0]))[0][0])
+                except Exception:  # noqa: BLE001
+                    pass
         except Exception:  # noqa: BLE001  a version before it, or a realm where it is off
             out = None
         self.people = (now, out)
@@ -498,6 +502,12 @@ class Vivant:
             for mapid, day in self.query("SELECT map, day FROM {c}.coa_world_raid_sim WHERE guid = 0".format(c=c)):
                 r = raids.setdefault(int(mapid), new(int(mapid)))
                 r["day"] = max(r.get("day", 0), int(day))
+            try:            # how many groups of a side went, on a server that numbers them (squad)
+                for mapid, team, squads in self.query("SELECT map, team, COUNT(DISTINCT squad) FROM {c}.coa_world_raid_sim WHERE guid > 0 "
+                                                      "AND week = {w} GROUP BY map, team".format(c=c, w=int(week))):
+                    raids[int(mapid)].setdefault("groups", {})["horde" if int(team) == 1 else "alliance"] = int(squads)
+            except Exception:  # noqa: BLE001
+                pass
             for r in raids.values():
                 day = r.pop("day", 0)
                 r["last"] = day_date(day) if day else None
@@ -630,6 +640,10 @@ class Vivant:
             if run.get("bossesTotal"):
                 run["bossesKilled"] = min(run["bossesKilled"], run["bossesTotal"])
             run["wipes"] = (run.get("wipes") or 0) + (row.get("wipes") or 0)
+            if run.get("bossesSkipped") or row.get("bossesSkipped"):
+                run["bossesSkipped"] = (run.get("bossesSkipped") or 0) + (row.get("bossesSkipped") or 0)
+                if run.get("bossesTotal"):              # the same boss skipped again after a wipe
+                    run["bossesSkipped"] = min(run["bossesSkipped"], max(0, run["bossesTotal"] - run["bossesKilled"]))
             run["durationS"] = (run.get("durationS") or 0) + (row.get("durationS") or 0)
             if row.get("startedAtMs"):
                 run["startedAtMs"] = min(run.get("startedAtMs") or row["startedAtMs"], row["startedAtMs"])

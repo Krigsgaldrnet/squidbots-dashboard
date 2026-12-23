@@ -66,7 +66,7 @@ class RaidWeek(unittest.TestCase):
                        "guid = 0": [(409, today), (309, today - 3)],
                        "coa_world_sim_daily": [(1, 40, 1), (2, 25, 1), (3, 9, 1), (4, 1, 1), (2, 30, 0)]})
         out = v._raid_week(now)
-        self.assertTrue(all("COUNT(*)" in q or "guid = 0" in q for q in v.asked))
+        self.assertTrue(all("COUNT(" in q or "guid = 0" in q for q in v.asked))
         mc = [r for r in out["raids"] if r["map"] == 409][0]
         self.assertEqual((mc["alliance"], mc["horde"], mc["tonight"], mc["name"]), (12, 10, True, "Molten Core"))
         zg = [r for r in out["raids"] if r["map"] == 309][0]
@@ -77,6 +77,39 @@ class RaidWeek(unittest.TestCase):
         self.assertEqual((going["alliance"], going["tonight"], going["last"]), (4, True, vivant.day_date(today)))
         self.assertNotIn("name", {k for r in out["raids"] for k in r} - {"name"})
         self.assertIs(v._raid_week(now + 10), out)   # read again after 5 min only
+
+    def test_groups_of_a_side(self):
+        now = 1_800_000_000
+        today = vivant.sim_days(now)[0]
+        v = self.make({"DISTINCT squad": [(409, 0, 2), (409, 1, 1)], "guid > 0": [(409, 0, 40, today), (409, 1, 20, today)]})
+        self.assertEqual(v._raid_week(now)["raids"][0]["groups"], {"alliance": 2, "horde": 1})
+        old = self.make({"DISTINCT squad": None, "guid > 0": [(409, 0, 40, today)]})          # no such column: None fails as the error does
+        raid = old._raid_week(now)["raids"][0]
+        self.assertEqual((raid["alliance"], "groups" in raid), (40, False))
+
+    def test_recycled(self):
+        lines = {"SELECT at, level_min": [(5000, 1, 10, 4, 30), (5000, 60, 90, 8, 30)], "MAX(made)": [(20,)]}
+        v = self.make(dict(lines, **{"MAX(recycled)": [("7",)]}))
+        v.people = (0, None)
+        out = v._people(10_000)
+        self.assertEqual((out["made"], out["madeDay"], out["recycled"]), (30, 10, 7))
+        v = self.make(lines)                                                                    # a table without the column
+        v.people = (0, None)
+        out = v._people(10_000)
+        self.assertEqual((out["made"], "recycled" in out), (30, False))
+
+    def test_skipped_bosses(self):
+        import json
+        import tempfile
+        line = lambda **more: json.dumps(dict({"instance": 4, "bossesKilled": 2, "bossesTotal": 5, "result": "clear"}, **more))
+        with tempfile.TemporaryDirectory() as folder:
+            v = self.make({})
+            v.dir = folder
+            with open(folder + "/runs.jsonl", "w", encoding="utf-8") as f:
+                f.write("\n".join([line(instance=3), line(bossesSkipped=1), line(bossesSkipped=1)]) + "\n")
+            new, old = v._last_runs()
+        self.assertEqual((new["bossesKilled"], new["bossesSkipped"]), (4, 1))
+        self.assertNotIn("bossesSkipped", old)
 
     def test_written_runs(self):
         now = 1_800_000_000

@@ -112,6 +112,7 @@ const VIVANT_WORDS = {
     noRun: "No group in a dungeon right now.", dungeon: "Dungeon", runs: "Runs", median: "Median", best: "Best", started: "started",
     bosses: "bosses", lastRuns: "Last runs", result: { clear: "cleared", wipe: "wiped", aborted: "aborted", setup_failed: "failed to start", left: "left" }, difficulty: ["", "heroic", "mythic"], perDungeon: "Today, by dungeon", dayHead: "Today:", dayRuns: (t, n) => t + (n > 1 ? " dungeons run" : " dungeon run"), dayRaid: r => r + " raided", dayBg: (t, n) => t + (n > 1 ? " battlegrounds" : " battleground"),
     dayTop: (t, n) => t + (n > 1 ? " more bots at level 60" : " more bot at level 60"),
+    peopleRecycled: n => n + " grown to 60 and replaced", bossSkipped: n => n + (n === 1 ? " boss skipped" : " bosses skipped"), raidGroups: (a, h) => "groups: " + a + " · " + h,
     people: "New blood", peopleOn: "Online", peopleOff: "In reserve", peopleMade: (n, d) => n + " characters started again at level 1 since the beginning" + (d === null ? "" : ", " + d + " in the last day"),
     byBand: (real, sim) => "Today's dungeons by level band (the group's average level): " + real + " real, " + sim + " simulated", band: "Levels",
     tick: "World tick", tickFoot: (p, m) => (p === null ? "" : "p95 " + p + " ms · ") + (m === null ? "" : "max " + m + " ms"), botsCpu: "Bots per tick", botsCpuFoot: p => "p95 " + p + " ms",
@@ -227,6 +228,7 @@ const VIVANT_WORDS = {
     noRun: "Aucun groupe en donjon pour l'instant.", dungeon: "Donjon", runs: "Runs", median: "Médiane", best: "Record", started: "commencé",
     bosses: "boss", lastRuns: "Derniers runs", result: { clear: "terminé", wipe: "wipe", aborted: "abandonné", setup_failed: "échec au départ", left: "quitté" }, difficulty: ["", "héroïque", "mythique"], perDungeon: "Aujourd’hui, par donjon", dayHead: "Aujourd’hui :", dayRuns: (t, n) => t + (n > 1 ? " donjons faits" : " donjon fait"), dayRaid: r => r + " en raid", dayBg: (t, n) => t + (n > 1 ? " champs de bataille" : " champ de bataille"),
     dayTop: (t, n) => t + (n > 1 ? " bots de plus au niveau 60" : " bot de plus au niveau 60"),
+    peopleRecycled: n => n + " arrivés au 60 puis remplacés", bossSkipped: n => n + " boss " + (n === 1 ? "sauté" : "sautés"), raidGroups: (a, h) => "groupes : " + a + " · " + h,
     people: "Sang neuf", peopleOn: "En ligne", peopleOff: "En réserve", peopleMade: (n, d) => n + " personnages repartis du niveau 1 depuis le début" + (d === null ? "" : ", dont " + d + " sur un jour"),
     byBand: (real, sim) => "Donjons du jour par tranche de niveaux (niveau moyen du groupe) : " + real + " réels, " + sim + " simulés", band: "Niveaux",
     tick: "Tick du monde", tickFoot: (p, m) => (p === null ? "" : "p95 " + p + " ms · ") + (m === null ? "" : "max " + m + " ms"), botsCpu: "Bots par tick", botsCpuFoot: p => "p95 " + p + " ms",
@@ -539,7 +541,7 @@ function lastRunsCard(w, runs) {
   const label = r => esc(r.dungeonName || r.dungeon) + (r.difficulty ? ' <span class="meta">' + esc(w.difficulty[r.difficulty] || "") + "</span>" : "");
   const rows = runs.map(r => "<tr><td>" + label(r) + '<div class="meta">' + esc([...new Set((r.comp || []).map(c => c.name).concat(r.players || []))].join(", ")) +
     (r.parts > 1 ? " · " + esc(w.parts(r.parts)) : "") + "</div></td><td>" + esc(w.result[r.result] || r.result) + ' <span class="meta">' + r.bossesKilled + "/" + r.bossesTotal +
-    '</span></td><td class="r">' + duration(r.durationS) + '</td><td class="r">' + (r.wipes || 0) + '</td><td class="r meta">' + esc(ago(r.endedAtMs / 1000)) + "</td></tr>").join("");
+    (r.bossesSkipped ? " · " + esc(w.bossSkipped(r.bossesSkipped)) : "") + '</span></td><td class="r">' + duration(r.durationS) + '</td><td class="r">' + (r.wipes || 0) + '</td><td class="r meta">' + esc(ago(r.endedAtMs / 1000)) + "</td></tr>").join("");
   return '<section class="card"><h2>' + esc(w.lastRuns) + '</h2><div class="scroll"><table><tbody>' + rows + "</tbody></table></div></section>";
 }
 
@@ -660,7 +662,7 @@ function peopleCard(w, p) {
   if (!p || !(p.bands || []).length) return "";
   const rows = p.bands.map((b, i) => "<tr><td>" + (p.bands[i + 1] ? b.from + "-" + (p.bands[i + 1].from - 1) : b.from + (b.from < 60 ? "+" : "")) + '</td><td class="r">' + num(b.online) +
     '</td><td class="r">' + num(b.offline) + "</td></tr>").join("");
-  return '<section class="card"><h2>' + esc(w.people) + '</h2><p class="meta">' + esc(w.peopleMade(num(p.made), p.madeDay == null ? null : num(p.madeDay)) + " · " + ago(p.at)) +
+  return '<section class="card"><h2>' + esc(w.people) + '</h2><p class="meta">' + esc(w.peopleMade(num(p.made), p.madeDay == null ? null : num(p.madeDay)) + (p.recycled ? " · " + w.peopleRecycled(num(p.recycled)) : "") + " · " + ago(p.at)) +
     '</p><div class="scroll"><table><thead><tr><th>' + esc(w.band) + '</th><th class="r">' + esc(w.peopleOn) + '</th><th class="r">' + esc(w.peopleOff) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div></section>";
 }
 
@@ -783,7 +785,8 @@ function vivantGroups(body, w) {
   // CoA Bots 3.6.0: the evening raids' raiders of this week by side and the level 60 runs of the day (counts, no name); null before.
   const rs = d.raids && d.raids.runs60 ? d.raids : null;
   const raidRows = rs ? (rs.raids || []).map(r => "<tr><td>" + esc(r.name || "#" + r.map) + '<div class="meta">' +
-    esc(r.tonight ? w.raidTonight : r.last ? w.raidLast(r.last) : "") + '</div></td><td class="r">' + '<span style="color:var(--alliance)">' + num(r.alliance) +
+    esc((r.tonight ? w.raidTonight : r.last ? w.raidLast(r.last) : "") +
+      (r.groups ? " · " + w.raidGroups(num(r.groups.alliance || 0), num(r.groups.horde || 0)) : "")) + '</div></td><td class="r">' + '<span style="color:var(--alliance)">' + num(r.alliance) +
     '</span> · <span style="color:var(--horde)">' + num(r.horde) + "</span></td></tr>").join("") : "";
   const raidsCard = rs ? '<section class="card"><h2>' + esc(w.raidsTitle) + "</h2>" + (raidRows ? table("<th></th><th class=\"r\">Alliance · Horde</th>", raidRows) : note(w.raidsNone)) + "</section>" : "";
   body.innerHTML = fake + vivantFigures([

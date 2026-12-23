@@ -52,7 +52,7 @@ const WORDS = {
     pvpLoading: "Reading the battlegrounds and arenas…", loading: "Loading…",
     pvpError: "The PvP figures could not be read: ",
     pvpStarsBg: "Battleground stars", pvpStarsBgSub: "most games won, of those the server keeps", pvpStarsArena: "Arena stars", pvpStarsArenaSub: "by their own rating, this season",
-    pvpPlayer: "player", pvpGear: "PvP gear worn", pvpConquest: "conquest", pvpHonor: "honor",
+    pvpPlayer: "player", pvpGear: "PvP gear worn", pvpConquest: "conquest", pvpHonor: "honor", pvpNoGear: "none",
     pvpBgTitle: "Battlegrounds", pvpBgSub: "games really fought and wins per side; the simulated ones are in Groups & dungeons",
     pvpArenaTitle: "Arenas", pvpArenaSub: "rated fights, skirmishes not counted",
     pvpTeamsTitle: "Top arena teams", pvpTeamsSub: "rating now, games of the season",
@@ -192,7 +192,7 @@ const WORDS = {
     pvpLoading: "Lecture des champs de bataille et des arènes…", loading: "Chargement…",
     pvpError: "Les chiffres JcJ n'ont pas pu être lus : ",
     pvpStarsBg: "Vedettes des champs de bataille", pvpStarsBgSub: "le plus de parties gagnées, parmi celles que garde le serveur", pvpStarsArena: "Vedettes d'arène", pvpStarsArenaSub: "par leur propre cote, cette saison",
-    pvpPlayer: "joueur", pvpGear: "Équipement JcJ porté", pvpConquest: "conquête", pvpHonor: "honneur",
+    pvpPlayer: "joueur", pvpGear: "Équipement JcJ porté", pvpConquest: "conquête", pvpHonor: "honneur", pvpNoGear: "aucune",
     pvpBgTitle: "Champs de bataille", pvpBgSub: "parties réellement jouées et victoires par camp ; les simulées sont dans Groupes et donjons",
     pvpArenaTitle: "Arènes", pvpArenaSub: "combats cotés, escarmouches non comptées",
     pvpTeamsTitle: "Meilleures équipes d'arène", pvpTeamsSub: "cote actuelle, parties de la saison",
@@ -1053,7 +1053,7 @@ async function renderPvpStars() {
   const n = v => Number(v || 0).toLocaleString(W.locale);
   const who = c => '<a href="#armory/' + encodeURIComponent(c.name) + '"><b style="color:var(--' + (c.faction === "horde" ? "horde" : "alliance") + ')">' + esc(c.title || c.name) + "</b></a>"
     + '<div class="meta">' + n(c.level) + " " + esc(c.class) + (c.guild ? " · " + esc(c.guild) : "") + (c.bot ? "" : ' · <span class="badge">' + esc(W.pvpPlayer) + "</span>") + "</div>";
-  const gear = c => [c.conquestPieces ? n(c.conquestPieces) + " " + W.pvpConquest : "", c.honorPieces ? n(c.honorPieces) + " " + W.pvpHonor : ""].filter(Boolean).join(" · ") || "–";
+  const gear = c => [c.conquestPieces ? n(c.conquestPieces) + " " + W.pvpConquest : "", c.honorPieces ? n(c.honorPieces) + " " + W.pvpHonor : ""].filter(Boolean).join(" · ") || W.pvpNoGear;
   const card = (title, sub, heads, rows) => '<section class="card"><h2>' + esc(title) + ' <span class="sub">' + esc(sub) + '</span></h2><div class="scroll"><table><thead><tr><th></th><th></th>'
     + heads.map(h => '<th class="r">' + esc(h) + "</th>").join("") + "<th>" + esc(W.pvpGear) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div></section>";
   const line = (c, i, cells) => '<tr><td class="rank">' + (i + 1) + "</td><td>" + who(c) + "</td>" + cells.map(v => '<td class="r">' + v + "</td>").join("") + '<td class="meta">' + esc(gear(c)) + "</td></tr>";

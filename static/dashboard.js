@@ -117,7 +117,7 @@ const WORDS = {
     figBots: "Bots online", figBotsFoot: n => "of " + n + " characters",
     figLevel: "Average level", figLevelFoot: n => "best: " + n,
     figKills: "Mobs killed", figKillsFoot: n => n + " per hour",
-    figQuests: "Quests handed in", figQuestsFoot: since => "since " + since, figQuestsGain: (n, since) => "of which " + n + " since " + since,
+    figQuests: "Quests handed in", figQuestsFoot: since => "by the bots present, since " + since, figQuestsGain: (n, since) => "by the bots present, " + n + " more than on " + since, figNow: "by the bots present",
     figLevels: "Levels gained", figLevelsFoot: h => "since the server started, " + h + " h ago",
     figServer: "Server", figServerRunning: "running", figServerMemory: n => n + " MB of memory", figServerTotal: h => h + " h in all",
     figAtCap: (n, cap) => n + " online at level " + cap,
@@ -258,7 +258,7 @@ const WORDS = {
     figBots: "Bots en ligne", figBotsFoot: n => "sur " + n + " personnages",
     figLevel: "Niveau moyen", figLevelFoot: n => "meilleur : " + n,
     figKills: "Monstres tués", figKillsFoot: n => n + " par heure",
-    figQuests: "Quêtes rendues", figQuestsFoot: since => "depuis le " + since, figQuestsGain: (n, since) => "dont " + n + " depuis le " + since,
+    figQuests: "Quêtes rendues", figQuestsFoot: since => "par les bots présents, depuis le " + since, figQuestsGain: (n, since) => "par les bots présents, " + n + " de plus que le " + since, figNow: "par les bots présents",
     figLevels: "Niveaux gagnés", figLevelsFoot: h => "depuis le démarrage, il y a " + h + " h",
     figServer: "Serveur", figServerRunning: "en fonctionnement", figServerMemory: n => n + " Mo de mémoire", figServerTotal: h => h + " h au total",
     figAtCap: (n, cap) => n + " en ligne au niveau " + cap,
@@ -760,9 +760,9 @@ function renderFigures(data) {
   const figures = [
     [W.figBots, num(totals.online), W.figBotsFoot(num(totals.bots))],
     [W.figLevel, one(totals.avgLevelOnline), W.figLevelFoot(num(totals.maxLevel))],
-    [W.figKills, num(totals.kills),
+    [W.figKills, num(totals.kills), session.kills < 0 ? W.figNow :
       session.hours ? W.figKillsFoot(num(session.kills / Math.max(session.hours, 0.01))) : ""],
-    [W.figQuests, num(totals.quests), !session.since ? "" : totals.quests === session.quests ? W.figQuestsFoot(session.since) : W.figQuestsGain(num(session.quests), session.since)],
+    [W.figQuests, num(totals.quests), questsFoot(totals.quests, session)],
     [W.figLevels, num(session.levels), [session.levelHours ? W.figLevelsFoot(one(session.levelHours)) : "",
       session.cap ? W.figAtCap(num(session.atCap || 0), session.cap) : ""].filter(Boolean).join(" · ")],
     [W.figServer, one((data.uptime || {}).runHours != null ? data.uptime.runHours : (data.uptime || {}).hours) + " h",
@@ -857,6 +857,13 @@ function renderZones(data) {
   host.append(el("p", { class: "meta", style: "margin:12px 0 0" },
     '<span class="key" style="background:var(--alliance)"></span>Alliance' +
     '<span class="key" style="background:var(--horde);margin-left:14px"></span>Horde'));
+}
+
+// The total adds up the bots present: a replaced one takes its quests away, and the total may fall under the first launch's.
+function questsFoot(total, session) {
+  if (!session.since) return "";
+  if (session.quests < 0) return W.figNow;
+  return total === session.quests ? W.figQuestsFoot(session.since) : W.figQuestsGain(num(session.quests), session.since);
 }
 
 function renderCompare(data) {

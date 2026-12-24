@@ -4,6 +4,7 @@ import glob
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import types
@@ -66,6 +67,37 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(set(botconfig.GROUPS_FR), {s.group for s in botconfig.SETTINGS})
         self.assertEqual(len(botconfig.OVERRIDES_FR), len(botconfig.OVERRIDES))
         self.assertEqual(set(botconfig.RECIPES_FR), {r["id"] for r in botconfig.RECIPES})
+
+    def test_visitor_is_told_no_setting(self):
+        """Each sentence of Living world that names an option or a file of the server has its plain one for a visitor."""
+        text = open(os.path.join(squidbots.HERE, "static", "vivant.js"), encoding="utf-8").read()
+        words, visitor = text[:text.index("const VISITOR_WORDS")], text[text.index("const VISITOR_WORDS"):text.index("const VW =")]
+        named = set(re.findall(r'(\w+): (?:\([^)]*\) => )?"(?:[^"\n]|" \+ \w+ \+ ")*(?:AiPlayerbot\.|\.conf|pmon)', words))
+        self.assertTrue({"missing", "simOff", "catchOff", "perfOff"} <= named, named)
+        for part in visitor.split("  fr: ")[0], visitor.split("  fr: ")[1]:
+            self.assertEqual(sorted(k for k in named | {"waiting"} if not re.search(r"\b%s: " % k, part)), [])
+        self.assertNotRegex(visitor, r"AiPlayerbot|\.conf|pmon")
+
+    def test_public_copy_keeps_what_is_waited_for(self):
+        out = squidbots.public_vivant({"demo": [], "missing": ["world"], "waiting": ["world"], "world": {}})
+        self.assertEqual((out["missing"], out["waiting"]), (["world"], ["world"]))
+
+    def test_curve_gain_of_replaced_bots(self):
+        points = [{"ts": t, "quests": q} for t, q in ((1, 100), (2, 150), (3, 20), (4, 30))]
+        self.assertEqual(squidbots.curve_gain(points, 1, 4, "quests"), 60)      # not 30 - 100
+        self.assertEqual(squidbots.curve_gain(points, 1, 2, "quests"), 50)
+        self.assertIsNone(squidbots.curve_gain(points, 4, 9, "quests"))
+
+    @unittest.skipUnless(shutil.which("node"), "node is not here")
+    def test_quests_foot_never_negative(self):
+        text = open(os.path.join(squidbots.HERE, "static", "dashboard.js"), encoding="utf-8").read().replace("\r\n", "\n")
+        code = text[text.index("function questsFoot("):]
+        code = code[:code.index("\n}\n") + 3] + """
+            const num = n => String(n), W = { figNow: "now", figQuestsFoot: s => "since " + s, figQuestsGain: (n, s) => n + " more than " + s };
+            console.log([questsFoot(80, { since: "D", quests: -120 }), questsFoot(80, { since: "D", quests: 2 }),
+              questsFoot(80, { since: "D", quests: 80 }), questsFoot(80, {})].join("|"));"""
+        out = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30).stdout.strip()
+        self.assertEqual(out, "now|2 more than D|since D|")
 
     def test_no_name_declared_by_two_scripts(self):
         """A const of dashboard.js that alts.js declares too stops the whole second file (24/12), and node --check says nothing."""

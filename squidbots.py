@@ -959,6 +959,13 @@ def still_bots(before, bots, now):
     return {"at": round(now), "since": round(now) if fresh else before.get("since") or round(now), "bots": out}
 
 
+def curve_gain(points, start, end, key):
+    """What a curve gained between two times, None under two points: its rises added up. The sums over the bots present
+    also fall, when a bot is replaced: a fall is not a loss of play."""
+    inside = [p[key] for p in points if start <= p["ts"] <= end and key in p]
+    return sum(max(0, after - before) for before, after in zip(inside, inside[1:])) if len(inside) > 1 else None
+
+
 class Stats:
     def __init__(self, ctx):
         self.ctx = ctx
@@ -1148,15 +1155,11 @@ class Stats:
             zone_counts[b["zone"]] = zone_counts.get(b["zone"], 0) + 1
 
         # The last 24 hours against the 24 before them, from the same curve the page draws.
-        def between(start, end, key):
-            inside = [p for p in self.history if start <= p["ts"] <= end and key in p]
-            return (inside[-1][key] - inside[0][key]) if len(inside) > 1 else None
-
         compare = {}
         # Levels from the level-up count: the sum of levels drops whenever brackets send bots back to level 1.
         for key, source in (("kills", "kills"), ("quests", "quests"), ("levels", "levelUps")):
-            today = between(now - 24 * 3600, now, source)
-            before = between(now - 48 * 3600, now - 24 * 3600, source)
+            today = curve_gain(self.history, now - 24 * 3600, now, source)
+            before = curve_gain(self.history, now - 48 * 3600, now - 24 * 3600, source)
             compare[key] = {"today": today, "before": before}
 
         def top(key, extra=None):

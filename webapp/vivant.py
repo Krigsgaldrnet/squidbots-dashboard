@@ -24,7 +24,7 @@ HISTORY_EVERY = 15 * 60
 HISTORY_KEEP = 48 * 3600
 WORLD_EVERY = 5 * 60
 WORLD_KEEP = 6 * 3600
-FIRST_WAIT = {"world": 30, "monde": 60, "economy": 120}    # twice the time between two writes of each file
+FIRST_WAIT = {"world": 30, "monde": 60, "economy": 120}    # seconds left to each file once another came; the page asks every 15 s
 RAMP_SHARE = .95    # the bots are "all in" from 95 % of the number asked for...
 RAMP_AFTER = 300    # ...and the tick is counted from 5 minutes later (the user, 09/11: ignore the start-up)
 
@@ -131,7 +131,7 @@ class Vivant:
 
     def _waiting(self, out, now):
         """The missing topics whose first file may still come: the modules write only once a page asks. Another topic was
-        written since, and this one had twice its own time to follow: the realm does not write it (its option is off).
+        written since, and this one had its own time to follow (FIRST_WAIT): the realm does not write it (its option is off).
         Nothing written at all: the same after FRESH_MAX. A topic given up on stays so until its file is there."""
         if self.surveyed is None and any(float((out[t] or {}).get("at") or 0) >= self.resumed for t in TOPICS):
             self.surveyed = now

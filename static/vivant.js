@@ -245,7 +245,19 @@ const VIVANT_WORDS = {
   },
 };
 const bgName = (w, name) => (w.bgNames || {})[name] || name;     // the server gives the English one
-const VW = () => VIVANT_WORDS[lang] || VIVANT_WORDS.en;
+// A visitor of the public page is never told what to set on the server: same facts, no option name.
+const VISITOR_WORDS = {
+  en: { waiting: () => "Waiting for the first survey.", missing: () => "No data here for the moment.", buysNone: "No buy noted yet.",
+    catchOff: "Catch-up off: the bots level at the normal pace.", lootOff: "No loot noted yet.", simOff: "Simulated dungeons are off.",
+    raidsNone: "No evening raid yet this week.", perfOff: "No cost by strategy on this realm.", soulsOff: "Souls are off on this realm." },
+  fr: { waiting: () => "En attente du premier relevé.", missing: () => "Pas de données ici pour le moment.", buysNone: "Aucun achat noté pour l’instant.",
+    catchOff: "Rattrapage coupé : les bots montent au rythme normal.", lootOff: "Pas encore de butin noté.", simOff: "Les donjons simulés sont coupés.",
+    raidsNone: "Pas encore de raid du soir cette semaine.", perfOff: "Pas de coût par stratégie sur ce royaume.", soulsOff: "Les âmes sont coupées sur ce royaume." },
+};
+const VW = () => {
+  const words = VIVANT_WORDS[lang] || VIVANT_WORDS.en;
+  return PUBLIC ? { ...words, ...(VISITOR_WORDS[lang] || VISITOR_WORDS.en) } : words;
+};
 let VIVANT = null, VIVANT_TAB = "population", vivantTimer = null, VIVANT_API = null;
 /* private:start */VIVANT_API = "/api/vivant";/* private:end */
 const SOUL_COLORS = { lazy: "var(--text-muted)", quester: "var(--gold)", wanderer: "#7d9cc4", trader: "var(--accent)", pvp: "var(--horde)" };

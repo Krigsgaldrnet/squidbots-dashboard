@@ -584,13 +584,16 @@ class Vivant:
 
     def _arena_goal(self, now):
         """The bots that live for the rated arenas (CoA Bots 3.7): {"pct": % of the random bots, "max60": at most this % of the
-        level 60 ones online, 0 = no limit}, from the realm's playerbots.conf (read once a minute); None without the key."""
+        level 60 ones online, 0 = no limit}, from the realm's playerbots.conf (read once a minute); None without the key, or when
+        a number of 2v2 or 3v3 teams is set by hand: the server follows that number then, not the share."""
         if now - self.arena_goal[0] > 60:
             goal, folder = None, getattr(self.ctx, "config_dir", None)
             if folder:
                 from webapp import realms
                 path = os.path.join(folder, "playerbots.conf")
                 try:
+                    if any(int(realms.conf_value(path, "AiPlayerbot.RandomBotArenaTeam%sCount" % size) or -1) >= 0 for size in ("2v2", "3v3")):
+                        raise ValueError    # -1, the default: the teams follow the share
                     for name, key in (("pct", "RandomBotArenaPct"), ("max60", "RandomBotArenaMaxPctOfLevel60")):
                         value = float(realms.conf_value(path, "AiPlayerbot." + key))
                         if not math.isfinite(value):    # "nan" is a float, but no JSON a browser reads

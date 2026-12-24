@@ -128,6 +128,10 @@ class RaidWeek(unittest.TestCase):
             self.assertIsNone(goal("AiPlayerbot.Enabled = 1\n"))
             self.assertEqual(goal("AiPlayerbot.RandomBotArenaPct = 4\nAiPlayerbot.RandomBotArenaMaxPctOfLevel60 = 15\n"), {"pct": 4, "max60": 15})
             self.assertEqual(goal("AiPlayerbot.RandomBotArenaPct = 0\n"), {"pct": 0})
+            both = "AiPlayerbot.RandomBotArenaPct = 0\nAiPlayerbot.RandomBotArenaTeam2v2Count = %s\nAiPlayerbot.RandomBotArenaTeam3v3Count = %s\n"
+            self.assertEqual(goal(both % (-1, -1)), {"pct": 0})
+            for teams in ((10, -1), (-1, 0), (0, 0), ("x", -1)):      # a number of teams set by hand: the share says nothing
+                self.assertIsNone(goal(both % teams))
             for bad in ("nan", "inf", "-inf", "1e999"):      # a float for Python, but the page could not read the JSON
                 self.assertIsNone(goal("AiPlayerbot.RandomBotArenaPct = %s\nAiPlayerbot.RandomBotArenaMaxPctOfLevel60 = 15\n" % bad))
                 self.assertEqual(goal("AiPlayerbot.RandomBotArenaPct = 4\nAiPlayerbot.RandomBotArenaMaxPctOfLevel60 = %s\n" % bad), {"pct": 4})

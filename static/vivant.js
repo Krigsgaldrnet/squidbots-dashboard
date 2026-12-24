@@ -70,7 +70,7 @@ const VIVANT_WORDS = {
     dcRuns: "Dungeon Clear runs (detail)", parts: n => n + " dc on in a row", leader: "led by", noRealRun: "No real run since the server start.", noSim: "No simulated dungeon right now.", noBg: "No simulated battleground right now.",
     simOff: "Simulated dungeons are off: AiPlayerbot.CoaWorld.DungeonSim.Enable = 1 in playerbots.conf.",
     phase: { gathering: "gathering", inside: "inside", back: "coming back", playing: "playing" }, faction: { alliance: "Alliance", horde: "Horde" },
-    realSim: (a, b) => a + " real · " + b + " simulated", realOnly: "real groups", clearOf: n => "of " + n + (n > 1 ? " runs" : " run") + " the game can judge", clearNone: "these dungeons do not say it", sinceAt: t => "since " + t, simItems: n => n + " items looted by simulated runs today",
+    realSim: (a, b) => a + " real · " + b + " simulated", realOnly: "real groups", clearOf: n => "of " + n + (n > 1 ? " runs" : " run") + " the game can judge", clearNone: "these dungeons do not say it", clearHelp: "Cleared: the last boss is down. A dash: the game cannot say, as for a group that walked in and finished only some of the wings. A mythic Blackrock Depths entered on foot always stays unknown, even finished.", sinceAt: t => "since " + t, simItems: n => n + " items looted by simulated runs today",
     raidsTitle: "Evening raids this week", raidsNone: "No evening raid yet this week (CoA Bots 3.6.0: AiPlayerbot.CoaWorld.RaidSim).",
     raidLast: d => "last evening " + d, raidTonight: "tonight", runs60: (a, b, c) => "Level 60 bots today: " + a + " with 1 simulated run · " + b + " with 2 · " + c + " with 3 or more",
     bgBought: (p, shop) => "Honor gear bought today: " + p + " after a simulated battleground" + (shop === null ? "" : ", " + shop + " in the honor rounds (real battlegrounds)"),
@@ -186,7 +186,7 @@ const VIVANT_WORDS = {
     dcRuns: "Runs Dungeon Clear (détail)", parts: n => n + " dc on à la suite", leader: "mené par", noRealRun: "Aucun run réel depuis le démarrage du serveur.", noSim: "Aucun donjon simulé en ce moment.", noBg: "Aucun champ de bataille simulé en ce moment.",
     simOff: "Les donjons simulés sont coupés : AiPlayerbot.CoaWorld.DungeonSim.Enable = 1 dans playerbots.conf.",
     phase: { gathering: "rassemblement", inside: "à l’intérieur", back: "retour", playing: "en cours" }, faction: { alliance: "Alliance", horde: "Horde" },
-    realSim: (a, b) => a + " réels · " + b + " simulés", realOnly: "groupes réels", clearOf: n => "sur " + n + (n > 1 ? " runs" : " run") + " que le jeu sait juger", clearNone: "ces donjons ne le disent pas", sinceAt: t => "depuis " + t, simItems: n => n + " objets ramassés par les runs simulés aujourd’hui",
+    realSim: (a, b) => a + " réels · " + b + " simulés", realOnly: "groupes réels", clearOf: n => "sur " + n + (n > 1 ? " runs" : " run") + " que le jeu sait juger", clearNone: "ces donjons ne le disent pas", clearHelp: "Terminé : le dernier boss est tombé. Un tiret : le jeu ne peut pas le dire, par exemple pour un groupe entré à pied qui n’a fini qu’une partie des ailes. Blackrock Depths en mythique, entré à pied, reste toujours inconnu, même fini.", sinceAt: t => "depuis " + t, simItems: n => n + " objets ramassés par les runs simulés aujourd’hui",
     raidsTitle: "Raids du soir de la semaine", raidsNone: "Pas encore de raid du soir cette semaine (CoA Bots 3.6.0 : AiPlayerbot.CoaWorld.RaidSim).",
     raidLast: d => "dernier soir " + d, raidTonight: "ce soir", runs60: (a, b, c) => "Bots 60 aujourd’hui : " + a + " avec 1 run simulé · " + b + " avec 2 · " + c + " avec 3 ou plus",
     bgBought: (p, shop) => "Équipement d’honneur acheté aujourd’hui : " + p + " après un BG simulé" + (shop === null ? "" : ", " + shop + " dans les rondes d’honneur (vrais BG)"),
@@ -763,7 +763,7 @@ function vivantGroups(body, w) {
   const bands = day.byBand || [];
   const bandRows = bands.map(b => "<tr><td>" + (b.band * 10 + 1) + "-" + (b.band * 10 + 10) + '</td><td class="r">' + num(b.runs) +
     '</td><td class="r">' + cleared(b) + '</td><td class="r">' + num(b.wipes) + '</td><td class="r">' + num(b.sim) + "</td></tr>").join("");
-  const realLast = real ? (real.last || []).map(r => "<tr><td>" + name(r) + '<div class="meta">' + esc(who(r)) + "</div></td><td>" + esc(w.result[r.result === "left" && !(r.judged ?? r.bossesTotal) && r.bossesKilled ? "ended" : r.result] || r.result) +
+  const realLast = real ? (real.last || []).map(r => "<tr><td>" + name(r) + '<div class="meta">' + esc(who(r)) + "</div></td><td>" + esc(w.result[r.result === "left" && !r.bossesTotal && r.bossesKilled ? "ended" : r.result] || r.result) +
     ' <span class="meta">' + num(r.bossesKilled || 0) + (r.bossesTotal ? "/" + r.bossesTotal : "") + '</span></td><td class="r">' +
     (r.endedAt && r.startedAt ? duration(r.endedAt - r.startedAt) : "–") + '</td><td class="r">' + num(r.wipes || 0) + '</td><td class="r meta">' + esc(ago(r.endedAt)) + "</td></tr>").join("") : "";
   const simLast = sim ? (sim.last || []).map(r => "<tr><td>" + name(r) + '<div class="meta">' + num(r.bots) + ' bots</div></td><td class="r">' + num(r.bossesKilled || 0) + " " +
@@ -808,7 +808,7 @@ function vivantGroups(body, w) {
       (sim && st.items ? '<p class="meta">' + esc(w.simItems(num(st.items))) + "</p>" : "") +
       (rs && rs.runs60 ? '<p class="meta">' + esc(w.runs60(num(rs.runs60["1"] || 0), num(rs.runs60["2"] || 0), num(rs.runs60["3"] || 0))) + "</p>" : "") + "</section></div>" +
     raidsCard +
-    (byRows ? '<section class="card"><h2>' + esc(w.perDungeon) + "</h2>" + table("<th>" + esc(w.dungeon) + '</th><th class="r">' + esc(w.runs) + '</th><th class="r">' +
+    (byRows ? '<section class="card"><h2>' + esc(w.perDungeon) + '</h2><p class="meta">' + esc(w.clearHelp) + "</p>" + table("<th>" + esc(w.dungeon) + '</th><th class="r">' + esc(w.runs) + '</th><th class="r">' +
       esc(w.cleared) + '</th><th class="r">' + esc(w.wipes) + '</th><th class="r">' + esc(w.median) + '</th><th class="r">' + esc(w.best) + '</th><th class="r">' + esc(w.bgSimTitle) + "</th>", byRows) + "</section>" : "") +
     (bandRows ? '<section class="card"><h2>' + esc(w.byBand(...bands.reduce((n, b) => [n[0] + b.runs, n[1] + b.sim], [0, 0]))) + "</h2>" + table("<th>" + esc(w.band) + '</th><th class="r">' + esc(w.runs) + '</th><th class="r">' +
       esc(w.cleared) + '</th><th class="r">' + esc(w.wipes) + '</th><th class="r">' + esc(w.bgSimTitle) + "</th>", bandRows) + "</section>" : "") +

@@ -61,17 +61,15 @@ class RunsTest(unittest.TestCase):
         r.note(NOON, real={"today": {"since": midnight, "runs": 2, "cleared": 1}, "last": [real(3, midnight + 90, bossesTotal=23, result="clear")]})
         self.assertEqual((r.today(NOON)["real"]["runs"], r.today(NOON)["real"]["cleared"], r.today(NOON)["real"]["judged"]), (3, 1, 1))
 
-    def test_the_worlds_own_word_on_a_clear_wins(self):
+    def test_a_wing_cleared_and_one_that_cannot_be_told(self):
         r = runs.Runs(self.path)
-        real = lambda i, judged, **k: dict({"instance": i, "map": 349, "dungeonName": "Maraudon", "level": 50, "startedAt": NOON - 900, "endedAt": NOON - i,
-                                            "result": "left", "bossesKilled": 2, "bossesTotal": 0, "wipes": 0, "judged": judged}, **k)
-        passer = real(4, True, startedAt=NOON - 800, endedAt=NOON - 800, bossesKilled=0)
-        r.note(NOON, real={"today": {"since": NOON - 5000, "runs": 5, "cleared": 1, "judged": 3},
-                           "last": [real(1, True, result="clear"), real(2, True), real(3, False, bossesTotal=23), passer]})
+        real = lambda i, **k: dict({"instance": i, "map": 349, "dungeonName": "Maraudon", "level": 50, "startedAt": NOON - 900, "endedAt": NOON - i,
+                                    "result": "left", "bossesKilled": 2, "bossesTotal": 8, "wipes": 0}, **k)
+        r.note(NOON, real={"today": {"since": NOON - 5000, "runs": 3, "cleared": 1},
+                           "last": [real(1, result="clear", bossesKilled=4), real(2), real(3, bossesTotal=0)]})
         day = r.today(NOON)
-        self.assertEqual({k: day["real"][k] for k in ("runs", "cleared", "judged")}, {"runs": 4, "cleared": 1, "judged": 2})
-        self.assertEqual({k: day["byDungeon"][0][k] for k in ("runs", "cleared", "judged")}, {"runs": 3, "cleared": 1, "judged": 2})
-        self.assertEqual(day["byBand"][0]["judged"], 2)
+        for row in (day["real"], day["byDungeon"][0], day["byBand"][0]):
+            self.assertEqual((row["runs"], row["cleared"], row["judged"]), (3, 1, 2))
 
     def test_the_database_gives_a_least_number(self):
         r = runs.Runs(self.path)

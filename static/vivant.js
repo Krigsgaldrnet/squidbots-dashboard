@@ -10,7 +10,7 @@ const VIVANT_WORDS = {
     lootAll: "All", lootWhere: { dungeon: "Dungeons", raid: "Raids", world: "World" }, lootMin: { 4: "Epic and better", 3: "Rare and better", 2: "Uncommon and better" },
     lootWorld: "world", spreadOnStats: "The bots online by level are on the Rankings page.",
     spreadTitle: "Bots by level, day by day", spreadHelp: "The bots that have played at least once, online or not. One point a day, 90 days kept.",
-    spreadGroups: { to19: "Levels 1-19", to39: "Levels 20-39", to59: "Levels 40-59", cap: "Level 60" }, spreadMerged: "Levels 40-60",
+    spreadGroups: { to19: "Levels 1-19", to39: "Levels 20-39", to59: "Levels 40-59", cap: "Level 60" }, spreadMerged: "Levels 41-60", spreadOld: { to19: "Levels 1-20", to39: "Levels 21-40" },
     spreadWeek: (n, days) => (n > 0 ? "+" : "") + num(n) + " in " + days + " days", spreadShare: p => p + " %",
     spreadLow: p => "Only " + p + " % of them are below level 20: a new player meets few bots of their level.",
     spreadSplit: day => "Before " + day + " the survey did not tell level 60 apart, and its bands were one level higher (1-20, 21-40, 41-60).",
@@ -113,9 +113,9 @@ const VIVANT_WORDS = {
     bosses: "bosses", lastRuns: "Last runs", result: { clear: "cleared", wipe: "wiped", aborted: "aborted", setup_failed: "failed to start", left: "left", ended: "end unknown" }, difficulty: ["", "heroic", "mythic"], perDungeon: "Today, by dungeon", dayHead: "Today:", dayRuns: (t, n) => t + (n > 1 ? " dungeons run" : " dungeon run"), dayRaid: r => r + " raided", dayBg: (t, n) => t + (n > 1 ? " battlegrounds" : " battleground"),
     dayTop: (t, n) => t + (n > 1 ? " more bots at level 60" : " more bot at level 60"),
     peopleProtected: n => n + " protected: linked to a player, never replaced", arenaNow: (n, p) => "In an arena right now: " + n + (n === "1" ? " bot, " : " bots, ") + p + " % of those online.",
-    arenaGoal: (p, m) => p ? "Bots that play arenas, in a match or waiting for one: the server aims at " + p + " % of the bots" + (m ? ", at most " + m + " % of the level 60 ones online." : ".") : "The server starts no arena between bots (its goal is 0 %).",
+    arenaGoal: (p, m) => p !== "0" ? "Bots that play arenas, in a match or waiting for one: the server aims at " + p + " % of the bots" + (m ? ", at most " + m + " % of the level 60 ones online." : ".") : "Bots that play arenas: the server's goal is 0 %.",
     peopleRecycled: (n, d) => n + " grown to 60 and replaced, " + d + " today", bossSkipped: n => n + (n === 1 ? " boss skipped" : " bosses skipped"), skippedWhy: { unreachable: "out of reach", player: "a player asked" }, raidGroups: (a, h) => "groups: " + a + " · " + h, raidNights: d => "went: " + d, raidDays: (d, h) => "planned: " + d + h, raidDaily: "every evening",
-    countedAgo: t => "counted " + t + " ago", people: "New blood", peopleOn: "Online", peopleOff: "In reserve", peopleMade: (n, d) => n + " characters started again at level 1 since the beginning" + (d === null ? "" : ", " + d + " in the last day"),
+    bgBracket: "BG bracket", countedAgo: t => "counted " + t + " ago", people: "New blood", peopleOn: "Online", peopleOff: "In reserve", peopleMade: (n, d) => n + " characters started again at level 1 since the beginning" + (d === null ? "" : ", " + d + " in the last day"),
     byBand: (real, sim) => "Today's dungeons by level band (the group's average level): " + real + " real, " + sim + " simulated", band: "Levels",
     tick: "World tick", tickFoot: (p, m) => (p === null ? "" : "95 % under " + p + " ms · ") + (m === null ? "" : "max " + m + " ms"), botsCpu: "Bots per tick", botsCpuFoot: p => "95 % of the time under " + p + " ms", perfNone: "not measured (PerfMon is off)",
     build: "Time to write this page's figures", buildFoot: "taken from the game each time, all files together", strategies: "Cost by strategy, microseconds per tick",
@@ -128,7 +128,7 @@ const VIVANT_WORDS = {
     lootAll: "Tout", lootWhere: { dungeon: "Donjons", raid: "Raids", world: "Monde" }, lootMin: { 4: "Épique et mieux", 3: "Rare et mieux", 2: "Inhabituel et mieux" },
     lootWorld: "monde", spreadOnStats: "Les bots en ligne par niveau sont sur la page Classements.",
     spreadTitle: "Bots par niveau, jour par jour", spreadHelp: "Les bots qui ont joué au moins une fois, en ligne ou non. Un point par jour, gardé 90 jours.",
-    spreadGroups: { to19: "Niveaux 1-19", to39: "Niveaux 20-39", to59: "Niveaux 40-59", cap: "Niveau 60" }, spreadMerged: "Niveaux 40-60",
+    spreadGroups: { to19: "Niveaux 1-19", to39: "Niveaux 20-39", to59: "Niveaux 40-59", cap: "Niveau 60" }, spreadMerged: "Niveaux 41-60", spreadOld: { to19: "Niveaux 1-20", to39: "Niveaux 21-40" },
     spreadWeek: (n, days) => (n > 0 ? "+" : "") + num(n) + " en " + days + " jours", spreadShare: p => String(p).replace(".", ",") + " %",
     spreadLow: p => "Seulement " + String(p).replace(".", ",") + " % d’entre eux sont sous le niveau 20 : un joueur qui débute croise peu de bots de son niveau.",
     spreadSplit: day => "Avant le " + day + ", le relevé ne séparait pas le niveau 60, et ses tranches montaient un niveau plus haut (1-20, 21-40, 41-60).",
@@ -231,8 +231,9 @@ const VIVANT_WORDS = {
     bosses: "boss", lastRuns: "Derniers runs", result: { clear: "terminé", wipe: "wipe", aborted: "abandonné", setup_failed: "échec au départ", left: "quitté", ended: "fin inconnue" }, difficulty: ["", "héroïque", "mythique"], perDungeon: "Aujourd’hui, par donjon", dayHead: "Aujourd’hui :", dayRuns: (t, n) => t + (n > 1 ? " donjons faits" : " donjon fait"), dayRaid: r => r + " en raid", dayBg: (t, n) => t + (n > 1 ? " champs de bataille" : " champ de bataille"),
     dayTop: (t, n) => t + (n > 1 ? " bots de plus au niveau 60" : " bot de plus au niveau 60"),
     peopleProtected: n => n + " protégés : liés à un joueur, jamais remplacés", arenaNow: (n, p) => "Dans une arène en ce moment : " + n + (n === "1" ? " bot, soit " : " bots, soit ") + p + " % des bots en ligne.",
-    arenaGoal: (p, m) => p ? "Bots qui font de l’arène, en combat ou en attente : le serveur vise " + p + " % des bots" + (m ? ", au plus " + m + " % des niveaux 60 en ligne." : ".") : "Le serveur ne lance aucune arène entre bots (sa cible est 0 %).",
+    arenaGoal: (p, m) => p !== "0" ? "Bots qui font de l’arène, en combat ou en attente : le serveur vise " + p + " % des bots" + (m ? ", au plus " + m + " % des niveaux 60 en ligne." : ".") : "Bots qui font de l’arène : la cible du serveur est 0 %.",
     peopleRecycled: (n, d) => n + " arrivés au 60 puis remplacés, dont " + d + " aujourd’hui", bossSkipped: n => n + " boss " + (n === 1 ? "sauté" : "sautés"), skippedWhy: { unreachable: "hors d’atteinte", player: "demandé par un joueur" }, raidGroups: (a, h) => "groupes : " + a + " · " + h, raidNights: d => "partis : " + d, raidDays: (d, h) => "prévu : " + d + h, raidDaily: "tous les soirs",
+    bgBracket: "tranche de BG", bgNames: { "Warsong Gulch": "Goulet des Chanteguerres", "Arathi Basin": "Bassin d'Arathi", "Alterac Valley": "Vallée d'Alterac", "Eye of the Storm": "L'Œil du cyclone" },
     countedAgo: t => "compté il y a " + t, people: "Sang neuf", peopleOn: "En ligne", peopleOff: "En réserve", peopleMade: (n, d) => n + " personnages repartis du niveau 1 depuis le début" + (d === null ? "" : ", dont " + d + " sur un jour"),
     byBand: (real, sim) => "Donjons du jour par tranche de niveaux (niveau moyen du groupe) : " + real + " réels, " + sim + " simulés", band: "Niveaux",
     tick: "Tick du monde", tickFoot: (p, m) => (p === null ? "" : "95 % sous " + p + " ms · ") + (m === null ? "" : "max " + m + " ms"), botsCpu: "Bots par tick", botsCpuFoot: p => "95 % du temps sous " + p + " ms", perfNone: "non mesuré (PerfMon coupé)",
@@ -241,6 +242,7 @@ const VIVANT_WORDS = {
     actionsSoon: "Les commandes aux bots (arrêt, reprise, invocation, décoincer) arriveront avec le module, par la console du monde.",
   },
 };
+const bgName = (w, name) => (w.bgNames || {})[name] || name;     // the server gives the English one
 const VW = () => VIVANT_WORDS[lang] || VIVANT_WORDS.en;
 let VIVANT = null, VIVANT_TAB = "population", vivantTimer = null, VIVANT_API = null;
 /* private:start */VIVANT_API = "/api/vivant";/* private:end */
@@ -618,8 +620,8 @@ function dayPlace(days) {
 // have bands of ten levels (bands[].band 4 and more: 41 to 60 together).
 const SPREAD_KEYS = ["to19", "to39", "to59", "cap"], SPREAD_COLORS = { to19: "#d3e5f5", to39: "#86b5dd", to59: "#4377ab", cap: "var(--gold)", merged: "#6c7d90" };
 function spreadOf(day) {
-  // to20, to40: the first trials of 3.7.0, one level higher.
-  if (day.spread) return { day: day.day, split: true, to19: day.spread.to19 || day.spread.to20 || 0, to39: day.spread.to39 || day.spread.to40 || 0, to59: day.spread.to59 || 0, cap: day.spread.cap || 0 };
+  // to20, to40: the first trials of 3.7.0, one level higher: such a day reads as one before the split.
+  if (day.spread && !("to20" in day.spread)) return { day: day.day, split: true, to19: day.spread.to19 || 0, to39: day.spread.to39 || 0, to59: day.spread.to59 || 0, cap: day.spread.cap || 0 };
   const sum = (from, to) => (day.bands || []).filter(b => b.band >= from && b.band <= to).reduce((n, b) => n + (b.bots || 0), 0);
   return { day: day.day, split: false, to19: sum(0, 1), to39: sum(2, 3), to59: sum(4, 9), cap: 0 };
 }
@@ -648,7 +650,7 @@ function arenaLine(w, data) {
   const ev = (data.world || {}).everyone, total = ((ev || {}).total || {}).bots, goal = data.arenaGoal;
   if (!ev || !ev.places || !total) return "";
   const n = (ev.places.arena || {}).bots || 0, dec = one;
-  return '<p class="meta">' + esc(w.arenaNow(num(n), dec(n / total * 100)) + (goal ? " " + w.arenaGoal(goal.pct ? dec(goal.pct) : 0, goal.max60 ? dec(goal.max60) : 0) : "")) + "</p>";
+  return '<p class="meta">' + esc(w.arenaNow(num(n), dec(n / total * 100)) + (goal ? " " + w.arenaGoal(goal.pct ? dec(goal.pct) : "0", goal.max60 ? dec(goal.max60) : 0) : "")) + "</p>";
 }
 // The PvP page shows it too: it reads Living world's figures once a minute at most.
 let ARENA_AT = 0;
@@ -659,7 +661,8 @@ async function pvpArenaNow() {
     if (data && data.world) VIVANT = data;
   }
   const host = document.getElementById("pvpArenaNow");
-  if (host && VIVANT) host.innerHTML = arenaLine(VW(), VIVANT);
+  const line = host && VIVANT ? arenaLine(VW(), VIVANT) : "";
+  if (host) host.innerHTML = line && '<section class="card">' + line + "</section>";
 }
 
 // CoA World's own count, every hour: the bots by level, online and in reserve, and the characters made anew. No card without it.
@@ -676,12 +679,12 @@ function spreadCard(w, all) {
   if (!days.length) return "";
   const total = d => d.to19 + d.to39 + d.to59 + d.cap, last = days[days.length - 1];
   const share = (n, d) => Math.round(n / Math.max(1, total(d)) * 1000) / 10;
-  const label = (d, k) => k === "to59" && !d.split ? w.spreadMerged : w.spreadGroups[k];
+  const label = (d, k) => d.split ? w.spreadGroups[k] : k === "to59" ? w.spreadMerged : w.spreadOld[k];
   const keys = d => SPREAD_KEYS.filter(k => k !== "cap" || d.split);
-  // Against the point of a week ago, or the nearest before it; 40-59 and 60 only when that day told them apart too.
+  // Against the point of a week ago, or the nearest before it; only when both days have the same bands.
   const ms = d => Date.parse(d.day + "T00:00:00Z"), then = days.filter(d => ms(last) - ms(d) >= 7 * 864e5).pop() || (days.length > 1 ? days[0] : null);
   const figures = vivantFigures(keys(last).map(k => [label(last, k), num(last[k]), w.spreadShare(share(last[k], last)) +
-    (then && (k === "to19" || k === "to39" || then.split === last.split) ? " · " + w.spreadWeek(last[k] - then[k], Math.round((ms(last) - ms(then)) / 864e5)) : "")]));
+    (then && then.split === last.split ? " · " + w.spreadWeek(last[k] - then[k], Math.round((ms(last) - ms(then)) / 864e5)) : "")]));
   const low = share(last.to19, last);
   const head = '<section class="card"><h2>' + esc(w.spreadTitle) + '</h2><p class="meta">' + esc(w.spreadHelp) + "</p>" + figures +
     (low < 5 ? '<p class="meta"><strong>' + esc(w.spreadLow(low)) + "</strong></p>" : "");
@@ -743,7 +746,7 @@ function vivantGroups(body, w) {
   const hhmm = t => new Date(t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   const note = text => '<p class="empty">' + esc(text) + "</p>";
   const table = (head, rows) => '<div class="scroll"><table>' + (head ? "<thead><tr>" + head + "</tr></thead>" : "") + "<tbody>" + rows + "</tbody></table></div>";
-  const name = r => esc(r.dungeonName || r.bgName || "#" + (r.map || r.dungeon || r.bg)) +
+  const name = r => esc(r.dungeonName || bgName(w, r.bgName) || "#" + (r.map || r.dungeon || r.bg)) +
     // gear60 (CoA Bots 3.4.2): a simulated run's "tier", normal (not shown), heroic or mythic; absent before
     (r.difficulty || TIER_INDEX[r.tier] ? ' <span class="meta">' + esc(w.difficulty[r.difficulty || TIER_INDEX[r.tier]] || "") + "</span>" : "") + (r.kind === "raid" ? ' <span class="meta">raid</span>' : "");
   const who = r => w.split(num(r.players || 0), num(r.alts || 0), num(r.bots || 0));
@@ -757,7 +760,7 @@ function vivantGroups(body, w) {
       r.endsAt ? w.ends + " " + hhmm(r.endsAt) : ""].filter(Boolean).join(" · ")) + '</div></div><div class="meta">' + (r.bosses ? num(r.bosses) + " " + esc(w.bosses) : "") +
     "</div></div>").join("") : "";
   const bgRunning = bg ? (bg.running || []).map(r => '<div class="zone-row"><div><strong>' + name(r) + '</strong><div class="meta">' +
-    esc([r.levelMin ? w.level + " " + r.levelMin + "-" + r.levelMax : "", w.alliance + " " + num(r.alliance || 0) + " · " + w.horde + " " + num(r.horde || 0),
+    esc([r.levelMin ? w.bgBracket + " " + r.levelMin + "-" + r.levelMax : "", w.alliance + " " + num(r.alliance || 0) + " · " + w.horde + " " + num(r.horde || 0),
       w.phase[r.phase] || r.phase, r.endsAt ? w.ends + " " + hhmm(r.endsAt) : ""].filter(Boolean).join(" · ")) + "</div></div></div>").join("") : "";
   // Most old dungeons count no boss: their runs can never be "cleared", which is not a 0; nor is a dungeon with simulated runs only.
   const cleared = b => (b.judged === 0 ? "–" : num(b.cleared || 0));
@@ -773,7 +776,7 @@ function vivantGroups(body, w) {
     (r.endedAt && r.startedAt ? duration(r.endedAt - r.startedAt) : "–") + '</td><td class="r">' + num(r.wipes || 0) + '</td><td class="r meta">' + esc(ago(r.endedAt)) + "</td></tr>").join("") : "";
   const simLast = sim ? (sim.last || []).map(r => "<tr><td>" + name(r) + '<div class="meta">' + num(r.bots) + ' bots</div></td><td class="r">' + num(r.bossesKilled || 0) + " " +
     esc(w.bosses) + '</td><td class="r">' + duration(r.durationS || 0) + '</td><td class="r meta">' + esc(ago(r.at)) + "</td></tr>").join("") : "";
-  const bgLast = bg ? (bg.last || []).map(r => "<tr><td>" + name(r) + '<div class="meta">' + num(r.bots) + " bots" + (r.levelMin ? " · " + w.level + " " + r.levelMin + "-" + r.levelMax : "") +
+  const bgLast = bg ? (bg.last || []).map(r => "<tr><td>" + name(r) + '<div class="meta">' + num(r.bots) + " bots" + (r.levelMin ? " · " + w.bgBracket + " " + r.levelMin + "-" + r.levelMax : "") +
     "</div></td><td>" + esc(r.winner ? w.won(r.winner === "alliance" ? w.alliance : w.horde) : "–") + '</td><td class="r">' + duration(r.durationS || 0) + '</td><td class="r">' +
     num(r.honor || 0) + " " + esc(w.honor) + '</td><td class="r meta">' + esc(ago(r.at)) + "</td></tr>").join("") : "";
   const ev = VIVANT.world && VIVANT.world.everyone && VIVANT.world.everyone.places;
@@ -787,7 +790,7 @@ function vivantGroups(body, w) {
   const bgZones = (evZones || (VIVANT.world || {}).zones || []).filter(z => z.pvp ?? BG_MAPS.has(z.map));
   // The world lists its 40 busiest zones: whoever is in a battleground outside the list is still said.
   const inBg = ev ? ["battleground", "arena"].map(k => [k, all(ev[k]) - (k === "battleground" ? bgZones.reduce((n, z) => n + all(z), 0) : 0)]).filter(x => x[1] > 0) : [];
-  const realBg = (bgZones.length && inBg.length ? [] : inBg).map(x => '<div class="zone-row"><div><strong>' + esc(w.place[x[0]]) + '</strong></div><div class="meta">' + num(x[1]) + "</div></div>").join("") + bgZones.map(z => '<div class="zone-row"><div><strong>' + esc(z.name || "#" + z.zone) + '</strong><div class="meta">' +
+  const realBg = (bgZones.length && inBg.length ? [] : inBg).map(x => '<div class="zone-row"><div><strong>' + esc(w.place[x[0]]) + '</strong></div><div class="meta">' + num(x[1]) + "</div></div>").join("") + bgZones.map(z => '<div class="zone-row"><div><strong>' + esc(bgName(w, z.name) || "#" + z.zone) + '</strong><div class="meta">' +
     esc(evZones ? who(z) : num(z.bots) + " bots") + '</div></div><div class="meta">' + num(evZones ? all(z) : z.bots) + "</div></div>").join("");
   const sinceFoot = t => t ? w.sinceAt(hhmm(t)) : "";
   // CoA Bots 3.6.0: the evening raids' raiders of this week by side and the level 60 runs of the day (counts, no name); null before.
@@ -822,7 +825,7 @@ function vivantGroups(body, w) {
     '<section class="card"><h2>' + esc(w.bgNow) + "</h2>" + (realBg || note(w.noRealBg)) + arenaLine(w, VIVANT) +
       (!bg ? '<p class="meta">' + esc(w.bgSimOff) + "</p>" : '<h2 class="later">' + esc(w.bgSimTitle) + "</h2>" + (bgRunning || note(w.noBg)) +
         '<p class="meta">' + esc(w.bgToday(num(bt.matches || 0), num(bt.allianceWins || 0), num(bt.hordeWins || 0), num(bt.honor || 0))) + "</p>" +
-        ((day.byBg || []).length ? '<p class="meta">' + day.byBg.map(b => esc(b.bgName || "#" + b.bg) + " " + num(b.matches)).join(" · ") + "</p>" : "") +
+        ((day.byBg || []).length ? '<p class="meta">' + day.byBg.map(b => esc(bgName(w, b.bgName) || "#" + b.bg) + " " + num(b.matches)).join(" · ") + "</p>" : "") +
         // purchases: after a simulated battleground; shopPurchases (gear60, CoA Bots 3.4.2): the honor rounds, absent before
         (bt.purchases != null || bt.shopPurchases != null ? '<p class="meta">' + esc(w.bgBought(num(bt.purchases || 0), bt.shopPurchases != null ? num(bt.shopPurchases) : null)) + "</p>" : "") +
         (bgLast ? table("", bgLast) : "")) + "</section>" +

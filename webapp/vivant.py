@@ -591,8 +591,11 @@ class Vivant:
                 from webapp import realms
                 path = os.path.join(folder, "playerbots.conf")
                 try:
-                    goal = {"pct": float(realms.conf_value(path, "AiPlayerbot.RandomBotArenaPct"))}
-                    goal["max60"] = float(realms.conf_value(path, "AiPlayerbot.RandomBotArenaMaxPctOfLevel60"))
+                    for name, key in (("pct", "RandomBotArenaPct"), ("max60", "RandomBotArenaMaxPctOfLevel60")):
+                        value = float(realms.conf_value(path, "AiPlayerbot." + key))
+                        if not math.isfinite(value):    # "nan" is a float, but no JSON a browser reads
+                            break
+                        goal = dict(goal or {}, **{name: value})
                 except (TypeError, ValueError):    # a server before it, or half of the pair: what is written, no more
                     pass
             self.arena_goal = (now, goal)

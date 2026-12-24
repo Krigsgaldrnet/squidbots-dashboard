@@ -128,6 +128,9 @@ class RaidWeek(unittest.TestCase):
             self.assertIsNone(goal("AiPlayerbot.Enabled = 1\n"))
             self.assertEqual(goal("AiPlayerbot.RandomBotArenaPct = 4\nAiPlayerbot.RandomBotArenaMaxPctOfLevel60 = 15\n"), {"pct": 4, "max60": 15})
             self.assertEqual(goal("AiPlayerbot.RandomBotArenaPct = 0\n"), {"pct": 0})
+            for bad in ("nan", "inf", "-inf", "1e999"):      # a float for Python, but the page could not read the JSON
+                self.assertIsNone(goal("AiPlayerbot.RandomBotArenaPct = %s\nAiPlayerbot.RandomBotArenaMaxPctOfLevel60 = 15\n" % bad))
+                self.assertEqual(goal("AiPlayerbot.RandomBotArenaPct = 4\nAiPlayerbot.RandomBotArenaMaxPctOfLevel60 = %s\n" % bad), {"pct": 4})
 
     def test_skipped_bosses(self):
         import json

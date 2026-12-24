@@ -4,11 +4,12 @@
 
 - **Bots by level, day by day** (Living world): how many bots are level 1-19, 20-39, 40-59 and 60, one point a day over 90 days, with their share and the change over a week, and a word when almost none are left at the low levels. The days already kept show at once; those before this version show 41-60 together. Every daily curve now places its days by date, so a day without a point leaves its gap.
 - **The same level bands on every page**: 1-9, 10-19 ... 50-59, and level 60 alone (it was lost in "50-60" or "51-60"). The gear curve keeps the old "51-60" line for the days before.
-- **Bots in arenas**: how many right now and their share of the bots online, on Living world, Groups and PvP, with the server's goal when its playerbots.conf gives one.
+- **Bots in arenas**: how many right now and their share of the bots online, on Living world, Groups and PvP, and, when the server's playerbots.conf gives it, the share of bots meant to play arenas: those wait between two matches, so fewer are inside one at any moment.
 - **New blood** says how many characters are protected: linked to a player, so never replaced.
 - **French everywhere**: the bot settings and their help, the ready-made setups, the map extraction and the professions were in English only. The first visit opens in the browser's language, French or English; the EN/FR button still wins.
 - **Plainer words**: "1 bot in 10 is level 32 or below" instead of p10, "Time to write this page's figures" instead of "Snapshot cost".
 - Reloading the Bot settings page no longer sends you to the front page.
+- Known limit: a few error messages the server sends (a refused value, a client folder not found) are in English only.
 - **Dungeons and battlegrounds of the day survive a restart of the world**: the world counts from its start and lists its last 8 only, so an evening restart showed a day of 0. The dashboard now keeps the counts and every finished run for the day, by dungeon, by level band and by battleground. When it missed some, the simulated dungeons show the least number the database proves (≥). With a server that writes its simulated runs in the database (coa_world_run), none is missed.
 - **Dungeons of the day**: a run begun before midnight counts on the day it ends, so the figure at the top and the table by dungeon agree. "Cleared" shows a dash, not 0, for the dungeons where the game does not say it; a CoA Bots that knows each dungeon's last boss says it for nearly all of them.
 - **Battlegrounds right now**: the winter maps were missing from the page's list, which said "nobody" with 50 bots inside. The page now asks the game's own map list, and any type of battleground has its line on the PvP page.

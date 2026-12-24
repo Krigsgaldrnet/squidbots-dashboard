@@ -29,9 +29,8 @@ const VIVANT_WORDS = {
     enchTitle: "Enchanters, last hour", enchOnline: "Online", enchTries: "Tries", enchPut: "Enchantments put on", enchDe: "Items disenchanted",
     enchWhy: "Nothing put on: ", enchNone: "No enchanters line in CoaBots.log yet (once an hour).",
     enchReasons: { noRecipe: "no recipe", noRod: "no rod", noReagent: "no reagent", noGold: "no gold", noGain: "no gain" },
-    
-    bgPlayed: "Battlegrounds today", botsGold: "Bots' gold", 
-    hourlyAt: t => "line of " + t, 
+    bgPlayed: "Battlegrounds today", botsGold: "Bots' gold",
+    hourlyAt: t => "line of " + t,
     gearTitle: "How the random bots are geared, by level band", gearBots: "Bots surveyed (played at least once, online or not)", gearIlvl: "Average item level worn", gearEmpty: "Empty slots",
     gearSelf: "Made by the bot itself", gearOther: "Made by another", gearAt: t => "surveyed " + t + " ago, once an hour",
     gearHead: ["Levels", "Bots", "Avg level", "Avg item level", "Empty slots", "Quality of the items worn", "Self-made", "By another", "Enchanted"],
@@ -148,9 +147,8 @@ const VIVANT_WORDS = {
     enchTitle: "Enchanteurs, dernière heure", enchOnline: "En ligne", enchTries: "Essais", enchPut: "Enchantements posés", enchDe: "Objets désenchantés",
     enchWhy: "Rien posé : ", enchNone: "Pas encore de ligne enchanters dans CoaBots.log (une par heure).",
     enchReasons: { noRecipe: "pas de recette", noRod: "pas de bâtonnet", noReagent: "pas de composant", noGold: "pas d’or", noGain: "pas de gain" },
-    
-    bgPlayed: "Champs de bataille du jour", botsGold: "Or des bots", 
-    hourlyAt: t => "ligne de " + t, 
+    bgPlayed: "Champs de bataille du jour", botsGold: "Or des bots",
+    hourlyAt: t => "ligne de " + t,
     gearTitle: "L’équipement des bots aléatoires, par tranche de niveaux", gearBots: "Bots relevés (ont joué au moins une fois, en ligne ou non)", gearIlvl: "Niveau d’objet moyen porté", gearEmpty: "Emplacements vides",
     gearSelf: "Fabriqué par le bot lui-même", gearOther: "Fabriqué par un autre", gearAt: t => "relevé il y a " + t + ", une fois par heure",
     gearHead: ["Niveaux", "Bots", "Niveau moyen", "Niveau d’objet moyen", "Emplacements vides", "Qualité des objets portés", "Fait soi-même", "Par un autre", "Enchantées"],

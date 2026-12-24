@@ -15,6 +15,7 @@
 - **First visit**: until the server has written its first survey, the page says it is waiting for it. The advice to turn on an option of playerbots.conf comes only when the file is still missing after that.
 - **Totals and replaced bots**: mobs killed and quests handed in add up the bots present, so they can fall when a bot is replaced. The page says so, shows no negative gain, and the 24-hour comparison adds up the rises only.
 - **Public page**: it no longer names the options or files of the server when something is off or missing.
+- **World map**: without its outlines file the page stopped on an error instead of saying the map is missing.
 - Known limit: a few error messages the server sends (a refused value, a client folder not found) are in English only.
 - **Dungeons and battlegrounds of the day survive a restart of the world**: the world counts from its start and lists its last 8 only, so an evening restart showed a day of 0. The dashboard now keeps the counts and every finished run for the day, by dungeon, by level band and by battleground. When it missed some, the simulated dungeons show the least number the database proves (≥). With a server that writes its simulated runs in the database (coa_world_run), none is missed.
 - **Dungeons of the day**: a run begun before midnight counts on the day it ends, so the figure at the top and the table by dungeon agree. "Cleared" shows a dash, not 0, for the dungeons where the game does not say it; a CoA Bots that knows each dungeon's last boss says it for nearly all of them.

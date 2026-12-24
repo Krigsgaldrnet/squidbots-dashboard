@@ -1,6 +1,7 @@
 """What each page carries: View as and this machine's tools never reach the public site or the shared page."""
 import datetime
 import glob
+import json
 import os
 import re
 import shutil
@@ -68,15 +69,30 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(len(botconfig.OVERRIDES_FR), len(botconfig.OVERRIDES))
         self.assertEqual(set(botconfig.RECIPES_FR), {r["id"] for r in botconfig.RECIPES})
 
+    @unittest.skipUnless(shutil.which("node"), "node is not here")
     def test_visitor_is_told_no_setting(self):
-        """Each sentence of Living world that names an option or a file of the server has its plain one for a visitor."""
-        text = open(os.path.join(squidbots.HERE, "static", "vivant.js"), encoding="utf-8").read()
-        words, visitor = text[:text.index("const VISITOR_WORDS")], text[text.index("const VISITOR_WORDS"):text.index("const VW =")]
-        named = set(re.findall(r'(\w+): (?:\([^)]*\) => )?"(?:[^"\n]|" \+ \w+ \+ ")*(?:AiPlayerbot\.|\.conf|pmon)', words))
-        self.assertTrue({"missing", "simOff", "catchOff", "perfOff"} <= named, named)
-        for part in visitor.split("  fr: ")[0], visitor.split("  fr: ")[1]:
-            self.assertEqual(sorted(k for k in named | {"waiting"} if not re.search(r"\b%s: " % k, part)), [])
-        self.assertNotRegex(visitor, r"AiPlayerbot|\.conf|pmon")
+        """No sentence of the public Living world names an option, a log, a file or a path of the server."""
+        text = squidbots.public_files()["static/vivant.js"].decode("utf-8")
+        code = text[text.index("const VIVANT_WORDS"):text.index("let VIVANT = null")]
+        dump = """
+            const flat = (at, v) => typeof v === "object" && v ? Object.entries(v).flatMap(([k, x]) => flat(at + "." + k, x)) : [at + ": " + String(v)];
+            for (lang of ["en", "fr"]) for (const line of flat(lang, VW())) console.log(JSON.stringify(line));"""
+        named = re.compile(r"AiPlayerbot|Logger\.|pmon|PerfMon|worldserver|playerbots|CoaBots|\w\.(?:log|conf|jsonl?|csv|sql|dbc|exe|py|txt|ini|dist)\b|[A-Za-z]:[\\\\/]\w|\w[\\\\/]\w+\.\w+", re.I)
+
+        def said(public):
+            source = 'const PUBLIC = %s; let lang = "en";\n' % public + code + dump
+            run = subprocess.run(["node", "-"], input=source.encode("utf-8"), capture_output=True, timeout=30)
+            lines = [json.loads(line) for line in run.stdout.decode("utf-8").splitlines()]
+            self.assertGreater(len(lines), 400, run.stderr[-300:])
+            return [line for line in lines if named.search(line)]
+        self.assertEqual(said("true"), [])
+        caught = {line.split(":")[0] for line in said("false")}         # the pattern does see them on this machine's page
+        self.assertLessEqual({"en.missing", "fr.capNone", "en.enchNone", "fr.noLog", "en.lootOff", "fr.files.world"}, caught)
+
+    def test_words_are_hidden_by_no_local_name(self):
+        """renderMap had its own W, a width: without the map's outlines, W.mapMissing stopped the page (24/12)."""
+        with open(os.path.join(squidbots.HERE, "static", "dashboard.js"), encoding="utf-8") as handle:
+            self.assertEqual(re.findall(r"^\s+(?:const|let|var) (?:\w+ = \w+, )*W\b *[=,;].*", handle.read(), re.M), [])
 
     def test_public_copy_keeps_what_is_waited_for(self):
         out = squidbots.public_vivant({"demo": [], "missing": ["world"], "waiting": ["world"], "world": {}})

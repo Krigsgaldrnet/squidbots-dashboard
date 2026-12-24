@@ -88,7 +88,7 @@ const WORDS = {
     navOverview: "Overview", navRankings: "Rankings", navTickets: "Tickets", navReports: "Reports", navOnline: "Who is online", navLiveChat: "Live chat",
     navAccounts: "Create account", navActivity: "GM activity", navControl: "Server control", navHealth: "Health", navBotsHealth: "Bots health",
     navRealms: "Realms", navServer: "Server", navMarket: "Auction house", navVivant: "Living world", navGm: "Game master", navMinds: "Minds",
-    artTitle: "Maps", mapMissing: "The map's outlines (worldmap.json) are missing. To make them, run:",
+    artTitle: "Maps", mapNone: "The map is not available here.", mapMissing: "The map's outlines (worldmap.json) are missing. To make them, run:",
     pageTitles: { economy: "Economy", loot: "General loot", groups: "Groups & dungeons", tickets: "Tickets", reports: "Reports from the game", online: "Who is online", livechat: "Live chat", accounts: "Create an account", activity: "GM activity",
       control: "Server control", "vivant/health": "Bots health",
       world: "World", bots: "Bots", stats: "Stats", realms: "Realms", server: "Server health", vivant: "Living world",
@@ -229,7 +229,7 @@ const WORDS = {
     navOverview: "Vue d'ensemble", navRankings: "Classements", navTickets: "Tickets", navReports: "Rapports", navOnline: "Qui est en ligne", navLiveChat: "Chat en direct",
     navAccounts: "Créer un compte", navActivity: "Activité des GM", navControl: "Contrôle du serveur", navHealth: "Santé", navBotsHealth: "Santé des bots",
     navRealms: "Royaumes", navServer: "Serveur", navMarket: "Hôtel des ventes", navVivant: "Monde vivant", navGm: "Maître de jeu", navMinds: "Minds",
-    artTitle: "Cartes", mapMissing: "Les contours de la carte (worldmap.json) manquent. Pour les créer, lance :",
+    artTitle: "Cartes", mapNone: "La carte n’est pas disponible ici.", mapMissing: "Les contours de la carte (worldmap.json) manquent. Pour les créer, lance :",
     pageTitles: { economy: "Économie", loot: "Butin général", groups: "Groupes et donjons", tickets: "Tickets", reports: "Rapports du jeu", online: "Qui est en ligne", livechat: "Chat en direct", accounts: "Créer un compte", activity: "Activité des GM",
       control: "Contrôle du serveur", "vivant/health": "Santé des bots",
       world: "Monde", bots: "Bots", stats: "Statistiques", realms: "Royaumes", server: "Santé du serveur", vivant: "Monde vivant",
@@ -1670,7 +1670,7 @@ function renderMap(data) {
   if (!WORLD) {
     tabs.innerHTML = "";
     elsewhere.textContent = "";
-    holder.innerHTML = '<div class="map-empty">' + esc(W.mapMissing) + " <code>python tools/gen_worldmap.py</code></div>";
+    holder.innerHTML = '<div class="map-empty">' + (PUBLIC ? esc(W.mapNone) : esc(W.mapMissing) + " <code>python tools/gen_worldmap.py</code>") + "</div>";
     sub.textContent = "";
     return;
   }
@@ -1710,7 +1710,7 @@ function renderMap(data) {
 
   // The continent and zone maps extracted from the player's own client (tools/gen_art.py), served
   // by the local server and copied beside the public page (publish_maps in squidbots.py).
-  const W = 1002, H = 668;
+  const MAP_W = 1002, MAP_H = 668;
   let view, image = null, dots, hits = "";
 
   if (zoom) {
@@ -1725,8 +1725,8 @@ function renderMap(data) {
       .filter(p => inBox(p.spot, 0.02));
     hits = continent.zones.map(z => {
       const n = counts[z.name] || 0;
-      return '<rect class="map-hit" data-zone="' + esc(z.name) + '" x="' + (z.x * W) + '" y="'
-        + (z.y * H) + '" width="' + (z.w * W) + '" height="' + (z.h * H) + '"><title>'
+      return '<rect class="map-hit" data-zone="' + esc(z.name) + '" x="' + (z.x * MAP_W) + '" y="'
+        + (z.y * MAP_H) + '" width="' + (z.w * MAP_W) + '" height="' + (z.h * MAP_H) + '"><title>'
         + esc(zoneTitle(z)) + " – " + esc(n ? MW().bots(n) : MW().noBots)
         + "</title></rect>";
     }).join("");
@@ -1737,20 +1737,20 @@ function renderMap(data) {
     : MW().onMap(here.length, online.length);
 
   // Dots stay the same size on screen whether the view is a continent or a zone.
-  const radius = zoom ? 6.5 : (view.w * W) / 190;
+  const radius = zoom ? 6.5 : (view.w * MAP_W) / 190;
   const dotMarks = dots.map(p =>
     '<circle class="map-bot ' + (p.b.f === "alliance" ? "alliance" : "horde")
     + (p.live ? "" : " stale") + (p.b.n === FOCUS ? " focused" : "") + '" data-name="' + esc(p.b.n) + '" tabindex="0" role="button" aria-label="'
-    + esc(p.b.n) + '" cx="' + (p.spot[0] * W).toFixed(1) + '" cy="' + (p.spot[1] * H).toFixed(1)
+    + esc(p.b.n) + '" cx="' + (p.spot[0] * MAP_W).toFixed(1) + '" cy="' + (p.spot[1] * MAP_H).toFixed(1)
     + '" r="' + radius.toFixed(2) + '" stroke-width="' + (radius / 3).toFixed(2) + '"></circle>').join("");
 
-  const vbW = view.w * W, vbH = view.h * H;
+  const vbW = view.w * MAP_W, vbH = view.h * MAP_H;
   holder.innerHTML = '<svg class="map-svg' + (image ? "" : " no-art") + '" style="aspect-ratio:' + vbW.toFixed(2) + "/"
-    + vbH.toFixed(2) + '" viewBox="' + (view.x * W) + " " + (view.y * H)
+    + vbH.toFixed(2) + '" viewBox="' + (view.x * MAP_W) + " " + (view.y * MAP_H)
     + " " + vbW + " " + vbH + '" preserveAspectRatio="xMidYMid meet" '
     + 'role="img" aria-label="' + esc(MW().positions(zoom ? zoneTitle(zoom) : continent.name)) + '">'
-    + (image ? '<image href="' + image + '" x="0" y="0" width="' + W
-      + '" height="' + H + '" preserveAspectRatio="none"></image>' : "")
+    + (image ? '<image href="' + image + '" x="0" y="0" width="' + MAP_W
+      + '" height="' + MAP_H + '" preserveAspectRatio="none"></image>' : "")
     + hits + dotMarks + "</svg>"
     + '<div class="bot-card" id="botCard" hidden></div>'
     + (zoom ? '<div class="map-crumb"><button class="ghost" type="button" id="mapBack">'

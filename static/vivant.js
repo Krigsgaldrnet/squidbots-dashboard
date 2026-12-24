@@ -245,14 +245,18 @@ const VIVANT_WORDS = {
   },
 };
 const bgName = (w, name) => (w.bgNames || {})[name] || name;     // the server gives the English one
-// A visitor of the public page is never told what to set on the server: same facts, no option name.
+// A visitor of the public page is never told what to set on the server: same facts, no option nor file name.
 const VISITOR_WORDS = {
   en: { waiting: () => "Waiting for the first survey.", missing: () => "No data here for the moment.", buysNone: "No buy noted yet.",
     catchOff: "Catch-up off: the bots level at the normal pace.", lootOff: "No loot noted yet.", simOff: "Simulated dungeons are off.",
-    raidsNone: "No evening raid yet this week.", perfOff: "No cost by strategy on this realm.", soulsOff: "Souls are off on this realm." },
+    raidsNone: "No evening raid yet this week.", perfOff: "No cost by strategy on this realm.", soulsOff: "Souls are off on this realm.",
+    capNone: "Nothing noted yet about the city squares (once an hour).", enchNone: "Nothing noted yet about the enchanters (once an hour).",
+    logHelp: "The server's newest lines, read again every 15 s.", noLog: "Nothing to show here.", perfNone: "not measured", files: {} },
   fr: { waiting: () => "En attente du premier relevé.", missing: () => "Pas de données ici pour le moment.", buysNone: "Aucun achat noté pour l’instant.",
     catchOff: "Rattrapage coupé : les bots montent au rythme normal.", lootOff: "Pas encore de butin noté.", simOff: "Les donjons simulés sont coupés.",
-    raidsNone: "Pas encore de raid du soir cette semaine.", perfOff: "Pas de coût par stratégie sur ce royaume.", soulsOff: "Les âmes sont coupées sur ce royaume." },
+    raidsNone: "Pas encore de raid du soir cette semaine.", perfOff: "Pas de coût par stratégie sur ce royaume.", soulsOff: "Les âmes sont coupées sur ce royaume.",
+    capNone: "Rien de noté pour l’instant sur les places des capitales (une fois par heure).", enchNone: "Rien de noté pour l’instant sur les enchanteurs (une fois par heure).",
+    logHelp: "Les dernières lignes du serveur, relues toutes les 15 s.", noLog: "Rien à montrer ici.", perfNone: "non mesuré", files: {} },
 };
 const VW = () => {
   const words = VIVANT_WORDS[lang] || VIVANT_WORDS.en;

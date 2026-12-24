@@ -1075,7 +1075,8 @@ class Stats:
         count_from = COUNT_FROM if ctx.realm.key == "coa" else None
         if count_from:
             # Test run: the big figures are the gains since the baseline, not the bots' whole lives.
-            totals["kills"], totals["quests"] = session["kills"], session["quests"]
+            # Replaced bots take theirs away: never under zero.
+            totals["kills"], totals["quests"] = max(0, session["kills"]), max(0, session["quests"])
 
         # Hours the worldserver ran since the 1000-bot setup, from AzerothCore's own uptime table. The
         # table is written every 10 minutes: the running start is counted up to now instead.

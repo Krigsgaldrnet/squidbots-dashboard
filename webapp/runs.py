@@ -27,7 +27,10 @@ def passing(run):
 
 
 def judged(run):
-    """Whether the world could tell a clear: most old dungeons count no boss (bossesTotal 0), so theirs never says it."""
+    """Whether the world could tell a clear. It says so itself ("judged") since it knows each dungeon's last boss; before,
+    most old dungeons counted no boss (bossesTotal 0), so theirs never said it."""
+    if isinstance(run.get("judged"), bool):
+        return run["judged"]
     return bool(run.get("bossesTotal")) or run.get("result") == "clear"
 
 
@@ -119,12 +122,12 @@ class Runs:
         real = out["real"]
         starts = [int(s) for s in day.get("real") or {}]
         if real:
-            aside = sum(1 for r in self.runs["real"] if passing(r) and starts and (r.get("startedAt") or 0) >= min(starts)
-                        and day_of(r["startedAt"]) == day_of(now))
+            aside = [r for r in self.runs["real"] if passing(r) and starts and (r.get("startedAt") or 0) >= min(starts)
+                     and day_of(r["startedAt"]) == day_of(now)]
             # The world leaves out of its day a run begun before midnight; it counts here, on the day it ended.
-            real["runs"] = max(0, real.get("runs", 0) - aside, len(ended["real"]))
+            real["runs"] = max(0, real.get("runs", 0) - len(aside), len(ended["real"]))
             real["cleared"] = max(real.get("cleared", 0), sum(r.get("result") == "clear" for r in ended["real"]))
-            real["judged"] = max(real["cleared"], sum(map(judged, ended["real"])))
+            real["judged"] = max(real["cleared"], real.get("judged", 0) - sum(map(judged, aside)), sum(map(judged, ended["real"])))
         least = -(-int(sim_joined or 0) // 5)
         if least > out["sim"].get("runs", 0):
             out["sim"].update(runs=least, atLeast=True)

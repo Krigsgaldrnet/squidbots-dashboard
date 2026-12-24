@@ -11,7 +11,7 @@ const VIVANT_WORDS = {
     lootWorld: "world", spreadOnStats: "The bots online by level are on the Rankings page.",
     spreadTitle: "Bots by level, day by day", spreadHelp: "The bots that have played at least once, online or not. One point a day, 90 days kept.",
     spreadGroups: { to19: "Levels 1-19", to39: "Levels 20-39", to59: "Levels 40-59", cap: "Level 60" }, spreadMerged: "Levels 41-60", spreadOld: { to19: "Levels 1-20", to39: "Levels 21-40" },
-    spreadWeek: (n, days) => (n > 0 ? "+" : "") + num(n) + " in " + days + " days", spreadShare: p => p + " %",
+    spreadWeek: (n, days) => (n > 0 ? "+" : "") + num(n) + " in " + days + (days === 1 ? " day" : " days"), spreadShare: p => p + " %",
     spreadLow: p => "Only " + p + " % of them are below level 20: a new player meets few bots of their level.",
     spreadSplit: day => "Before " + day + " the survey did not tell level 60 apart, and its bands were one level higher (1-20, 21-40, 41-60).",
     capitalsTitle: "Capitals, last hour", capFloor: "Freed from the floor", capStill: "Standing still, moved", capCapped: "Over the hour's cap",
@@ -129,7 +129,7 @@ const VIVANT_WORDS = {
     lootWorld: "monde", spreadOnStats: "Les bots en ligne par niveau sont sur la page Classements.",
     spreadTitle: "Bots par niveau, jour par jour", spreadHelp: "Les bots qui ont joué au moins une fois, en ligne ou non. Un point par jour, gardé 90 jours.",
     spreadGroups: { to19: "Niveaux 1-19", to39: "Niveaux 20-39", to59: "Niveaux 40-59", cap: "Niveau 60" }, spreadMerged: "Niveaux 41-60", spreadOld: { to19: "Niveaux 1-20", to39: "Niveaux 21-40" },
-    spreadWeek: (n, days) => (n > 0 ? "+" : "") + num(n) + " en " + days + " jours", spreadShare: p => String(p).replace(".", ",") + " %",
+    spreadWeek: (n, days) => (n > 0 ? "+" : "") + num(n) + " en " + days + (days === 1 ? " jour" : " jours"), spreadShare: p => String(p).replace(".", ",") + " %",
     spreadLow: p => "Seulement " + String(p).replace(".", ",") + " % d’entre eux sont sous le niveau 20 : un joueur qui débute croise peu de bots de son niveau.",
     spreadSplit: day => "Avant le " + day + ", le relevé ne séparait pas le niveau 60, et ses tranches montaient un niveau plus haut (1-20, 21-40, 41-60).",
     capitalsTitle: "Capitales, dernière heure", capFloor: "Sortis du sol", capStill: "Immobiles, déplacés", capCapped: "Au-delà du plafond de l’heure",
@@ -681,23 +681,33 @@ function spreadCard(w, all) {
   const share = (n, d) => Math.round(n / Math.max(1, total(d)) * 1000) / 10;
   const label = (d, k) => d.split ? w.spreadGroups[k] : k === "to59" ? w.spreadMerged : w.spreadOld[k];
   const keys = d => SPREAD_KEYS.filter(k => k !== "cap" || d.split);
-  // Against the point of a week ago, or the nearest before it; only when both days have the same bands.
-  const ms = d => Date.parse(d.day + "T00:00:00Z"), then = days.filter(d => ms(last) - ms(d) >= 7 * 864e5).pop() || (days.length > 1 ? days[0] : null);
+  // Against the point of a week ago, or the nearest before it, else the oldest; among the days with the same bands only.
+  const ms = d => Date.parse(d.day + "T00:00:00Z"), like = days.filter(d => d.split === last.split && d !== last);
+  const then = like.filter(d => ms(last) - ms(d) >= 7 * 864e5).pop() || like[0];
   const figures = vivantFigures(keys(last).map(k => [label(last, k), num(last[k]), w.spreadShare(share(last[k], last)) +
-    (then && then.split === last.split ? " · " + w.spreadWeek(last[k] - then[k], Math.round((ms(last) - ms(then)) / 864e5)) : "")]));
+    (then ? " · " + w.spreadWeek(last[k] - then[k], Math.round((ms(last) - ms(then)) / 864e5)) : "")]));
   const low = share(last.to19, last);
   const head = '<section class="card"><h2>' + esc(w.spreadTitle) + '</h2><p class="meta">' + esc(w.spreadHelp) + "</p>" + figures +
     (low < 5 ? '<p class="meta"><strong>' + esc(w.spreadLow(low)) + "</strong></p>" : "");
   if (days.length < 2) return head + '<p class="empty">' + esc(w.gearCurveWait) + "</p></section>";
   const W0 = 640, H0 = 220, L = 40, R = 8, T = 8, B = 22, hi = Math.max(...days.map(total)), at = dayPlace(days);
   const x = i => L + (W0 - L - R) * at(i), y = v => T + (H0 - T - B) * (1 - v / hi);
-  const split = days.findIndex(d => d.split), every = days.map((d, i) => i);
-  const area = (on, low, high, colour) => on.length < 2 ? "" : '<path d="M' + on.map(i => x(i).toFixed(1) + " " + y(high(days[i])).toFixed(1)).join("L") + "L" +
-    on.slice().reverse().map(i => x(i).toFixed(1) + " " + y(low(days[i])).toFixed(1)).join("L") + 'Z" fill="' + colour + '" stroke="var(--panel, #14161c)" stroke-width="1"/>';
-  const two = d => d.to19 + d.to39, told = split < 0 ? [] : every.slice(split);
-  const areas = area(every, () => 0, d => d.to19, SPREAD_COLORS.to19) + area(every, d => d.to19, two, SPREAD_COLORS.to39) +
-    area(split < 0 ? every : every.slice(0, split + 1), two, total, SPREAD_COLORS.merged) +
-    area(told, two, d => two(d) + d.to59, SPREAD_COLORS.to59) + area(told, d => two(d) + d.to59, total, SPREAD_COLORS.cap);
+  const split = days.findIndex(d => d.split);
+  // One point a day: its place and the top of each layer. 41-60 gives way to 40-59 and 60 halfway to the first day that has them,
+  // so that this day shows its own colours at once.
+  const pts = days.map((d, i) => ({ x: x(i), none: 0, to19: d.to19, to39: d.to19 + d.to39, to59: d.to19 + d.to39 + d.to59, all: total(d) }));
+  if (split > 0) {
+    const a = pts[split - 1], b = pts[split], mid = {};
+    for (const k of Object.keys(a)) mid[k] = (a[k] + b[k]) / 2;
+    mid.to59 = mid.to39 + (mid.all - mid.to39) * (b.to59 - b.to39) / Math.max(1, b.all - b.to39);
+    pts.splice(split, 0, mid);
+  }
+  const area = (on, low, high, colour) => on.length < 2 ? "" : '<path d="M' + on.map(p => p.x.toFixed(1) + " " + y(p[high]).toFixed(1)).join("L") + "L" +
+    on.slice().reverse().map(p => p.x.toFixed(1) + " " + y(p[low]).toFixed(1)).join("L") + 'Z" fill="' + colour + '" stroke="var(--panel, #14161c)" stroke-width="1"/>';
+  const told = split < 0 ? [] : pts.slice(split);
+  const areas = area(pts, "none", "to19", SPREAD_COLORS.to19) + area(pts, "to19", "to39", SPREAD_COLORS.to39) +
+    area(split < 0 ? pts : pts.slice(0, split + 1), "to39", "all", SPREAD_COLORS.merged) +
+    area(told, "to39", "to59", SPREAD_COLORS.to59) + area(told, "to59", "all", SPREAD_COLORS.cap);
   const edge = i => i < 0 ? L : i >= days.length - 1 ? W0 - R : (x(i) + x(i + 1)) / 2;
   const hovers = days.map((d, i) => '<rect class="spread-day" x="' + edge(i - 1).toFixed(1) + '" y="' + T + '" width="' + Math.max(1, edge(i) - edge(i - 1)).toFixed(1) + '" height="' + (H0 - T - B) +
     '" fill="transparent"><title>' + esc(d.day + "\n" + keys(d).map(k => label(d, k) + " : " + num(d[k]) + " (" + w.spreadShare(share(d[k], d)) + ")").join("\n")) + "</title></rect>").join("");

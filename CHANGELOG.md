@@ -2,7 +2,7 @@
 
 ## 3.7.0 (not released)
 
-- **Bots by level, day by day** (Living world): how many bots are level 1-19, 20-39, 40-59 and 60, one point a day over 90 days, with their share, the change over a week (once two days with these bands are kept), and a word when almost none are left at the low levels. The days already kept show at once; those before this version show 41-60 together. Every daily curve now places its days by date, so a day without a point leaves its gap.
+- **Bots by level, day by day** (Living world): how many bots are level 1-19, 20-39, 40-59 and 60, one point a day over 90 days, with their share, the change over a week (over fewer days at first, as soon as two days with these bands are kept), and a word when almost none are left at the low levels. The days already kept show at once; those before this version show 41-60 together. Every daily curve now places its days by date, so a day without a point leaves its gap.
 - **The same level bands on every page**: 1-9, 10-19 ... 50-59, and level 60 alone (it was lost in "50-60" or "51-60"). The gear curve keeps the old "51-60" line for the days before.
 - **Bots in arenas**: how many right now and their share of the bots online, on Living world, Groups and PvP, and, when the server's playerbots.conf gives it, the share of bots meant to play arenas: those wait between two matches, so fewer are inside one at any moment. Not shown when the number of 2v2 or 3v3 teams is set by hand.
 - **New blood** says how many characters are protected: linked to a player, so never replaced.

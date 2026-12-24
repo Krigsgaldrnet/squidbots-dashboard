@@ -71,6 +71,7 @@ class Vivant:
         self.loot = (None, None)    # ((mtime, size) of BotLoot.log, its finds named)
         self.simloot = (0, [])      # (when read, the simulated dungeons' finds): coa_item_origin, read again every 5 min
         self.written = (0, None)     # (when read, CoA World's table of the simulated runs of today): read again every minute
+        self.arena_goal = (0, None)   # (when read, the share of bots kept for the arenas): read again every minute
         self.people = (0, None)       # (when read, CoA World's count of the bots by level): read again every 5 min
         self.raidsim = (0, None)      # (when read, CoA Bots 3.6.0 evening raids and level 60 runs): counts, read again every 5 min
         self.journal = LootJournal(ctx.file("vivant-loot.json"))    # the finds kept, read on from where it stopped
@@ -296,6 +297,7 @@ class Vivant:
             self.gear.extra = lambda: day_extra(out)
             out["gear"] = self.gear.get(now, start=self._files_fresh(out, now))
             out["people"] = self._people(now)
+            out["arenaGoal"] = self._arena_goal(now)
             if now - self.hourly[0] >= 300:
                 self.hourly = (now, dict(hourly_lines(self.ctx.coa_log) or {}, storeStatistics=self._store_statistics()))
             out["hourly"] = self.hourly[1] or {}
@@ -488,6 +490,8 @@ class Vivant:
                 try:        # the rerolls grown to 60 and replaced; a table without the column has no such figure
                     out["recycled"] = int(self.query("SELECT MAX(recycled) FROM %s WHERE at = %d" % (table, rows[0][0]))[0][0])
                     out["recycledDay"] = int(self.query("SELECT COUNT(*) FROM %s_reroll WHERE guid > 0 AND retired >= %d" % (table, local_midnight(now)))[0][0])
+                    # "tied": linked to a real player, now or before, so never replaced.
+                    out["protected"] = int(self.query("SELECT COUNT(*) FROM %s_reroll WHERE guid > 0 AND tied = 1 AND retired = 0" % table)[0][0])
                 except Exception:  # noqa: BLE001
                     pass
         except Exception:  # noqa: BLE001  a version before it, or a realm where it is off
@@ -577,6 +581,22 @@ class Vivant:
                     value = None
             self.target = (now, value)
         return self.target[1]
+
+    def _arena_goal(self, now):
+        """The bots that live for the rated arenas (CoA Bots 3.7): {"pct": % of the random bots, "max60": at most this % of the
+        level 60 ones online, 0 = no limit}, from the realm's playerbots.conf (read once a minute); None without the key."""
+        if now - self.arena_goal[0] > 60:
+            goal, folder = None, getattr(self.ctx, "config_dir", None)
+            if folder:
+                from webapp import realms
+                path = os.path.join(folder, "playerbots.conf")
+                try:
+                    goal = {"pct": float(realms.conf_value(path, "AiPlayerbot.RandomBotArenaPct"))}
+                    goal["max60"] = float(realms.conf_value(path, "AiPlayerbot.RandomBotArenaMaxPctOfLevel60"))
+                except (TypeError, ValueError):    # a server before it, or half of the pair: what is written, no more
+                    pass
+            self.arena_goal = (now, goal)
+        return self.arena_goal[1]
 
     def _ramp(self, world):
         """Start-up: until the bots online reach 95 % of the number asked for, and 5 minutes more, the tick says nothing

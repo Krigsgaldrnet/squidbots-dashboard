@@ -1,6 +1,8 @@
 """What each page carries: View as and this machine's tools never reach the public site or the shared page."""
 import datetime
+import glob
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -57,6 +59,25 @@ class PagesTest(unittest.TestCase):
             squidbots._SHARED.update(old_shared)
             shutil.rmtree(here, ignore_errors=True)
         self.assertIn('data-group="gm"', text.replace("\r\n", "\n"))
+
+    def test_settings_have_their_french(self):
+        import botconfig
+        self.assertEqual(set(botconfig.SETTINGS_FR), set(botconfig.BY_KEY))
+        self.assertEqual(set(botconfig.GROUPS_FR), {s.group for s in botconfig.SETTINGS})
+        self.assertEqual(len(botconfig.OVERRIDES_FR), len(botconfig.OVERRIDES))
+        self.assertEqual(set(botconfig.RECIPES_FR), {r["id"] for r in botconfig.RECIPES})
+
+    def test_no_name_declared_by_two_scripts(self):
+        """A const of dashboard.js that alts.js declares too stops the whole second file (24/12), and node --check says nothing."""
+        seen, twice = {}, []
+        for path in sorted(glob.glob(os.path.join(squidbots.HERE, "static", "*.js"))):
+            with open(path, encoding="utf-8") as handle:
+                text = re.sub(r"/\*[^*]*\*/", "", handle.read())
+            for line in re.findall(r"^(?:const|let) (.+)", text, re.M):
+                name = re.match(r"\w+", line)
+                if name and seen.setdefault(name.group(), path) != path:
+                    twice.append(name.group())
+        self.assertEqual(twice, [])
 
     def test_shared_scripts_call_nothing_the_shared_page_lacks(self):
         """Minds was empty on the shared page (05/12): it called botLangShown, a private part of dashboard.js."""

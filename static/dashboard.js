@@ -88,6 +88,7 @@ const WORDS = {
     navOverview: "Overview", navRankings: "Rankings", navTickets: "Tickets", navReports: "Reports", navOnline: "Who is online", navLiveChat: "Live chat",
     navAccounts: "Create account", navActivity: "GM activity", navControl: "Server control", navHealth: "Health", navBotsHealth: "Bots health",
     navRealms: "Realms", navServer: "Server", navMarket: "Auction house", navVivant: "Living world", navGm: "Game master", navMinds: "Minds",
+    artTitle: "Maps", mapMissing: "The map's outlines (worldmap.json) are missing. To make them, run:",
     pageTitles: { economy: "Economy", loot: "General loot", groups: "Groups & dungeons", tickets: "Tickets", reports: "Reports from the game", online: "Who is online", livechat: "Live chat", accounts: "Create an account", activity: "GM activity",
       control: "Server control", "vivant/health": "Bots health",
       world: "World", bots: "Bots", stats: "Stats", realms: "Realms", server: "Server health", vivant: "Living world",
@@ -228,6 +229,7 @@ const WORDS = {
     navOverview: "Vue d'ensemble", navRankings: "Classements", navTickets: "Tickets", navReports: "Rapports", navOnline: "Qui est en ligne", navLiveChat: "Chat en direct",
     navAccounts: "Créer un compte", navActivity: "Activité des GM", navControl: "Contrôle du serveur", navHealth: "Santé", navBotsHealth: "Santé des bots",
     navRealms: "Royaumes", navServer: "Serveur", navMarket: "Hôtel des ventes", navVivant: "Monde vivant", navGm: "Maître de jeu", navMinds: "Minds",
+    artTitle: "Cartes", mapMissing: "Les contours de la carte (worldmap.json) manquent. Pour les créer, lance :",
     pageTitles: { economy: "Économie", loot: "Butin général", groups: "Groupes et donjons", tickets: "Tickets", reports: "Rapports du jeu", online: "Qui est en ligne", livechat: "Chat en direct", accounts: "Créer un compte", activity: "Activité des GM",
       control: "Contrôle du serveur", "vivant/health": "Santé des bots",
       world: "Monde", bots: "Bots", stats: "Statistiques", realms: "Royaumes", server: "Santé du serveur", vivant: "Monde vivant",
@@ -317,11 +319,13 @@ const WORDS = {
   },
 };
 
-let lang = "en";
+// The visitor's own choice (the EN/FR button) first, else the browser's first language the page speaks, else English.
+let lang = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""])
+  .map(l => String(l).slice(0, 2).toLowerCase()).find(l => l === "fr" || l === "en") || "en";
 try {
   const stored = localStorage.getItem("squidbots-lang");
   if (stored === "fr" || stored === "en") lang = stored;
-} catch (error) { /* private window: English it is */ }
+} catch (error) { /* private window: the browser's language it is */ }
 let W = WORDS[lang];
 // All the loot in one place, Living world > General loot (the user, 24/11): the Chat page keeps the chat only,
 // in the public copy too (Living world is public since the same day, read only).
@@ -628,6 +632,8 @@ document.getElementById("langButton").addEventListener("click", () => {
   showPage();
   if (LAST) render(LAST);
   renderRealmSwitch();
+  /* private:start */renderArt();
+  if (CONFIG && !Object.keys(changedSettings()).length) renderSettings(CONFIG);/* private:end */
 });
 
 /* ---------------- line chart ---------------- */
@@ -924,11 +930,12 @@ function renderLevels(data) {
   host.innerHTML = "";
   const rows = data.levels || [];
   if (!rows.length) { host.innerHTML = '<p class="empty">' + esc(W.noData) + "</p>"; return; }
-  // One band per ten levels, the way the count below sorts them: 1-9, then 10-19 and so on.
+  // The bands of every page: 1-9, 10-19 ... 50-59, and level 60 alone.
   const buckets = [{ label: "1-9", count: 0 }];
   for (let start = 10; start <= 50; start += 10) {
-    buckets.push({ label: start + "-" + (start === 50 ? 60 : start + 9), count: 0 });
+    buckets.push({ label: start + "-" + (start + 9), count: 0 });
   }
+  buckets.push({ label: "60", count: 0 });
   for (const row of rows) {
     buckets[Math.min(buckets.length - 1, Math.floor(row.level / 10))].count += row.count;
   }
@@ -1141,7 +1148,7 @@ function renderPvp() {
     if (!(list || []).length) return none;
     const rate = c => kb ? c.kb / c.n : c.v / c.n;
     const rows = list.filter(c => c.n).sort((a, b) => rate(b) - rate(a)).map(c => "<tr><td>" + esc(c.classe)
-      + '</td><td class="r">' + n(c.n) + "</td>" + (kb ? '<td class="r">' + (c.kb / c.n).toFixed(1) + "</td>" : "")
+      + '</td><td class="r">' + n(c.n) + "</td>" + (kb ? '<td class="r">' + one(c.kb / c.n) + "</td>" : "")
       + '<td class="r">' + pct(c.v || 0, c.n) + "</td></tr>").join("");
     return table([null, H(W.pvpPlays, 1)].concat(kb ? [H(W.pvpKills, 1)] : [], [H(W.pvpWinRate, 1)]), rows);
   };
@@ -1175,7 +1182,8 @@ function renderPvp() {
 
   host.innerHTML = tabs + figures + '<div class="grid two">' + bgCard + arCard + "</div>" + classesGrid
     + '<div class="grid two">' + teamsCard + marksCard + "</div>";
-  host.insertAdjacentHTML("afterbegin", '<div id="pvpStars"></div>');
+  host.insertAdjacentHTML("afterbegin", '<div id="pvpArenaNow"></div><div id="pvpStars"></div>');
+  if (typeof pvpArenaNow === "function") pvpArenaNow();
   /* private:start */
   renderPvpStars();
   /* private:end */
@@ -1638,8 +1646,7 @@ function renderMap(data) {
   if (!WORLD) {
     tabs.innerHTML = "";
     elsewhere.textContent = "";
-    holder.innerHTML = '<div class="map-empty">Map geometry is not available. '
-      + 'Run <code>python tools/gen_worldmap.py</code> to create worldmap.json.</div>';
+    holder.innerHTML = '<div class="map-empty">' + esc(W.mapMissing) + " <code>python tools/gen_worldmap.py</code></div>";
     sub.textContent = "";
     return;
   }
@@ -2045,6 +2052,31 @@ document.getElementById("rosterSort").addEventListener("click", event => {
 // The Maps section of Settings, and the same controls above the map while it has no
 // art. POST /api/art starts tools/gen_art.py on the server; GET /api/art reports progress.
 let ART_STATE = null;
+
+// The words of the Maps and Settings parts, which no public page has.
+const ADMIN_WORDS = {
+  en: { clientFolder: "Game client folder", extract: "Extract maps", extracting: "Extracting…", again: "Extract again", artHave: n => n + " maps on this machine", artNone: "not extracted yet",
+    artPrompt: "This map has no background yet. The dashboard can take the continent and zone maps from your own game client. It takes about two minutes and needs nothing installed.",
+    artHelp: "Takes the continent and zone maps from your own game client. About two minutes, nothing to install. About 70 MB, copied to the public page too when one is set up. Run it again after a client patch.",
+    starting: "Starting", stepOf: (a, b) => " (" + a + " of " + b + ")", artFailed: "Could not finish: ", artDone: "Finished", noAnswer: "the dashboard did not answer",
+    when: { restart: "after a restart", "new bots": "new bots only", reload: "after .reload config", live: "at once" }, on: "On", off: "Off", curve: "0 (per-level curve)",
+    recipes: "Quick setups", apply: n => "Apply " + n + " change" + (n === 1 ? "" : "s"), already: "Already set up this way.", unavailable: "Settings are unavailable: ", noResponse: "no response",
+    running: "server running: most changes wait for a restart", stopped: "server stopped: changes apply when it starts", notIn: f => "Not in " + f + ", so not shown: ",
+    confirm: lines => "Write these to the server configuration?\n\n" + lines + "\n\nThe current files are backed up first.", writing: "Writing…", rejected: "Rejected: ", failed: "Failed: ",
+    backedUp: n => " Backed up " + n + " file(s)." },
+  fr: { clientFolder: "Dossier du client du jeu", extract: "Extraire les cartes", extracting: "Extraction…", again: "Extraire à nouveau", artHave: n => n + " cartes sur cette machine", artNone: "pas encore extraites",
+    artPrompt: "Cette carte n’a pas encore de fond. Le dashboard peut prendre les cartes des continents et des zones dans ton propre client du jeu. Environ deux minutes, rien à installer.",
+    artHelp: "Prend les cartes des continents et des zones dans ton propre client du jeu. Environ deux minutes, rien à installer. Environ 70 Mo, copiés aussi sur la page publique s’il y en a une. À refaire après une mise à jour du client.",
+    starting: "Démarrage", stepOf: (a, b) => " (" + a + " sur " + b + ")", artFailed: "Extraction interrompue : ", artDone: "Terminé", noAnswer: "le dashboard n’a pas répondu",
+    when: { restart: "après un redémarrage", "new bots": "nouveaux bots seulement", reload: "après .reload config", live: "tout de suite" }, on: "Oui", off: "Non", curve: "0 (courbe par niveau)",
+    recipes: "Réglages tout prêts", apply: n => "Appliquer " + n + " changement" + (n === 1 ? "" : "s"), already: "Déjà réglé ainsi.", unavailable: "Réglages indisponibles : ", noResponse: "pas de réponse",
+    running: "serveur en marche : la plupart des changements attendent un redémarrage", stopped: "serveur arrêté : les changements s’appliquent à son démarrage", notIn: f => "Absents de " + f + ", donc pas montrés : ",
+    confirm: lines => "Écrire ceci dans la configuration du serveur ?\n\n" + lines + "\n\nLes fichiers actuels sont sauvegardés avant.", writing: "Écriture…", rejected: "Refusé : ", failed: "Échec : ",
+    backedUp: n => " " + n + " fichier(s) sauvegardé(s)." },
+};
+const ADM = () => ADMIN_WORDS[lang] || ADMIN_WORDS.en;
+// What the server says in English, in French where it has it ({text, fr} side by side: botconfig.py).
+const spoken = (thing, key) => (lang === "fr" && thing.fr && thing.fr[key]) || thing[key];
 let artTimer = null;
 let artWasRunning = false;
 
@@ -2058,8 +2090,8 @@ function artSkeleton(host) {
   host.dataset.built = "1";
   host.innerHTML = '<p class="set-help" data-art-text></p>'
     + '<div class="art-row"><input data-art-client autocomplete="off" spellcheck="false" '
-    + 'placeholder="C:\\Games\\World of Warcraft" aria-label="Game client folder">'
-    + '<button class="btn primary" type="button" data-art-go>Extract maps</button></div>'
+    + 'placeholder="C:\\Games\\World of Warcraft">'
+    + '<button class="btn primary" type="button" data-art-go></button></div>'
     + '<div class="art-progress" data-art-progress hidden><div class="bar"><i></i></div><span data-art-label></span></div>'
     + '<p class="meta" data-art-note></p>';
   // ?client=<folder> in the address (the CoA launcher opens the page with its client folder) wins over the
@@ -2080,34 +2112,32 @@ function renderArt() {
   const prompt = document.getElementById("artPrompt");
   prompt.hidden = state.maps > 0 && !job.running;
   document.getElementById("artSub").textContent = have
-    ? state.maps + " maps on this machine"
-    : "not extracted yet";
+    ? ADM().artHave(state.maps) : ADM().artNone;
   for (const host of artHosts()) {
     if (host.hidden) continue;
     artSkeleton(host);
     host.querySelector("[data-art-text]").textContent = host === prompt
-      ? "This map has no background yet. The dashboard can take the continent and zone maps from your own "
-        + "game client. It takes about two minutes and needs nothing installed."
-      : "Takes the continent and zone maps from your own game client. About two minutes, nothing to install. "
-        + "About 70 MB, copied to the public page too when one is set up. Run it again after a client patch.";
+      ? ADM().artPrompt : ADM().artHelp;
     const field = host.querySelector("[data-art-client]");
     if (!field.value && (job.client || state.suggestedClient)) field.value = job.client || state.suggestedClient;
     field.disabled = !!job.running;
+    field.setAttribute("aria-label", ADM().clientFolder);
     const button = host.querySelector("[data-art-go]");
     button.disabled = !!job.running;
-    button.textContent = job.running ? "Extracting…" : have ? "Extract again" : "Extract maps";
+    button.textContent = job.running ? ADM().extracting : have ? ADM().again : ADM().extract;
     const progress = host.querySelector("[data-art-progress]");
     progress.hidden = !job.running;
     if (job.running) {
       const share = job.total ? Math.round((job.step / job.total) * 100) : 0;
       progress.querySelector("i").style.width = share + "%";
       host.querySelector("[data-art-label]").textContent = job.total
-        ? job.label + " (" + job.step + " of " + job.total + ")" : job.label || "Starting";
+        ? job.label + ADM().stepOf(job.step, job.total) : ADM().starting;
     }
     const note = host.querySelector("[data-art-note]");
     note.className = job.error ? "meta bad-text" : "meta";
-    note.textContent = job.error ? "Could not finish: " + job.error
-      : job.finished && !job.running ? ((job.log || []).filter(l => l.startsWith("DONE")).pop() || "DONE").replace(/^DONE/, "Finished") + "."
+    note.textContent = job.error ? ADM().artFailed + job.error
+      : job.finished && !job.running ? (lang === "fr" ? ADM().artDone
+        : ((job.log || []).filter(l => l.startsWith("DONE")).pop() || "DONE").replace(/^DONE/, ADM().artDone)) + "."
       : "";
   }
 }
@@ -2143,7 +2173,7 @@ document.addEventListener("click", async event => {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ client }),
     })).json();
   } catch (error) {
-    answer = { error: "the dashboard did not answer" };
+    answer = { error: ADM().noAnswer };
   }
   if (answer && answer.error) {
     host.querySelector("[data-art-note]").className = "meta bad-text";
@@ -2160,13 +2190,6 @@ document.addEventListener("click", async event => {
 
 let CONFIG = null;
 
-const WHEN = {
-  restart: "after a restart",
-  "new bots": "new bots only",
-  reload: "after .reload config",
-  live: "at once",
-};
-
 function settingControl(setting) {
   const id = "set_" + setting.key.replace(/[^A-Za-z0-9]/g, "_");
   const value = setting.value === null ? "" : setting.value;
@@ -2174,14 +2197,14 @@ function settingControl(setting) {
   const locked = setting.locked ? " disabled" : "";
   if (setting.kind === "bool") {
     return '<select id="' + id + '" data-key="' + esc(setting.key) + '"' + locked + ">"
-      + '<option value="1"' + (value === "1" ? " selected" : "") + ">On</option>"
-      + '<option value="0"' + (value === "0" ? " selected" : "") + ">Off</option></select>";
+      + '<option value="1"' + (value === "1" ? " selected" : "") + ">" + ADM().on + "</option>"
+      + '<option value="0"' + (value === "0" ? " selected" : "") + ">" + ADM().off + "</option></select>";
   }
   if (setting.kind === "choice") {
     return '<select id="' + id + '" data-key="' + esc(setting.key) + '"' + locked + ">"
       + (setting.choices || []).map(c =>
         '<option value="' + esc(c) + '"' + (value === c ? " selected" : "") + ">"
-        + esc(setting.labels && setting.labels[c] ? setting.labels[c] : c === "0" ? "0 (per-level curve)" : "x" + c)
+        + esc(setting.labels && setting.labels[c] ? setting.labels[c] : c === "0" ? ADM().curve : "x" + c)
         + "</option>").join("")
       + "</select>";
   }
@@ -2201,7 +2224,7 @@ function overrideWarnings(values) {
   const out = {};
   for (const rule of (CONFIG && CONFIG.overrides) || []) {
     if (Object.entries(rule.if).every(([key, value]) => values[key] === value)) {
-      for (const key of rule.warn) (out[key] = out[key] || []).push(rule.text);
+      for (const key of rule.warn) (out[key] = out[key] || []).push(spoken(rule, "text"));
     }
   }
   return out;
@@ -2222,28 +2245,28 @@ function recipeDiff(recipe) {
   for (const s of CONFIG.settings) current[s.key] = s;
   return Object.entries(recipe.changes)
     .filter(([key, value]) => current[key] && current[key].value !== value)
-    .map(([key, value]) => ({ key, label: current[key].label, from: current[key].value, to: value }));
+    .map(([key, value]) => ({ key, label: spoken(current[key], "label"), from: current[key].value, to: value }));
 }
 
 function renderRecipes() {
   const holder = document.getElementById("recipes");
   const recipes = (CONFIG && CONFIG.recipes) || [];
   if (!recipes.length) { holder.innerHTML = ""; return; }
-  holder.innerHTML = '<div class="settings-group"><h3>Quick setups</h3><div class="recipes">'
+  holder.innerHTML = '<div class="settings-group"><h3>' + esc(ADM().recipes) + '</h3><div class="recipes">'
     + recipes.map(recipe => {
       const diff = recipeDiff(recipe);
       return '<div class="recipe" data-recipe="' + esc(recipe.id) + '">'
-        + '<div class="recipe-title">' + esc(recipe.title) + "</div>"
-        + '<p class="set-help">' + esc(recipe.summary) + "</p>"
+        + '<div class="recipe-title">' + esc(spoken(recipe, "title")) + "</div>"
+        + '<p class="set-help">' + esc(spoken(recipe, "summary")) + "</p>"
         + (diff.length
           ? '<table class="diff"><tbody>' + diff.map(row =>
               "<tr><td>" + esc(row.label) + '</td><td class="r meta">' + esc(row.from) + "</td>"
               + '<td class="arrow">&#8594;</td><td class="to">' + esc(row.to) + "</td></tr>").join("")
             + "</tbody></table>"
             + '<div class="recipe-foot"><button class="btn small" type="button" data-apply-recipe="'
-            + esc(recipe.id) + '">Apply ' + diff.length + " change" + (diff.length === 1 ? "" : "s") + "</button></div>"
-          : '<p class="recipe-done">Already set up this way.</p>')
-        + '<p class="meta">' + esc(recipe.after) + "</p>"
+            + esc(recipe.id) + '">' + esc(ADM().apply(diff.length)) + "</button></div>"
+          : '<p class="recipe-done">' + esc(ADM().already) + "</p>")
+        + '<p class="meta">' + esc(spoken(recipe, "after")) + "</p>"
         + "</div>";
     }).join("")
     + "</div></div>";
@@ -2256,16 +2279,15 @@ function renderSettings(config) {
   const sub = document.getElementById("settingsSub");
 
   if (!config || config.error) {
-    holder.innerHTML = '<div class="map-empty">Settings are unavailable: '
-      + esc((config && config.error) || "no response") + "</div>";
+    holder.innerHTML = '<div class="map-empty">' + esc(ADM().unavailable)
+      + esc((config && config.error) || ADM().noResponse) + "</div>";
     return;
   }
 
   sub.textContent = config.serverRunning
-    ? "server running: most changes wait for a restart"
-    : "server stopped: changes apply when it starts";
+    ? ADM().running : ADM().stopped;
 
-  notes.innerHTML = (config.notes || []).map(n => esc(n)).join("<br>");
+  notes.innerHTML = ((lang === "fr" && config.notesFr) || config.notes || []).map(n => esc(n)).join("<br>");
 
   // Only settings found in their file get a row. A group with none (a module that is not
   // installed) is left out entirely; keys missing from a file that exists fit on one line.
@@ -2277,21 +2299,21 @@ function renderSettings(config) {
   }
 
   holder.innerHTML = groups.filter(group => group.rows.length).map(group =>
-    '<div class="settings-group"><h3>' + esc(group.name) + "</h3>"
+    '<div class="settings-group"><h3>' + esc(spoken(group.rows[0], "group")) + "</h3>"
     + group.rows.map(s =>
       '<div class="settings-row" data-row="' + esc(s.key) + '">'
       + '<div class="set-text">'
-      + '<label for="set_' + esc(s.key.replace(/[^A-Za-z0-9]/g, "_")) + '">' + esc(s.label) + "</label>"
-      + '<p class="set-help">' + esc(s.help) + "</p>"
+      + '<label for="set_' + esc(s.key.replace(/[^A-Za-z0-9]/g, "_")) + '">' + esc(spoken(s, "label")) + "</label>"
+      + '<p class="set-help">' + esc(spoken(s, "help")) + "</p>"
       + '<p class="set-warn" hidden></p>'
       + '<span class="key">' + esc(s.key) + "</span>"
       + "</div>"
       + '<div class="set-control">'
       + settingControl(s)
-      + '<span class="when">' + esc(WHEN[s.when] || "") + "</span>"
+      + '<span class="when">' + esc(ADM().when[s.when] || "") + "</span>"
       + "</div></div>").join("")
     + (group.missing.length
-      ? '<p class="set-missing">Not in ' + esc(group.missing[0].file) + ", so not shown: "
+      ? '<p class="set-missing">' + esc(ADM().notIn(group.missing[0].file))
         + group.missing.map(s => esc(s.key)).join(", ") + "</p>"
       : "")
     + "</div>").join("");
@@ -2324,7 +2346,7 @@ function markChanges() {
   const count = Object.keys(changes).length;
   document.getElementById("settingsApply").disabled = count === 0;
   document.getElementById("settingsApply").textContent =
-    count ? "Apply " + count + " change" + (count === 1 ? "" : "s") : W.applyChanges;
+    count ? ADM().apply(count) : W.applyChanges;
   showWarnings();
   return changes;
 }
@@ -2357,15 +2379,14 @@ async function writeSettings(changes) {
   if (!keys.length) return;
   const labels = {};
   for (const s of CONFIG.settings) labels[s.key] = s;
-  const lines = keys.map(k => "  " + (labels[k] ? labels[k].label : k) + ": "
+  const lines = keys.map(k => "  " + (labels[k] ? spoken(labels[k], "label") : k) + ": "
     + (labels[k] ? labels[k].value : "?") + " -> " + changes[k]).join("\n");
-  if (!window.confirm("Write these to the server configuration?\n\n" + lines
-      + "\n\nThe current files are backed up first.")) return;
+  if (!window.confirm(ADM().confirm(lines))) return;
 
   const status = document.getElementById("settingsStatus");
   const button = document.getElementById("settingsApply");
   button.disabled = true;
-  status.textContent = "Writing...";
+  status.textContent = ADM().writing;
   try {
     const answer = await fetch("/api/config", {
       method: "POST",
@@ -2374,17 +2395,17 @@ async function writeSettings(changes) {
     });
     const result = await answer.json();
     if (!answer.ok) {
-      status.textContent = "Rejected: "
+      status.textContent = ADM().rejected
         + Object.entries(result.errors || { error: result.error })
             .map(([k, v]) => k + " (" + v + ")").join(", ");
       button.disabled = false;
       return;
     }
     await loadConfig();
-    status.textContent = result.note
-      + (result.backups && result.backups.length ? " Backed up " + result.backups.length + " file(s)." : "");
+    status.textContent = spoken(result, "note")
+      + (result.backups && result.backups.length ? ADM().backedUp(result.backups.length) : "");
   } catch (error) {
-    status.textContent = "Failed: " + error;
+    status.textContent = ADM().failed + error;
     button.disabled = false;
   }
 }

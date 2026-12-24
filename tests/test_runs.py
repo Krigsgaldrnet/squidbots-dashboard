@@ -27,7 +27,7 @@ class RunsTest(unittest.TestCase):
         day = r.today(NOON + 4000)
         self.assertEqual((day["sim"]["runs"], day["sim"]["bossKills"]), (43, 214))
         self.assertEqual(day["byDungeon"][0]["sim"], 1)     # seen twice, kept once
-        self.assertEqual(day["byBand"], [{"band": 5, "runs": 0, "cleared": 0, "judged": 0, "wipes": 0, "sim": 1}])
+        self.assertEqual(day["byBand"], [{"band": 6, "runs": 0, "cleared": 0, "judged": 0, "wipes": 0, "sim": 1}])
         self.assertEqual(r.today(NOON + 86400)["sim"], {})
 
     def test_more_than_the_last_eight(self):

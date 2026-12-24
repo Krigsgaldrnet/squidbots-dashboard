@@ -105,14 +105,29 @@ class RaidWeek(unittest.TestCase):
 
     def test_recycled(self):
         lines = {"SELECT at, level_min": [(5000, 1, 10, 4, 30), (5000, 60, 90, 8, 30)], "MAX(made)": [(20,)]}
-        v = self.make(dict(lines, **{"MAX(recycled)": [("7",)], "_reroll WHERE guid > 0": [("2",)]}))
+        v = self.make(dict(lines, **{"MAX(recycled)": [("7",)], "retired >= ": [("2",)], "tied = 1": [("4",)]}))
         v.people = (0, None)
         out = v._people(1_800_000_000)
-        self.assertEqual((out["made"], out["madeDay"], out["recycled"], out["recycledDay"]), (30, 10, 7, 2))
+        self.assertEqual((out["made"], out["madeDay"], out["recycled"], out["recycledDay"], out["protected"]), (30, 10, 7, 2, 4))
         v = self.make(lines)                                                                    # a table without the column
         v.people = (0, None)
         out = v._people(1_800_000_000)
         self.assertEqual((out["made"], "recycled" in out), (30, False))
+
+    def test_arena_goal(self):
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            def goal(text):
+                with open(os.path.join(folder, "playerbots.conf"), "w", encoding="utf-8") as f:
+                    f.write(text)
+                v = self.make({})
+                v.ctx = type("Ctx", (), {"config_dir": folder})()
+                v.arena_goal = (0, None)
+                return v._arena_goal(1_800_000_000)
+            self.assertIsNone(goal("AiPlayerbot.Enabled = 1\n"))
+            self.assertEqual(goal("AiPlayerbot.RandomBotArenaPct = 4\nAiPlayerbot.RandomBotArenaMaxPctOfLevel60 = 15\n"), {"pct": 4, "max60": 15})
+            self.assertEqual(goal("AiPlayerbot.RandomBotArenaPct = 0\n"), {"pct": 0})
 
     def test_skipped_bosses(self):
         import json

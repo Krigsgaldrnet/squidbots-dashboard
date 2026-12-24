@@ -10,10 +10,10 @@ const VIVANT_WORDS = {
     lootAll: "All", lootWhere: { dungeon: "Dungeons", raid: "Raids", world: "World" }, lootMin: { 4: "Epic and better", 3: "Rare and better", 2: "Uncommon and better" },
     lootWorld: "world", spreadOnStats: "The bots online by level are on the Rankings page.",
     spreadTitle: "Bots by level, day by day", spreadHelp: "The bots that have played at least once, online or not. One point a day, 90 days kept.",
-    spreadGroups: { to20: "Levels 1-20", to40: "Levels 21-40", to59: "Levels 41-59", cap: "Level 60" }, spreadMerged: "Levels 41-60",
+    spreadGroups: { to19: "Levels 1-19", to39: "Levels 20-39", to59: "Levels 40-59", cap: "Level 60" }, spreadMerged: "Levels 40-60",
     spreadWeek: (n, days) => (n > 0 ? "+" : "") + num(n) + " in " + days + " days", spreadShare: p => p + " %",
-    spreadLow: p => "Only " + p + " % of them are level 20 or below: a new player meets few bots of their level.",
-    spreadSplit: day => "Before " + day + " the survey did not tell level 60 from 41-59: those days show both together.",
+    spreadLow: p => "Only " + p + " % of them are below level 20: a new player meets few bots of their level.",
+    spreadSplit: day => "Before " + day + " the survey did not tell level 60 apart, and its bands were one level higher (1-20, 21-40, 41-60).",
     capitalsTitle: "Capitals, last hour", capFloor: "Freed from the floor", capStill: "Standing still, moved", capCapped: "Over the hour's cap",
     capNoArrival: "No checked arrival", capZones: "Found in capitals", capOff: "City unstick is off: counted, not moved.", capNone: "No city squares line in CoaBots.log yet (once an hour).",
     buysTitle: "Auction-house buys: upgrades and bags", buysNone: "No buy noted yet: the bots write them with AiPlayerbot.CoaEconomy.BotAuctions.BuyLog = 1 (CoA Bots 3.2).",
@@ -29,9 +29,9 @@ const VIVANT_WORDS = {
     enchTitle: "Enchanters, last hour", enchOnline: "Online", enchTries: "Tries", enchPut: "Enchantments put on", enchDe: "Items disenchanted",
     enchWhy: "Nothing put on: ", enchNone: "No enchanters line in CoaBots.log yet (once an hour).",
     enchReasons: { noRecipe: "no recipe", noRod: "no rod", noReagent: "no reagent", noGold: "no gold", noGain: "no gain" },
-    progress: "Progression", maxLevel: "Highest level", maxSince: t => "since " + t, medianLevel: "Median level, random bots", dungeonsToday: "Dungeon runs today",
-    bgPlayed: "Battlegrounds today", enchantsHour: "Enchantments, last hour", botsGold: "Bots' gold", auctionsNow: "Auctions",
-    hourlyAt: t => "line of " + t, bgStore: "needs Battleground.StoreStatistics.Enable = 1", bgUnread: "the battlegrounds table could not be read (dashboard output)",
+    
+    bgPlayed: "Battlegrounds today", botsGold: "Bots' gold", 
+    hourlyAt: t => "line of " + t, 
     gearTitle: "How the random bots are geared, by level band", gearBots: "Bots surveyed (played at least once, online or not)", gearIlvl: "Average item level worn", gearEmpty: "Empty slots",
     gearSelf: "Made by the bot itself", gearOther: "Made by another", gearAt: t => "surveyed " + t + " ago, once an hour",
     gearHead: ["Levels", "Bots", "Avg level", "Avg item level", "Empty slots", "Quality of the items worn", "Self-made", "By another", "Enchanted"],
@@ -43,7 +43,7 @@ const VIVANT_WORDS = {
     levelDays: "Levels of the bots that have played, day by day (30 days)",
     gearNote: "Bots that have played at least once. Empty slots: of the 16 a bot is expected to fill (not the shirt, the off hand or the tabard). Self-made: items whose creator is the bot (CoA Bots' artisans sign what they make).",
     qualityNames: ["Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Artifact", "Heirloom"],
-    allKinds: "All", noEvent: "Nothing in the journal yet.", eventsHelp: "The newest 10 lines of events.jsonl, written by the server as things happen (counts over the newest 200).",
+    allKinds: "All", noEvent: "Nothing in the journal yet.", eventsHelp: "The newest 10 lines of the world's journal, written by the server as things happen (counts over the newest 200).",
     kind: { invasion: "Invasion", rush: "Rush", server_first: "Server first", guild: "Guild", stuck: "Stuck", unstuck: "Unstuck", boss: "Boss", wipe: "Wipe", order: "Order", error: "Error" },
     demo: t => "Made-up figures for " + t + ": the server does not write these files yet (CoA Bots 3.0).",
     stale: t => "Not updated for a while: " + t + ". The module has stopped writing, or the realm is down.",
@@ -51,7 +51,8 @@ const VIVANT_WORDS = {
     demoTab: "Made-up figures: nothing on this tab comes from the server yet.",
     leveling: "XP catch-up", catchOn: "Catch-up on", catchOff: "Catch-up off (AiPlayerbot.CoaFreshStart.CatchUp.Enable = 0): the bots level at the normal pace.",
     frontIs: (lv, n) => "Players' front: level " + lv + " (median of " + n + " active players)", noFront: n => "No players' front: " + n + " active players, too few to set one.",
-    surveyed: t => "counted " + t + " ago, every 10 minutes", byLevel: "Random bots by level (online or not)", pcts: (a, b, c) => "p10 " + a + " · p50 " + b + " · p90 " + c,
+    surveyed: t => "counted " + t + " ago, every 10 minutes", byLevel: "Random bots by level (online or not)", pcts: (a, b, c) => "1 bot in 10 is level " + a + (a > 1 ? " or below" : "") + ", half are level " + b + (b > 1 ? " or below" : "") + ", 9 in 10 are level " + c + (c > 1 ? " or below" : ""),
+    pctName: { p10: "1 bot in 10 at this level or below", p50: "half of the bots at this level or below", p90: "9 bots in 10 at this level or below" },
     hourlyTitle: "Bots' levels (those that never played too) and players' front, hour by hour", front: "Players' front", hourlyWait: "One point an hour: the curve starts after the second hour.",
     raid: "Capital raid", raidPhase: { gathering: "gathering", assault: "assault" }, raidLine: (a, d) => a + " attackers · " + d + " defenders",
     king: n => "leader at " + n + " % health", stepOf: (a, b) => "step " + a + "/" + b, assaultAt: "assault",
@@ -92,7 +93,7 @@ const VIVANT_WORDS = {
     invasionsNow: "Invasions", rushesNow: "Rushes", guilds: "Guilds", guildsTop: "the 15 with the most members", guildOrders: "Guild orders", stuck24: "Bots stuck at some point, 24 h", unstuck24: "Freed, 24 h",
     happening: "Happening now", nothingNow: "No invasion or rush right now.", ends: "ends", members: "Members", onlineCol: "All online", bank: "Bank", openOrders: "Open orders",
     noGuild: "No guild yet.", noGuildOrder: "No guild order.", firsts: "Server firsts", noFirst: "No server first yet.", highlights: "Latest highlights",
-    noHighlight: "Nothing yet in the journal.", fromEvents: "counted in events.jsonl", guildOrderState: { shared: "shared from the bank", crafted: "crafted", bought: "bought", none: "not served", open: "open", done: "done" },
+    noHighlight: "Nothing yet in the journal.", fromEvents: "counted in the world's journal", guildOrderState: { shared: "shared from the bank", crafted: "crafted", bought: "bought", none: "not served", open: "open", done: "done" },
     botsOnline: "Bots online", announced: "announced", starts: "starts", wave: "wave", nodes: "nodes", level: "level", servedBy: "by", sinceStart: "since the server start",
     smelt: "Smelting, 24 h", disenchant: "Disenchanting and prospecting, 24 h", fromItems: n => "from " + n + " items", fromOre: n => "prospected from " + n + " ore", resumed: "Auctions shifted at start-up", clock: "Auction clock",
     clockOn: "Auctions run on game time: the hours the server is off are added to every auction.", clockOff: "Auctions run on real time (clock off).",
@@ -112,11 +113,13 @@ const VIVANT_WORDS = {
     noRun: "No group in a dungeon right now.", dungeon: "Dungeon", runs: "Runs", median: "Median", best: "Best", started: "started",
     bosses: "bosses", lastRuns: "Last runs", result: { clear: "cleared", wipe: "wiped", aborted: "aborted", setup_failed: "failed to start", left: "left", ended: "end unknown" }, difficulty: ["", "heroic", "mythic"], perDungeon: "Today, by dungeon", dayHead: "Today:", dayRuns: (t, n) => t + (n > 1 ? " dungeons run" : " dungeon run"), dayRaid: r => r + " raided", dayBg: (t, n) => t + (n > 1 ? " battlegrounds" : " battleground"),
     dayTop: (t, n) => t + (n > 1 ? " more bots at level 60" : " more bot at level 60"),
+    peopleProtected: n => n + " protected: linked to a player, never replaced", arenaNow: (n, p) => "Bots in arenas right now: " + n + ", " + p + " % of the bots online.",
+    arenaGoal: (p, m) => p ? "Goal of the server: " + p + " % of the bots live for the arenas" + (m ? ", at most " + m + " % of the level 60 ones online." : ".") : "The server starts no arena between bots (its goal is 0 %).",
     peopleRecycled: (n, d) => n + " grown to 60 and replaced, " + d + " today", bossSkipped: n => n + (n === 1 ? " boss skipped" : " bosses skipped"), skippedWhy: { unreachable: "out of reach", player: "a player asked" }, raidGroups: (a, h) => "groups: " + a + " · " + h, raidNights: d => "went: " + d, raidDays: (d, h) => "planned: " + d + h, raidDaily: "every evening",
-    people: "New blood", peopleOn: "Online", peopleOff: "In reserve", peopleMade: (n, d) => n + " characters started again at level 1 since the beginning" + (d === null ? "" : ", " + d + " in the last day"),
+    countedAgo: t => "counted " + t + " ago", people: "New blood", peopleOn: "Online", peopleOff: "In reserve", peopleMade: (n, d) => n + " characters started again at level 1 since the beginning" + (d === null ? "" : ", " + d + " in the last day"),
     byBand: (real, sim) => "Today's dungeons by level band (the group's average level): " + real + " real, " + sim + " simulated", band: "Levels",
-    tick: "World tick", tickFoot: (p, m) => (p === null ? "" : "p95 " + p + " ms · ") + (m === null ? "" : "max " + m + " ms"), botsCpu: "Bots per tick", botsCpuFoot: p => "p95 " + p + " ms",
-    build: "Snapshot cost", buildFoot: "on the world thread, all files", strategies: "Cost by strategy, microseconds per tick",
+    tick: "World tick", tickFoot: (p, m) => (p === null ? "" : "95 % under " + p + " ms · ") + (m === null ? "" : "max " + m + " ms"), botsCpu: "Bots per tick", botsCpuFoot: p => "95 % of the time under " + p + " ms", perfNone: "not measured (PerfMon is off)",
+    build: "Time to write this page's figures", buildFoot: "taken from the game each time, all files together", strategies: "Cost by strategy, microseconds per tick",
     stuckList: "Stuck bots", noStuck: "No bot is stuck.", since: "since", tickChart: "Tick (ms), 6 h", botsChart: "Bots online, 6 h", curveWait: "The curve draws itself as readings come in: a point every 5 minutes while this page is open.",
     actionsSoon: "Commands to the bots (stop, resume, summon, unstuck) arrive with the module, through the world console.",
   },
@@ -126,10 +129,10 @@ const VIVANT_WORDS = {
     lootAll: "Tout", lootWhere: { dungeon: "Donjons", raid: "Raids", world: "Monde" }, lootMin: { 4: "Épique et mieux", 3: "Rare et mieux", 2: "Inhabituel et mieux" },
     lootWorld: "monde", spreadOnStats: "Les bots en ligne par niveau sont sur la page Classements.",
     spreadTitle: "Bots par niveau, jour par jour", spreadHelp: "Les bots qui ont joué au moins une fois, en ligne ou non. Un point par jour, gardé 90 jours.",
-    spreadGroups: { to20: "Niveaux 1-20", to40: "Niveaux 21-40", to59: "Niveaux 41-59", cap: "Niveau 60" }, spreadMerged: "Niveaux 41-60",
+    spreadGroups: { to19: "Niveaux 1-19", to39: "Niveaux 20-39", to59: "Niveaux 40-59", cap: "Niveau 60" }, spreadMerged: "Niveaux 40-60",
     spreadWeek: (n, days) => (n > 0 ? "+" : "") + num(n) + " en " + days + " jours", spreadShare: p => String(p).replace(".", ",") + " %",
-    spreadLow: p => "Seulement " + String(p).replace(".", ",") + " % d’entre eux sont au niveau 20 ou moins : un joueur qui débute croise peu de bots de son niveau.",
-    spreadSplit: day => "Avant le " + day + ", le relevé ne séparait pas le niveau 60 des niveaux 41-59 : ces jours montrent les deux ensemble.",
+    spreadLow: p => "Seulement " + String(p).replace(".", ",") + " % d’entre eux sont sous le niveau 20 : un joueur qui débute croise peu de bots de son niveau.",
+    spreadSplit: day => "Avant le " + day + ", le relevé ne séparait pas le niveau 60, et ses tranches montaient un niveau plus haut (1-20, 21-40, 41-60).",
     capitalsTitle: "Capitales, dernière heure", capFloor: "Sortis du sol", capStill: "Immobiles, déplacés", capCapped: "Au-delà du plafond de l’heure",
     capNoArrival: "Arrivée non vérifiée", capZones: "Trouvés en capitale", capOff: "Le déblocage en ville est coupé : compté, pas déplacé.", capNone: "Pas encore de ligne city squares dans CoaBots.log (une par heure).",
     buysTitle: "Achats à l’hôtel des ventes : améliorations et sacs", buysNone: "Aucun achat noté pour l’instant : les bots les écrivent avec AiPlayerbot.CoaEconomy.BotAuctions.BuyLog = 1 (CoA Bots 3.2).",
@@ -145,9 +148,9 @@ const VIVANT_WORDS = {
     enchTitle: "Enchanteurs, dernière heure", enchOnline: "En ligne", enchTries: "Essais", enchPut: "Enchantements posés", enchDe: "Objets désenchantés",
     enchWhy: "Rien posé : ", enchNone: "Pas encore de ligne enchanters dans CoaBots.log (une par heure).",
     enchReasons: { noRecipe: "pas de recette", noRod: "pas de bâtonnet", noReagent: "pas de composant", noGold: "pas d’or", noGain: "pas de gain" },
-    progress: "Progression", maxLevel: "Niveau le plus haut", maxSince: t => "depuis " + t, medianLevel: "Niveau médian, bots aléatoires", dungeonsToday: "Donjons du jour",
-    bgPlayed: "Champs de bataille du jour", enchantsHour: "Enchantements, dernière heure", botsGold: "Or des bots", auctionsNow: "Enchères",
-    hourlyAt: t => "ligne de " + t, bgStore: "il faut Battleground.StoreStatistics.Enable = 1", bgUnread: "table des champs de bataille illisible (sortie du dashboard)",
+    
+    bgPlayed: "Champs de bataille du jour", botsGold: "Or des bots", 
+    hourlyAt: t => "ligne de " + t, 
     gearTitle: "L’équipement des bots aléatoires, par tranche de niveaux", gearBots: "Bots relevés (ont joué au moins une fois, en ligne ou non)", gearIlvl: "Niveau d’objet moyen porté", gearEmpty: "Emplacements vides",
     gearSelf: "Fabriqué par le bot lui-même", gearOther: "Fabriqué par un autre", gearAt: t => "relevé il y a " + t + ", une fois par heure",
     gearHead: ["Niveaux", "Bots", "Niveau moyen", "Niveau d’objet moyen", "Emplacements vides", "Qualité des objets portés", "Fait soi-même", "Par un autre", "Enchantées"],
@@ -159,7 +162,7 @@ const VIVANT_WORDS = {
     levelDays: "Niveaux des bots ayant déjà joué, jour par jour (30 jours)",
     gearNote: "Bots qui ont joué au moins une fois. Emplacements vides : parmi les 16 qu’un bot doit remplir (ni la chemise, ni la main gauche, ni le tabard). Fait soi-même : objets dont le créateur est le bot (les artisans de CoA Bots signent ce qu’ils fabriquent).",
     qualityNames: ["Médiocre", "Commun", "Inhabituel", "Rare", "Épique", "Légendaire", "Artefact", "Héritage"],
-    allKinds: "Tout", noEvent: "Rien dans le journal pour l’instant.", eventsHelp: "Les 10 dernières lignes d’events.jsonl, écrites par le serveur au fil de l’eau (comptes sur les 200 dernières).",
+    allKinds: "Tout", noEvent: "Rien dans le journal pour l’instant.", eventsHelp: "Les 10 dernières lignes du journal du monde, écrites par le serveur au fil de l’eau (comptes sur les 200 dernières).",
     kind: { invasion: "Invasion", rush: "Ruée", server_first: "Premier du serveur", guild: "Guilde", stuck: "Coincé", unstuck: "Décoincé", boss: "Boss", wipe: "Wipe", order: "Commande", error: "Erreur" },
     demo: t => "Données factices pour " + t + " : le serveur n'écrit pas encore ces fichiers (CoA Bots 3.0).",
     stale: t => "Pas de mise à jour depuis un moment : " + t + ". Le module n'écrit plus, ou le royaume est arrêté.",
@@ -167,7 +170,8 @@ const VIVANT_WORDS = {
     demoTab: "Chiffres factices : rien dans cet onglet ne vient encore du serveur.",
     leveling: "Rattrapage d’XP", catchOn: "Rattrapage actif", catchOff: "Rattrapage coupé (AiPlayerbot.CoaFreshStart.CatchUp.Enable = 0) : les bots montent au rythme normal.",
     frontIs: (lv, n) => "Front des joueurs : niveau " + lv + " (médiane de " + n + " joueurs actifs)", noFront: n => "Pas de front des joueurs : " + n + " joueurs actifs, trop peu pour en fixer un.",
-    surveyed: t => "compté il y a " + t + ", toutes les 10 minutes", byLevel: "Bots aléatoires par niveau (en ligne ou non)", pcts: (a, b, c) => "p10 " + a + " · p50 " + b + " · p90 " + c,
+    surveyed: t => "compté il y a " + t + ", toutes les 10 minutes", byLevel: "Bots aléatoires par niveau (en ligne ou non)", pcts: (a, b, c) => "1 bot sur 10 est au niveau " + a + (a > 1 ? " ou moins" : "") + ", la moitié au niveau " + b + (b > 1 ? " ou moins" : "") + ", 9 sur 10 au niveau " + c + (c > 1 ? " ou moins" : ""),
+    pctName: { p10: "1 bot sur 10 à ce niveau ou moins", p50: "la moitié des bots à ce niveau ou moins", p90: "9 bots sur 10 à ce niveau ou moins" },
     hourlyTitle: "Niveaux des bots (jamais connectés compris) et front des joueurs, heure par heure", front: "Front des joueurs", hourlyWait: "Un point par heure : la courbe commence après la deuxième heure.",
     raid: "Raid de capitale", raidPhase: { gathering: "rassemblement", assault: "assaut" }, raidLine: (a, d) => a + " attaquants · " + d + " défenseurs",
     king: n => "chef à " + n + " % de vie", stepOf: (a, b) => "étape " + a + "/" + b, assaultAt: "assaut",
@@ -208,7 +212,7 @@ const VIVANT_WORDS = {
     invasionsNow: "Invasions", rushesNow: "Ruées", guilds: "Guildes", guildsTop: "les 15 qui ont le plus de membres", guildOrders: "Commandes de guilde", stuck24: "Bots coincés à un moment, 24 h", unstuck24: "Décoincés, 24 h",
     happening: "En ce moment", nothingNow: "Aucune invasion ni ruée en ce moment.", ends: "fin", members: "Membres", onlineCol: "Tous en ligne", bank: "Banque", openOrders: "Commandes ouvertes",
     noGuild: "Aucune guilde pour l’instant.", noGuildOrder: "Aucune commande de guilde.", firsts: "Premiers du serveur", noFirst: "Aucun premier du serveur pour l’instant.", highlights: "Derniers faits marquants",
-    noHighlight: "Rien dans le journal pour l’instant.", fromEvents: "comptés dans events.jsonl", guildOrderState: { shared: "donnée par la banque", crafted: "fabriquée", bought: "achetée", none: "non servie", open: "ouverte", done: "livrée" },
+    noHighlight: "Rien dans le journal pour l’instant.", fromEvents: "comptés dans le journal du monde", guildOrderState: { shared: "donnée par la banque", crafted: "fabriquée", bought: "achetée", none: "non servie", open: "ouverte", done: "livrée" },
     botsOnline: "Bots en ligne", announced: "annoncée", starts: "début", wave: "vague", nodes: "filons", level: "niveau", servedBy: "par", sinceStart: "depuis le démarrage du serveur",
     smelt: "Fonte, 24 h", disenchant: "Désenchantement et prospection, 24 h", fromItems: n => "de " + n + " objets", fromOre: n => "prospecté dans " + n + " minerais", resumed: "Enchères décalées au démarrage", clock: "Horloge des enchères",
     clockOn: "Les enchères tournent sur le temps de jeu : les heures où le serveur est arrêté sont ajoutées à chaque enchère.", clockOff: "Les enchères tournent sur le temps réel (horloge coupée).",
@@ -228,11 +232,13 @@ const VIVANT_WORDS = {
     noRun: "Aucun groupe en donjon pour l'instant.", dungeon: "Donjon", runs: "Runs", median: "Médiane", best: "Record", started: "commencé",
     bosses: "boss", lastRuns: "Derniers runs", result: { clear: "terminé", wipe: "wipe", aborted: "abandonné", setup_failed: "échec au départ", left: "quitté", ended: "fin inconnue" }, difficulty: ["", "héroïque", "mythique"], perDungeon: "Aujourd’hui, par donjon", dayHead: "Aujourd’hui :", dayRuns: (t, n) => t + (n > 1 ? " donjons faits" : " donjon fait"), dayRaid: r => r + " en raid", dayBg: (t, n) => t + (n > 1 ? " champs de bataille" : " champ de bataille"),
     dayTop: (t, n) => t + (n > 1 ? " bots de plus au niveau 60" : " bot de plus au niveau 60"),
+    peopleProtected: n => n + " protégés : liés à un joueur, jamais remplacés", arenaNow: (n, p) => "Bots en arène en ce moment : " + n + ", soit " + p + " % des bots en ligne.",
+    arenaGoal: (p, m) => p ? "Cible du serveur : " + p + " % des bots vivent pour l’arène" + (m ? ", au plus " + m + " % des niveaux 60 en ligne." : ".") : "Le serveur ne lance aucune arène entre bots (sa cible est 0 %).",
     peopleRecycled: (n, d) => n + " arrivés au 60 puis remplacés, dont " + d + " aujourd’hui", bossSkipped: n => n + " boss " + (n === 1 ? "sauté" : "sautés"), skippedWhy: { unreachable: "hors d’atteinte", player: "demandé par un joueur" }, raidGroups: (a, h) => "groupes : " + a + " · " + h, raidNights: d => "partis : " + d, raidDays: (d, h) => "prévu : " + d + h, raidDaily: "tous les soirs",
-    people: "Sang neuf", peopleOn: "En ligne", peopleOff: "En réserve", peopleMade: (n, d) => n + " personnages repartis du niveau 1 depuis le début" + (d === null ? "" : ", dont " + d + " sur un jour"),
+    countedAgo: t => "compté il y a " + t, people: "Sang neuf", peopleOn: "En ligne", peopleOff: "En réserve", peopleMade: (n, d) => n + " personnages repartis du niveau 1 depuis le début" + (d === null ? "" : ", dont " + d + " sur un jour"),
     byBand: (real, sim) => "Donjons du jour par tranche de niveaux (niveau moyen du groupe) : " + real + " réels, " + sim + " simulés", band: "Niveaux",
-    tick: "Tick du monde", tickFoot: (p, m) => (p === null ? "" : "p95 " + p + " ms · ") + (m === null ? "" : "max " + m + " ms"), botsCpu: "Bots par tick", botsCpuFoot: p => "p95 " + p + " ms",
-    build: "Coût des snapshots", buildFoot: "sur le thread monde, tous fichiers", strategies: "Coût par stratégie, microsecondes par tick",
+    tick: "Tick du monde", tickFoot: (p, m) => (p === null ? "" : "95 % sous " + p + " ms · ") + (m === null ? "" : "max " + m + " ms"), botsCpu: "Bots par tick", botsCpuFoot: p => "95 % du temps sous " + p + " ms", perfNone: "non mesuré (PerfMon coupé)",
+    build: "Temps d’écriture des chiffres de cette page", buildFoot: "pris au jeu à chaque fois, tous fichiers ensemble", strategies: "Coût par stratégie, microsecondes par tick",
     stuckList: "Bots coincés", noStuck: "Aucun bot coincé.", since: "depuis", tickChart: "Tick (ms), 6 h", botsChart: "Bots en ligne, 6 h", curveWait: "La courbe se dessine au fil des relevés : un point toutes les 5 minutes tant que cette page est ouverte.",
     actionsSoon: "Les commandes aux bots (arrêt, reprise, invocation, décoincer) arriveront avec le module, par la console du monde.",
   },
@@ -325,7 +331,7 @@ function vivantPopulation(body, w) {
   const everyoneCard = !ev ? "" : '<section class="card"><h2>' + esc(w.everyone) + '</h2><p class="meta">' + esc(w.everyoneHelp) +
     '</p><div class="scroll"><table><thead><tr><th></th>' + w.whoCols.map(c => '<th class="r">' + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
     ["arena", "battleground", "raid", "dungeon", "capital", "world"].filter(k => at(k)).map(k => whoRow(w.place[k], ev.places[k])).join("") +
-    (ev.factions ? whoRow(w.alliance, ev.factions.alliance) + whoRow(w.horde, ev.factions.horde) : "") + whoRow(w.whoCols[3], ev.total) + "</tbody></table></div></section>";
+    (ev.factions ? whoRow(w.alliance, ev.factions.alliance) + whoRow(w.horde, ev.factions.horde) : "") + whoRow(w.whoCols[3], ev.total) + "</tbody></table></div>" + arenaLine(w, VIVANT) + "</section>";
   body.innerHTML = topicError(d) + daySentence(w) + vivantFigures(head.concat([
     h.stuck ? [w.stuck, num(h.stuck.length), ""] : [stuckLabel(w, (stuckDay() || {}).since), (stuckDay() || {}).count || "–", stuckDay() ? (stuckDay().journal ? w.fromEvents : "") : w.soon],
     [w.inBg, num(bgCount), acts.pvp == null || ev ? "" : w.pvpAll(num(acts.pvp))]])) +
@@ -342,7 +348,7 @@ function vivantPopulation(body, w) {
   if (typeof renderChat === "function") renderChat();
   if (d.leveling && document.getElementById("vvHourly")) levelCharts(w, d.leveling);
   dayLines(document.getElementById("vvLevelDays"), w, (VIVANT.gear || {}).days, [["p90", "var(--gold-bright)"], ["p50", "var(--gold)"], ["p10", "#c96b3a"]]
-    .map(l => ({ name: l[0], colour: l[1], get: p => (p.spread || {})[l[0]] })), w.levelDays, 30);
+    .map(l => ({ name: w.pctName[l[0]], colour: l[1], get: p => (p.spread || {})[l[0]] })), w.levelDays, 30);
   const caps = zones.filter(z => z.capital), capHost = document.getElementById("vvCaps");
   if (!caps.length) capHost.innerHTML = '<p class="empty">' + esc(w.noCapital) + "</p>";
   else splitBar(capHost, caps.map((z, i) => ({ label: z.name || "#" + z.zone, count: z.bots,
@@ -418,7 +424,7 @@ function levelCharts(w, lv) {
     lines.map(l => '<path d="' + path(l[0]) + '" fill="none" stroke="' + l[1] + '" stroke-width="2"' + (l[0] === "front" ? ' stroke-dasharray="5 4"' : "") + "/>").join("") +
     '<text x="' + L + '" y="' + (H0 - 6) + '" font-size="10" fill="var(--text-muted)">' + hh(pts[0].at) + '</text><text x="' + (W0 - R) + '" y="' + (H0 - 6) +
     '" text-anchor="end" font-size="10" fill="var(--text-muted)">' + hh(pts[pts.length - 1].at) + "</text></svg>" +
-    '<p class="meta">' + lines.map(l => '<span style="color:' + l[1] + '">■</span> ' + esc(l[0] === "front" ? w.front : l[0])).join(" &nbsp; ") + "</p>";
+    '<p class="meta">' + lines.map(l => '<span style="color:' + l[1] + '">■</span> ' + esc(l[0] === "front" ? w.front : w.pctName[l[0]])).join(" &nbsp; ") + "</p>";
 }
 
 function vivantMonde(body, w) {
@@ -470,8 +476,9 @@ function vivantMonde(body, w) {
     '<section class="card"><h2>' + esc(w.highlights) + "</h2>" + table("", lastFew, w.noHighlight) + "</section>";
 }
 
-const PROFESSIONS = { 164: "Blacksmithing", 165: "Leatherworking", 171: "Alchemy", 182: "Herbalism", 185: "Cooking", 186: "Mining",
-  197: "Tailoring", 202: "Engineering", 333: "Enchanting", 356: "Fishing", 393: "Skinning", 755: "Jewelcrafting", 773: "Inscription", 129: "First Aid" };
+const PROFESSIONS = { 164: ["Blacksmithing", "Forge"], 165: ["Leatherworking", "Travail du cuir"], 171: ["Alchemy", "Alchimie"], 182: ["Herbalism", "Herboristerie"],
+  185: ["Cooking", "Cuisine"], 186: ["Mining", "Minage"], 197: ["Tailoring", "Couture"], 202: ["Engineering", "Ingénierie"], 333: ["Enchanting", "Enchantement"],
+  356: ["Fishing", "Pêche"], 393: ["Skinning", "Dépeçage"], 755: ["Jewelcrafting", "Joaillerie"], 773: ["Inscription", "Calligraphie"], 129: ["First Aid", "Secourisme"] };
 const money = v => (v === null || v === undefined ? "–" : coins(v));
 const count = v => (v === null || v === undefined ? "–" : num(v));
 
@@ -488,7 +495,7 @@ function vivantEconomy(body, w) {
   const salesRows = sales.map(s => "<tr><td>" + qualityName(s.name || "#" + s.item, s.quality) + '</td><td class="r">' + num(s.count) +
     '</td><td class="r">' + money(s.gold) + "</td></tr>").join("");
   // Ten rows, like the best sellers beside it (the user, 05/12: the long list left a gap on the left); the tile counts them all.
-  const craftRows = crafts.slice(0, 10).map(c => "<tr><td>" + qualityName(c.name || "#" + c.item, c.quality) + '<div class="meta">' + esc(PROFESSIONS[c.skill] || c.skill) +
+  const craftRows = crafts.slice(0, 10).map(c => "<tr><td>" + qualityName(c.name || "#" + c.item, c.quality) + '<div class="meta">' + esc((PROFESSIONS[c.skill] || [c.skill, c.skill])[lang === "fr" ? 1 : 0]) +
     '</div></td><td class="r">' + num(c.count) + '</td><td class="r">' + money(c.profit) + "</td></tr>").join("");
   const orderRows = orders.map(o => "<tr><td>" + qualityName(o.name || "#" + o.item, o.quality) + '<div class="meta">' + esc(w.by) + " " + esc(o.bot) + " · " +
     esc(w.forWhom) + " " + esc(o.buyer) + '</div></td><td class="r">' + (o.state === "refused" && !o.price ? "–" : money(o.price)) + '</td><td class="order-' + esc(o.state) + '">' + esc(w.orderState[o.state] || o.state) +
@@ -545,33 +552,6 @@ function lastRunsCard(w, runs) {
   return '<section class="card"><h2>' + esc(w.lastRuns) + '</h2><div class="scroll"><table><tbody>' + rows + "</tbody></table></div></section>";
 }
 
-// Progression, above the tabs: the figures that say how far the world went, each from where it already is.
-function progressStrip(w) {
-  const g = VIVANT.gear || {}, eco = VIVANT.economy || {}, grp = VIVANT.groups || {}, lv = (VIVANT.world || {}).leveling, ench = (VIVANT.hourly || {}).enchanters;
-  const hhmm = t => new Date(t * 1000).toLocaleString([], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-  let median = "–";
-  if (lv && lv.bots && lv.bots.length) {
-    const total = lv.bots.reduce((a, b) => a + b, 0);
-    let run = 0;
-    for (let i = 0; i < lv.bots.length; i++) { run += lv.bots[i]; if (run >= total / 2) { median = i + 1; break; } }
-  }
-  const kept = grp.day || {}, whole = (part, all) => part && Object.assign({}, part.today, all);
-  const real = whole(grp.real, kept.real), sim = whole(grp.sim, kept.sim);
-  const runs = real || sim ? num(((real && real.runs) || 0) + ((sim && sim.runs) || 0)) : "–";
-  const money = v => (v === null || v === undefined ? "–" : coins(v));
-  return '<section class="card progress-strip"><h2>' + esc(w.progress) + "</h2>" + vivantFigures([
-    [w.maxLevel, g.maxLevel ?? "–", g.maxSince ? w.maxSince(hhmm(g.maxSince)) : ""],
-    [w.medianLevel, median, ""],
-    [w.dungeonsToday, runs, sim && real ? w.realSim(num(real.runs || 0), num(sim.runs || 0)) : ""],
-    // Before the first survey there is no figure yet, and no reason to blame the setting; after it, the setting
-    // read in the realm's worldserver.conf says whether the games are kept at all.
-    [w.bgPlayed, g.bgToday === null || g.bgToday === undefined ? "–" : num(g.bgToday),
-      !g.at || (g.bgToday !== null && g.bgToday !== undefined) ? "" : (VIVANT.hourly || {}).storeStatistics === "1" ? w.bgUnread : w.bgStore],
-    [w.enchantsHour, ench ? num(ench.enchanted) : "–", ench ? w.hourlyAt(hhmm(ench.at)) : ""],
-    [w.botsGold, money(eco.gold_bots), ""],
-    [w.auctionsNow, eco.auctions === null || eco.auctions === undefined ? "–" : num(eco.auctions), ""]]) + "</section>";
-}
-
 const TIER_INDEX = { heroic: 1, mythic: 2 };   // monde.json dungeon_sim tier -> w.difficulty
 
 // The random bots' equipment (webapp/gear.py: the database, once an hour), by band of 10 levels, and its daily curve.
@@ -586,18 +566,18 @@ function vivantEquipment(body, w) {
   const sum = (key, weight) => bands.reduce((n, b) => n + (b[key] || 0) * (weight ? b[weight] || 0 : 1), 0);
   const bots = sum("bots"), items = sum("items");
   const avg = (key, weight) => { const total = sum(weight); return total ? sum(key, weight) / total : null; };
-  const pct = v => v === null || v === undefined ? "–" : (Math.round(v * 10) / 10) + " %";
+  const dec = v => v === null || v === undefined ? "–" : one(v), pct = v => v === null || v === undefined ? "–" : one(v) + " %";
   const qualityBar = q => {
     const total = Object.values(q || {}).reduce((a, b) => a + b, 0) || 1;
     return '<div class="qbar">' + Object.keys(q || {}).sort().map(k => '<i style="width:' + (q[k] / total * 100) + "%;background:" + (QUALITY_COLORS[k] || "#888") +
       '" title="' + esc((w.qualityNames[k] || k) + " : " + num(q[k]) + " (" + Math.round(q[k] / total * 100) + " %)") + '"></i>').join("") + "</div>";
   };
-  const rows = bands.map(b => "<tr><td>" + b.from + "-" + b.to + '</td><td class="r">' + num(b.bots) + '</td><td class="r">' + (b.level ?? "–") +
-    '</td><td class="r">' + (b.ilvl ?? "–") + '</td><td class="r">' + pct(b.empty) + "</td><td>" + qualityBar(b.quality) + '</td><td class="r">' + pct(b.self) +
+  const rows = bands.map(b => "<tr><td>" + (b.from === b.to ? b.from : b.from + "-" + b.to) + '</td><td class="r">' + num(b.bots) + '</td><td class="r">' + dec(b.level) +
+    '</td><td class="r">' + dec(b.ilvl) + '</td><td class="r">' + pct(b.empty) + "</td><td>" + qualityBar(b.quality) + '</td><td class="r">' + pct(b.self) +
     '</td><td class="r">' + pct(b.other) + '</td><td class="r">' + pct(b.ench) + "</td></tr>").join("");
   body.innerHTML = vivantFigures([
     [w.gearBots, num(bots), w.gearAt(ago(g.at))],
-    [w.gearIlvl, items ? (Math.round(avg("ilvl", "items") * 10) / 10) : "–", ""],
+    [w.gearIlvl, items ? dec(avg("ilvl", "items")) : "–", ""],
     [w.gearEmpty, pct(avg("empty", "bots")), ""],
     [w.gearSelf, pct(avg("self", "items")), ""],
     [w.gearOther, pct(avg("other", "items")), ""],
@@ -612,11 +592,16 @@ function vivantEquipment(body, w) {
 }
 
 let GEAR_METRIC = "ilvl";
+// The bands of levels, the same on every page: 1-9, 10-19 ... 50-59, and 60 alone.
+const bandName = k => k < 1 ? "1-9" : k > 5 ? "60" : k * 10 + "-" + (k * 10 + 9);
 function gearChart(w, days) {
-  const keys = [...new Set(days.flatMap(d => (d.bands || []).map(b => b.band)))].sort((a, b) => a - b);
+  // Before 3.7.0 the last band was 51-60: a line of its own (key 5.5), never joined to 50-59 or to 60. The others were one level
+  // higher (1-10, 11-20...), close enough to go on in the same line.
+  const key = (d, b) => !(d.spread && "to19" in d.spread) && b.band >= 5 ? 5.5 : b.band;
+  const keys = [...new Set(days.flatMap(d => (d.bands || []).map(b => key(d, b))))].sort((a, b) => a - b);
   dayLines(document.getElementById("vvGear"), w, days, keys.map(k => ({
-    name: (k * 10 + 1) + "-" + (k * 10 + 10), colour: "hsl(" + (40 + k * 40) + ", 70%, 60%)",
-    get: d => { const b = (d.bands || []).find(e => e.band === k); return b ? b[GEAR_METRIC] : null; } })), w.gearMetric[GEAR_METRIC]);
+    name: k === 5.5 ? "51-60" : bandName(k), colour: k === 5.5 ? "#6c7d90" : "hsl(" + (40 + k * 40) + ", 70%, 60%)",
+    get: d => { const b = (d.bands || []).find(e => key(d, e) === k); return b ? b[GEAR_METRIC] : null; } })), w.gearMetric[GEAR_METRIC]);
 }
 document.addEventListener("click", event => {
   const pill = event.target.closest("[data-gmetric]");
@@ -633,11 +618,12 @@ function dayPlace(days) {
 
 // The bots by level over time, stacked: the user's question is whether the low levels go away. The days before 3.7.0 only
 // have bands of ten levels (bands[].band 4 and more: 41 to 60 together).
-const SPREAD_KEYS = ["to20", "to40", "to59", "cap"], SPREAD_COLORS = { to20: "#d3e5f5", to40: "#86b5dd", to59: "#4377ab", cap: "var(--gold)", merged: "#6c7d90" };
+const SPREAD_KEYS = ["to19", "to39", "to59", "cap"], SPREAD_COLORS = { to19: "#d3e5f5", to39: "#86b5dd", to59: "#4377ab", cap: "var(--gold)", merged: "#6c7d90" };
 function spreadOf(day) {
-  if (day.spread) return { day: day.day, split: true, to20: day.spread.to20 || 0, to40: day.spread.to40 || 0, to59: day.spread.to59 || 0, cap: day.spread.cap || 0 };
+  // to20, to40: the first trials of 3.7.0, one level higher.
+  if (day.spread) return { day: day.day, split: true, to19: day.spread.to19 || day.spread.to20 || 0, to39: day.spread.to39 || day.spread.to40 || 0, to59: day.spread.to59 || 0, cap: day.spread.cap || 0 };
   const sum = (from, to) => (day.bands || []).filter(b => b.band >= from && b.band <= to).reduce((n, b) => n + (b.bots || 0), 0);
-  return { day: day.day, split: false, to20: sum(0, 1), to40: sum(2, 3), to59: sum(4, 9), cap: 0 };
+  return { day: day.day, split: false, to19: sum(0, 1), to39: sum(2, 3), to59: sum(4, 9), cap: 0 };
 }
 
 // The day in one sentence at the top of Living world (the user, 23/12: "assez light"), from figures the page has already.
@@ -658,27 +644,47 @@ function dayPlaceToday(day) {
   return day === n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
 }
 
+// The random bots inside an arena now and their share of those online (world.json "everyone"), and the server's goal when its
+// playerbots.conf gives one (CoA Bots 3.7). Nothing without the count.
+function arenaLine(w, data) {
+  const ev = (data.world || {}).everyone, total = ((ev || {}).total || {}).bots, goal = data.arenaGoal;
+  if (!ev || !ev.places || !total) return "";
+  const n = (ev.places.arena || {}).bots || 0, dec = one;
+  return '<p class="meta">' + esc(w.arenaNow(num(n), dec(n / total * 100)) + (goal ? " " + w.arenaGoal(goal.pct ? dec(goal.pct) : 0, goal.max60 ? dec(goal.max60) : 0) : "")) + "</p>";
+}
+// The PvP page shows it too: it reads Living world's figures once a minute at most.
+let ARENA_AT = 0;
+async function pvpArenaNow() {
+  if (Date.now() - ARENA_AT > 60000 && !(VIVANT && VIVANT.world && PAGE === "vivant")) {
+    ARENA_AT = Date.now();
+    const data = await getJson(VIVANT_API || realmFile("vivant.json")).catch(() => null);
+    if (data && data.world) VIVANT = data;
+  }
+  const host = document.getElementById("pvpArenaNow");
+  if (host && VIVANT) host.innerHTML = arenaLine(VW(), VIVANT);
+}
+
 // CoA World's own count, every hour: the bots by level, online and in reserve, and the characters made anew. No card without it.
 function peopleCard(w, p) {
   if (!p || !(p.bands || []).length) return "";
   const rows = p.bands.map((b, i) => "<tr><td>" + (p.bands[i + 1] ? b.from + "-" + (p.bands[i + 1].from - 1) : b.from + (b.from < 60 ? "+" : "")) + '</td><td class="r">' + num(b.online) +
     '</td><td class="r">' + num(b.offline) + "</td></tr>").join("");
-  return '<section class="card"><h2>' + esc(w.people) + '</h2><p class="meta">' + esc(w.peopleMade(num(p.made), p.madeDay == null ? null : num(p.madeDay)) + (p.recycled ? " · " + w.peopleRecycled(num(p.recycled), num(p.recycledDay || 0)) : "") + " · " + ago(p.at)) +
+  return '<section class="card"><h2>' + esc(w.people) + '</h2><p class="meta">' + esc(w.peopleMade(num(p.made), p.madeDay == null ? null : num(p.madeDay)) + (p.recycled ? " · " + w.peopleRecycled(num(p.recycled), num(p.recycledDay || 0)) : "") + (p.protected ? " · " + w.peopleProtected(num(p.protected)) : "") + " · " + w.countedAgo(ago(p.at))) +
     '</p><div class="scroll"><table><thead><tr><th>' + esc(w.band) + '</th><th class="r">' + esc(w.peopleOn) + '</th><th class="r">' + esc(w.peopleOff) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div></section>";
 }
 
 function spreadCard(w, all) {
-  const days = (all || []).map(spreadOf).filter(d => d.to20 + d.to40 + d.to59 + d.cap);
+  const days = (all || []).map(spreadOf).filter(d => d.to19 + d.to39 + d.to59 + d.cap);
   if (!days.length) return "";
-  const total = d => d.to20 + d.to40 + d.to59 + d.cap, last = days[days.length - 1];
+  const total = d => d.to19 + d.to39 + d.to59 + d.cap, last = days[days.length - 1];
   const share = (n, d) => Math.round(n / Math.max(1, total(d)) * 1000) / 10;
   const label = (d, k) => k === "to59" && !d.split ? w.spreadMerged : w.spreadGroups[k];
   const keys = d => SPREAD_KEYS.filter(k => k !== "cap" || d.split);
-  // Against the point of a week ago, or the nearest before it; 41-59 and 60 only when that day told them apart too.
+  // Against the point of a week ago, or the nearest before it; 40-59 and 60 only when that day told them apart too.
   const ms = d => Date.parse(d.day + "T00:00:00Z"), then = days.filter(d => ms(last) - ms(d) >= 7 * 864e5).pop() || (days.length > 1 ? days[0] : null);
   const figures = vivantFigures(keys(last).map(k => [label(last, k), num(last[k]), w.spreadShare(share(last[k], last)) +
-    (then && (k === "to20" || k === "to40" || then.split === last.split) ? " · " + w.spreadWeek(last[k] - then[k], Math.round((ms(last) - ms(then)) / 864e5)) : "")]));
-  const low = share(last.to20, last);
+    (then && (k === "to19" || k === "to39" || then.split === last.split) ? " · " + w.spreadWeek(last[k] - then[k], Math.round((ms(last) - ms(then)) / 864e5)) : "")]));
+  const low = share(last.to19, last);
   const head = '<section class="card"><h2>' + esc(w.spreadTitle) + '</h2><p class="meta">' + esc(w.spreadHelp) + "</p>" + figures +
     (low < 5 ? '<p class="meta"><strong>' + esc(w.spreadLow(low)) + "</strong></p>" : "");
   if (days.length < 2) return head + '<p class="empty">' + esc(w.gearCurveWait) + "</p></section>";
@@ -687,8 +693,8 @@ function spreadCard(w, all) {
   const split = days.findIndex(d => d.split), every = days.map((d, i) => i);
   const area = (on, low, high, colour) => on.length < 2 ? "" : '<path d="M' + on.map(i => x(i).toFixed(1) + " " + y(high(days[i])).toFixed(1)).join("L") + "L" +
     on.slice().reverse().map(i => x(i).toFixed(1) + " " + y(low(days[i])).toFixed(1)).join("L") + 'Z" fill="' + colour + '" stroke="var(--panel, #14161c)" stroke-width="1"/>';
-  const two = d => d.to20 + d.to40, told = split < 0 ? [] : every.slice(split);
-  const areas = area(every, () => 0, d => d.to20, SPREAD_COLORS.to20) + area(every, d => d.to20, two, SPREAD_COLORS.to40) +
+  const two = d => d.to19 + d.to39, told = split < 0 ? [] : every.slice(split);
+  const areas = area(every, () => 0, d => d.to19, SPREAD_COLORS.to19) + area(every, d => d.to19, two, SPREAD_COLORS.to39) +
     area(split < 0 ? every : every.slice(0, split + 1), two, total, SPREAD_COLORS.merged) +
     area(told, two, d => two(d) + d.to59, SPREAD_COLORS.to59) + area(told, d => two(d) + d.to59, total, SPREAD_COLORS.cap);
   const edge = i => i < 0 ? L : i >= days.length - 1 ? W0 - R : (x(i) + x(i + 1)) / 2;
@@ -761,7 +767,7 @@ function vivantGroups(body, w) {
     '</td><td class="r">' + num(b.wipes) + '</td><td class="r">' + (b.medianS ? duration(b.medianS) : "–") + '</td><td class="r">' + (b.bestS ? duration(b.bestS) : "–") + '</td><td class="r">' + num(b.sim) + "</td></tr>").join("");
   // A finished run carries its group's average level (CoA Bots 3.3): the day's runs by band of 10 levels.
   const bands = day.byBand || [];
-  const bandRows = bands.map(b => "<tr><td>" + (b.band * 10 + 1) + "-" + (b.band * 10 + 10) + '</td><td class="r">' + num(b.runs) +
+  const bandRows = bands.map(b => "<tr><td>" + bandName(b.band) + '</td><td class="r">' + num(b.runs) +
     '</td><td class="r">' + cleared(b) + '</td><td class="r">' + num(b.wipes) + '</td><td class="r">' + num(b.sim) + "</td></tr>").join("");
   const realLast = real ? (real.last || []).map(r => "<tr><td>" + name(r) + '<div class="meta">' + esc(who(r)) + "</div></td><td>" + esc(w.result[r.result === "left" && !r.bossesTotal && r.bossesKilled ? "ended" : r.result] || r.result) +
     // A wing cleared: the total is the whole map's, "cleared 3/8" would look wrong.
@@ -815,7 +821,7 @@ function vivantGroups(body, w) {
       esc(w.cleared) + '</th><th class="r">' + esc(w.wipes) + '</th><th class="r">' + esc(w.bgSimTitle) + "</th>", bandRows) + "</section>" : "") +
     '<div class="grid two"><section class="card"><h2>' + esc(w.lastReal) + "</h2>" + (realLast ? table("", realLast) : note(realOff || w.noRealRun)) + "</section>" +
     '<section class="card"><h2>' + esc(w.lastSim) + "</h2>" + (simLast ? table("", simLast) : note(simOff || w.noSim)) + "</section></div>" +
-    '<section class="card"><h2>' + esc(w.bgNow) + "</h2>" + (realBg || note(w.noRealBg)) +
+    '<section class="card"><h2>' + esc(w.bgNow) + "</h2>" + (realBg || note(w.noRealBg)) + arenaLine(w, VIVANT) +
       (!bg ? '<p class="meta">' + esc(w.bgSimOff) + "</p>" : '<h2 class="later">' + esc(w.bgSimTitle) + "</h2>" + (bgRunning || note(w.noBg)) +
         '<p class="meta">' + esc(w.bgToday(num(bt.matches || 0), num(bt.allianceWins || 0), num(bt.hordeWins || 0), num(bt.honor || 0))) + "</p>" +
         ((day.byBg || []).length ? '<p class="meta">' + day.byBg.map(b => esc(b.bgName || "#" + b.bg) + " " + num(b.matches)).join(" · ") + "</p>" : "") +
@@ -1025,12 +1031,12 @@ function vivantHealth(body, w) {
   const maxText = tick.max == null ? null : ramp.source === "conf" ? null : num(tick.max);
   const tickTile = ramp.ramping ? [w.tick, w.ramping, ramp.doneAt ? w.rampLeft(left) : w.rampFoot(num(ramp.online || 0), num(ramp.target || 0))]
     : [w.tick, tick.avg === null || tick.avg === undefined ? "–" : num(tick.avg) + " ms", maxText !== null || tick.max == null ? w.tickFoot(tick.p95 == null ? null : num(tick.p95), maxText)
-      : (tick.p95 == null ? "" : "p95 " + num(tick.p95) + " ms · ") + w.maxSinceStart + " " + num(tick.max) + " ms"];
+      : (tick.p95 == null ? "" : w.botsCpuFoot(num(tick.p95)) + " · ") + w.maxSinceStart + " " + num(tick.max) + " ms"];
   // Under Server control (05/12): the tick, the players, the bots online and their curves are the server's health just above;
   // the stuck bots are the journal's Stuck tab below; the live log is the Logs zone (CoaBots.log).
   void tickTile; void stuck; void stuckJournal;
   body.innerHTML = topicError(d) + '<h2 class="part-title">' + esc(w.tabs.health) + "</h2>" + vivantFigures([
-    [w.botsCpu, h.bots_us_per_tick ? (cpu.avg / 1000).toFixed(1) + " ms" : "–", h.bots_us_per_tick ? w.botsCpuFoot((cpu.p95 / 1000).toFixed(1)) : "PerfMon off"], [w.build, num(builds) + " µs", w.buildFoot],
+    [w.botsCpu, h.bots_us_per_tick ? one(cpu.avg / 1000) + " ms" : "–", h.bots_us_per_tick ? w.botsCpuFoot(one(cpu.p95 / 1000)) : w.perfNone], [w.build, one(builds / 1000) + " ms", w.buildFoot],
     [h.stuck ? w.stuck : stuckLabel(w, (day || {}).since), stuckCount, h.stuck ? "" : day ? (day.journal ? w.fromEvents : "") : w.soon]]) +
     '<section class="card">' + fold("strat", w.strategies, '<div id="vvStrat"></div>') + "</section>";
   if (!h.by_strategy_us) { document.getElementById("vvStrat").innerHTML = '<p class="empty">' + esc(w.perfOff) + "</p>"; return; }
@@ -1077,3 +1083,4 @@ function showVivantPage(page) {
 
 document.getElementById("langButton").addEventListener("click", () => { if (PAGE === "vivant") renderVivant(); });
 showVivantPage(PAGE);
+if (PAGE === "pvp") pvpArenaNow();     // the PvP page may have been drawn before this file was read

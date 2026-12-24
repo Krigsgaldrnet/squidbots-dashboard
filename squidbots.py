@@ -1886,7 +1886,7 @@ def config_payload(ctx):
     again from those at every start.
     """
     settings = botconfig.read_settings(ctx.config_dir)
-    notes = []
+    notes, french = [], []
     launcher = ctx.realm.key != "coa"
     if launcher:
         own = realms.own_settings(ROOT, ctx.realm.key)
@@ -1899,11 +1899,15 @@ def config_payload(ctx):
         notes.append("These are the settings of the %s realm. The launcher writes its files again at every start, "
                      "from the CoA realm's settings and the ones changed here; the greyed ones belong to the "
                      "realm's game mode." % ctx.realm.name)
+        french.append("Ce sont les réglages du royaume %s. Le launcher réécrit ses fichiers à chaque démarrage, à partir des "
+                      "réglages du royaume CoA et de ceux changés ici ; les grisés appartiennent au mode de jeu du royaume." % ctx.realm.name)
     # Say so when the LLM chat module's config is not there, rather than leaving a
     # gap the user has to guess at.
     if any(not s["present"] for s in settings if s["file"] == botconfig.BOTMINDS):
         notes.append("LLM chat settings appear once mod-bot-minds is installed "
                      "and its mod_bot_minds.conf is in the modules folder.")
+        french.append("Les réglages de la discussion LLM apparaissent une fois mod-bot-minds installé, "
+                      "avec son mod_bot_minds.conf dans le dossier des modules.")
     return {
         "realm": ctx.realm.public(),
         "settings": settings,
@@ -1913,6 +1917,7 @@ def config_payload(ctx):
         "configDir": ctx.config_dir,
         "serverRunning": server_state(ctx).get("running", False),
         "notes": notes,
+        "notesFr": french,
     }
 
 
@@ -2679,6 +2684,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                          "effect until it is restarted."
                          if running else
                          "The server is stopped, so these take effect the next time it starts."),
+                "fr": {"note": ("Le serveur est en marche : les réglages marqués « après un redémarrage » attendent qu'il redémarre."
+                                if running else "Le serveur est arrêté : tout prend effet à son prochain démarrage.")},
                 "settings": config_payload(ctx)["settings"],
             })
         except Exception as error:               # noqa: BLE001 - report, never 500 blindly

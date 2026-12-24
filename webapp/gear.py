@@ -1,4 +1,4 @@
-"""How well the random bots are geared, by band of 10 levels: read from the database at most once an hour.
+"""How well the random bots are geared, by band of 10 levels (1-9, 10-19 ... 50-59, then 60 alone): read from the database at most once an hour.
 
 Only the bots that have played (totaltime > 0: a bot account made but never logged in has its starting kit). For each
 band: bots and their average level, worn items and their average item level, empty slots, items by quality,
@@ -23,7 +23,8 @@ EXPECTED = (0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17)
 
 
 def band_of(level):
-    return max(0, (int(level) - 1) // 10)
+    """0: levels 1-9, 1: 10-19 ... 5: 50-59, 6: 60, the same bands on every page (and in CoA World's own count)."""
+    return max(0, min(6, int(level) // 10))
 
 
 class Gear:
@@ -111,11 +112,11 @@ class Gear:
     def survey(self):
         db, bots = self.ctx.db, self.ctx.bot_like
         people = self._timed("bots", (
-            "SELECT LEAST(FLOOR((c.level - 1) / 10), 7) band, COUNT(*), SUM(c.level) "
+            "SELECT LEAST(FLOOR(c.level / 10), 6) band, COUNT(*), SUM(c.level) "
             "FROM {characters}.characters c JOIN {auth}.account a ON a.id = c.account "
             "WHERE a.username LIKE '{bots}' AND c.totaltime > 0 GROUP BY band").format(bots=bots, **db))
         items = self._timed("items", (
-            "SELECT LEAST(FLOOR((c.level - 1) / 10), 7) band, it.Quality, COUNT(*), SUM(it.ItemLevel), "
+            "SELECT LEAST(FLOOR(c.level / 10), 6) band, it.Quality, COUNT(*), SUM(it.ItemLevel), "
             "SUM(ci.slot IN ({expected})), SUM(ii.creatorGuid = c.guid), SUM(ii.creatorGuid <> 0 AND ii.creatorGuid <> c.guid), "
             # the permanent enchantment is the first of item_instance.enchantments' 36 numbers (0 = none)
             "SUM(SUBSTRING_INDEX(ii.enchantments, ' ', 1) NOT IN ('0', '')) "
@@ -191,12 +192,12 @@ class Gear:
 
 
 def level_spread(counts):
-    """{level: bots} of the bots that have played -> how many are 1-20, 21-40, 41-59 and at the cap of 60, and the levels
+    """{level: bots} of the bots that have played -> how many are 1-19, 20-39, 40-59 and at the cap of 60, and the levels
     10 %, half and 90 % of them have not passed. The bots that never logged in are left out: a thousand of them still at
     level 1 kept the lowest figure at 1 for ever."""
-    out = {"to20": 0, "to40": 0, "to59": 0, "cap": 0}
+    out = {"to19": 0, "to39": 0, "to59": 0, "cap": 0}
     for level, count in counts.items():
-        out["to20" if level <= 20 else "to40" if level <= 40 else "to59" if level < 60 else "cap"] += count
+        out["to19" if level < 20 else "to39" if level < 40 else "to59" if level < 60 else "cap"] += count
     total, run = sum(counts.values()), 0
     marks = [(.1, "p10"), (.5, "p50"), (.9, "p90")] if total else []
     for level in sorted(counts):
@@ -232,7 +233,7 @@ def summarize(people, items):
     """Rows of the two queries -> one dict per band (percentages are of worn items, empty of expected slots)."""
     bands = {}
     for band, count, levels in people:
-        bands[int(band)] = {"band": int(band), "from": int(band) * 10 + 1, "to": int(band) * 10 + 10, "bots": int(count),
+        bands[int(band)] = {"band": int(band), "from": int(band) * 10 or 1, "to": 60 if int(band) > 5 else int(band) * 10 + 9, "bots": int(count),
                             "levelSum": int(levels or 0), "items": 0, "ilvlSum": 0, "filled": 0, "self": 0, "other": 0, "ench": 0,
                             "quality": {}}
     for band, quality, count, ilvl, filled, own, other, *more in items:   # more: the enchanted count (8th column)

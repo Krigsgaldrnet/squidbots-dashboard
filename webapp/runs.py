@@ -8,6 +8,8 @@ import json
 import os
 import time
 
+from webapp.gear import band_of
+
 KEEP_RUNS = 48 * 3600
 KEEP_DAYS = 30
 MAX_RUNS = 3000
@@ -168,7 +170,7 @@ class Runs:
             for run in ended[kind]:
                 if not (run.get("level") or 0) > 0:
                     continue
-                band = min(7, (run["level"] - 1) // 10)
+                band = band_of(run["level"])
                 row = rows.setdefault(band, {"band": band, "runs": 0, "cleared": 0, "judged": 0, "wipes": 0, "sim": 0})
                 if kind == "sim":
                     row["sim"] += 1

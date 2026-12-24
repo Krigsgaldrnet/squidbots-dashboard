@@ -755,8 +755,8 @@ function vivantGroups(body, w) {
   const bgRunning = bg ? (bg.running || []).map(r => '<div class="zone-row"><div><strong>' + name(r) + '</strong><div class="meta">' +
     esc([r.levelMin ? w.level + " " + r.levelMin + "-" + r.levelMax : "", w.alliance + " " + num(r.alliance || 0) + " · " + w.horde + " " + num(r.horde || 0),
       w.phase[r.phase] || r.phase, r.endsAt ? w.ends + " " + hhmm(r.endsAt) : ""].filter(Boolean).join(" · ")) + "</div></div></div>").join("") : "";
-  // Most old dungeons count no boss: their runs can never be "cleared", which is not a 0.
-  const cleared = b => (b.judged === 0 && b.runs ? "–" : num(b.cleared || 0));
+  // Most old dungeons count no boss: their runs can never be "cleared", which is not a 0; nor is a dungeon with simulated runs only.
+  const cleared = b => (b.judged === 0 ? "–" : num(b.cleared || 0));
   const byRows = (day.byDungeon || []).map(b => "<tr><td>" + name(b) + '</td><td class="r">' + num(b.runs) + '</td><td class="r">' + cleared(b) +
     '</td><td class="r">' + num(b.wipes) + '</td><td class="r">' + (b.medianS ? duration(b.medianS) : "–") + '</td><td class="r">' + (b.bestS ? duration(b.bestS) : "–") + '</td><td class="r">' + num(b.sim) + "</td></tr>").join("");
   // A finished run carries its group's average level (CoA Bots 3.3): the day's runs by band of 10 levels.

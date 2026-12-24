@@ -78,6 +78,7 @@ const VIVANT_WORDS = {
     everyone: "Everyone online", allChars: "Characters online", whoCols: ["Players", "Alts", "Bots", "All"], split: (p, a, b) => p + " players · " + a + " alts · " + b + " bots",
     place: { arena: "Arena", battleground: "Battleground", raid: "Raid", dungeon: "Dungeon", capital: "Capital", world: "Out in the world" },
     raidPart: n => "of which " + n + " in a raid", everyoneHelp: "Players, their alts and party bots, and the random bots; each one counted once, in the first place that fits: arena, battleground, raid, dungeon, capital, world.", soon: "comes with CoA Bots 3.0", perfOff: "PerfMon is off on this realm: no cost by strategy. Turn it on with .playerbots pmon toggle (game master, in game or at the world console), or AiPlayerbot.PerfMonEnabled = 1 in playerbots.conf.",
+    waiting: what => "Waiting for the first survey (" + what + "): the server writes it once this page asks, usually within two minutes.",
     missing: (what, key) => "No " + what + " from this realm: turn on " + key + " = 1 in playerbots.conf (with AiPlayerbot.CoaDataFiles = 1), then restart the realm.",
     noDataYet: "No data yet: real and simulated dungeon groups come with CoA Bots 3.0 (CoA SquidBot, CoA World, Dungeon Clear).",
     files: { world: "population and health file (world.json)", economy: "economy file (economy.json)", monde: "world life file (monde.json)", events: "journal (events.jsonl)" },
@@ -196,6 +197,7 @@ const VIVANT_WORDS = {
     everyone: "Tout le monde en ligne", allChars: "Personnages en ligne", whoCols: ["Joueurs", "Alts", "Bots", "Total"], split: (p, a, b) => p + " joueurs · " + a + " alts · " + b + " bots",
     place: { arena: "Arène", battleground: "Champ de bataille", raid: "Raid", dungeon: "Donjon", capital: "Capitale", world: "Dans le monde" },
     raidPart: n => "dont " + n + " en raid", everyoneHelp: "Les joueurs, leurs alts et bots de groupe, et les bots aléatoires ; chacun compté une fois, au premier lieu qui convient : arène, champ de bataille, raid, donjon, capitale, monde.", soon: "arrive avec CoA Bots 3.0", perfOff: "PerfMon est coupé sur ce royaume : pas de coût par stratégie. Active-le avec .playerbots pmon toggle (maître de jeu, en jeu ou à la console du monde), ou AiPlayerbot.PerfMonEnabled = 1 dans playerbots.conf.",
+    waiting: what => "En attente du premier relevé (" + what + ") : le serveur l’écrit quand cette page le demande, en général en moins de deux minutes.",
     missing: (what, key) => "Pas de " + what + " sur ce royaume : active " + key + " = 1 dans playerbots.conf (avec AiPlayerbot.CoaDataFiles = 1), puis redémarre le royaume.",
     noDataYet: "Pas encore de données : les groupes réels et simulés arrivent avec CoA Bots 3.0 (CoA SquidBot, CoA Monde, Dungeon Clear).",
     files: { world: "fichier de population et de santé (world.json)", economy: "fichier d’économie (economy.json)", monde: "fichier de vie du monde (monde.json)", events: "journal (events.jsonl)" },
@@ -300,10 +302,13 @@ function renderVivant() {
 }
 
 const VIVANT_VIEWS = { vivant: ["population", "monde", "equipment"], economy: ["economy", "enchanters"], loot: ["loot"], groups: ["groups"], "vivant/health": ["health"], control: ["health"] };
+// A file not there: its first survey may still come (the server writes only once a page asks), else its option is off.
+const missingText = (w, topic) => (VIVANT.waiting || []).includes(topic) ? w.waiting(w.files[topic]) : w.missing(w.files[topic], OPTION_KEYS[topic]);
 function vivantPart(tab, body, w) {
   const topic = { population: "world", monde: "monde", economy: "economy", groups: "groups", health: "world" }[tab];   // equipment: the database
   if ((VIVANT.missing || []).includes(topic)) {
-    const say = topic === "groups" ? w.noDataYet : w.missing(w.files[topic], OPTION_KEYS[topic]);
+    const first = ["world", "monde"].find(k => (VIVANT.waiting || []).includes(k));      // groups come from both
+    const say = topic !== "groups" ? missingText(w, topic) : first ? missingText(w, first) : w.noDataYet;
     body.innerHTML = '<section class="card"><p class="empty">' + esc(say) + "</p></section>";
   } else ({ population: vivantPopulation, monde: vivantMonde, economy: vivantEconomy, enchanters: vivantEnchanters, equipment: vivantEquipment, groups: vivantGroups, loot: vivantLoot, health: vivantHealth })[tab](body, w);
 }
@@ -793,8 +798,8 @@ function vivantGroups(body, w) {
   const all = m => (m ? (m.players || 0) + (m.alts || 0) + (m.bots || 0) : 0);
   const inReal = ev ? all(ev.dungeon) + all(ev.raid) : real ? (real.running || []).reduce((n, r) => n + (r.players || 0) + (r.alts || 0) + (r.bots || 0), 0) : null;
   const inSim = sim ? (sim.running || []).reduce((n, r) => n + (r.bots || 0), 0) : 0;
-  const realOff = !d.worldOn ? w.missing(w.files.world, OPTION_KEYS.world) : !real ? w.noRealRun : "";
-  const simOff = !d.mondeOn ? w.missing(w.files.monde, OPTION_KEYS.monde) : !sim ? w.simOff : "";
+  const realOff = !d.worldOn ? missingText(w, "world") : !real ? w.noRealRun : "";
+  const simOff = !d.mondeOn ? missingText(w, "monde") : !sim ? w.simOff : "";
   // Real battlegrounds (BgSim stays off in the pack, the user 09/11): everyone's zones, else the random bots' zones.
   const evZones = VIVANT.world && VIVANT.world.everyone && VIVANT.world.everyone.zones;
   const bgZones = (evZones || (VIVANT.world || {}).zones || []).filter(z => z.pvp ?? BG_MAPS.has(z.map));

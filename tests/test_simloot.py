@@ -36,6 +36,40 @@ class SimulatedLoot(unittest.TestCase):
         self.assertEqual(v._simulated_loot(10_000), [])
 
 
+class FirstSurvey(unittest.TestCase):
+    """The modules write their files only once a page asks: a missing one is waited for before its option is said to be off."""
+    def setUp(self):
+        self.v = vivant.Vivant.__new__(vivant.Vivant)
+        self.v.resumed, self.v.surveyed, self.v.absent = 1000, None, set()
+
+    def ask(self, now, **at):
+        out = {t: ({"at": at[t]} if t in at else {}) for t in vivant.TOPICS}
+        out["missing"] = [t for t in vivant.TOPICS if t not in at]
+        return self.v._waiting(out, now)
+
+    def test_waited_for(self):
+        self.assertEqual(self.ask(1000), ["world", "economy", "monde"])
+        self.assertEqual(self.ask(1015, world=1010), ["economy", "monde"])
+        self.assertEqual(self.ask(1060, world=1055, monde=1040), ["economy"])
+        self.assertEqual(self.ask(1075, world=1070, monde=1070, economy=1070), [])
+
+    def test_off_after_a_survey_of_the_world(self):
+        self.assertEqual(self.ask(1015, world=1010), ["economy", "monde"])
+        self.assertEqual(self.ask(1080, world=1075), ["economy"])       # monde had its minute
+        self.assertEqual(self.ask(1140, world=1135), [])
+        self.v.resumed, self.v.surveyed = 5000, None                    # the page opened again: still known to be off
+        self.assertEqual(self.ask(5000, world=1135), [])
+        self.assertEqual(self.ask(5015, world=5010, monde=5012), [])
+        self.assertEqual(self.ask(5020, world=5010), ["monde"])         # it wrote since: off no more
+
+    def test_nothing_written_at_all(self):
+        self.assertEqual(len(self.ask(1000 + vivant.FRESH_MAX - 1)), 3)
+        self.assertEqual(self.ask(1000 + vivant.FRESH_MAX), [])
+
+    def test_an_old_file_is_no_survey(self):
+        self.assertEqual(self.ask(1100, world=500), ["economy", "monde"])
+
+
 class RaidWeek(unittest.TestCase):
     def make(self, answers):
         v = vivant.Vivant.__new__(vivant.Vivant)

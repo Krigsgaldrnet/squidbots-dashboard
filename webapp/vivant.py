@@ -24,6 +24,7 @@ HISTORY_EVERY = 15 * 60
 HISTORY_KEEP = 48 * 3600
 WORLD_EVERY = 5 * 60
 WORLD_KEEP = 6 * 3600
+FIRST_WAIT = {"world": 30, "monde": 60, "economy": 120}    # twice the time between two writes of each file
 RAMP_SHARE = .95    # the bots are "all in" from 95 % of the number asked for...
 RAMP_AFTER = 300    # ...and the tick is counted from 5 minutes later (the user, 09/11: ignore the start-up)
 
@@ -108,6 +109,8 @@ class Vivant:
         self.wanted = {}        # topic -> when a page last asked for it (the Server page wants world.json only)
         self.asked = 0.0        # last call of get(): the page polls every 15 s while it is shown
         self.resumed = 0.0      # when the watch began again after a pause
+        self.surveyed = None    # when a file written since the watch began was first read
+        self.absent = set()     # topics given up on: the realm does not write them
         self.due_since = None   # when the gear survey fell due: it starts once the modules wrote after that
 
     def unattended(self, running, stop, poll=15):
@@ -125,6 +128,19 @@ class Vivant:
             if stop.wait(poll) or not running():
                 return False
         return False
+
+    def _waiting(self, out, now):
+        """The missing topics whose first file may still come: the modules write only once a page asks. Another topic was
+        written since, and this one had twice its own time to follow: the realm does not write it (its option is off).
+        Nothing written at all: the same after FRESH_MAX. A topic given up on stays so until its file is there."""
+        if self.surveyed is None and any(float((out[t] or {}).get("at") or 0) >= self.resumed for t in TOPICS):
+            self.surveyed = now
+        self.absent.intersection_update(out["missing"])
+        for topic in out["missing"]:
+            since, wait = (self.resumed, FRESH_MAX) if self.surveyed is None else (self.surveyed, FIRST_WAIT[topic])
+            if now - since >= wait:
+                self.absent.add(topic)
+        return [t for t in out["missing"] if t not in self.absent]
 
     def _files_fresh(self, out, now):
         """A survey keeps economy.json's gold and world.json's levels in the day's point: it starts only once both were
@@ -252,7 +268,7 @@ class Vivant:
             # The modules write only while watch.json is under 90 s old. After a pause (page closed or hidden) the files
             # are old until each module writes again: not "stale" before it had 3 x every to do so.
             if now - self.asked > 90:
-                self.resumed = now
+                self.resumed, self.surveyed = now, None
             self.asked = now
             self._watch(TOPICS)
             out = {"demo": [], "stale": [], "missing": []}
@@ -268,6 +284,7 @@ class Vivant:
                 elif data.get("at") and now - float(data["at"]) > 3 * data.get("every", 10) and now - self.resumed > 3 * data.get("every", 10) + WATCH_EVERY:
                     out["stale"].append(topic)
                 out[topic] = data
+            out["waiting"] = self._waiting(out, now)
             if "economy" not in out["demo"] and not out["economy"].get("error"):
                 self._name_items(out["economy"], ("top_sales_24h", "crafts_24h", "orders", "smelt_24h", "disenchant_24h", "prospect_24h"))
                 out["economy"] = dict(out["economy"], categories=by_class(out["economy"].get("categories") or []))

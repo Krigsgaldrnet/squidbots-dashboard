@@ -117,7 +117,7 @@ const WORDS = {
     figBots: "Bots online", figBotsFoot: n => "of " + n + " characters",
     figLevel: "Average level", figLevelFoot: n => "best: " + n,
     figKills: "Mobs killed", figKillsFoot: n => n + " per hour",
-    figQuests: "Quests handed in", figQuestsFoot: since => "since " + since,
+    figQuests: "Quests handed in", figQuestsFoot: since => "since " + since, figQuestsGain: (n, since) => "of which " + n + " since " + since,
     figLevels: "Levels gained", figLevelsFoot: h => "since the server started, " + h + " h ago",
     figServer: "Server", figServerRunning: "running", figServerMemory: n => n + " MB of memory", figServerTotal: h => h + " h in all",
     figAtCap: (n, cap) => n + " online at level " + cap,
@@ -258,7 +258,7 @@ const WORDS = {
     figBots: "Bots en ligne", figBotsFoot: n => "sur " + n + " personnages",
     figLevel: "Niveau moyen", figLevelFoot: n => "meilleur : " + n,
     figKills: "Monstres tués", figKillsFoot: n => n + " par heure",
-    figQuests: "Quêtes rendues", figQuestsFoot: since => "depuis le " + since,
+    figQuests: "Quêtes rendues", figQuestsFoot: since => "depuis le " + since, figQuestsGain: (n, since) => "dont " + n + " depuis le " + since,
     figLevels: "Niveaux gagnés", figLevelsFoot: h => "depuis le démarrage, il y a " + h + " h",
     figServer: "Serveur", figServerRunning: "en fonctionnement", figServerMemory: n => n + " Mo de mémoire", figServerTotal: h => h + " h au total",
     figAtCap: (n, cap) => n + " en ligne au niveau " + cap,
@@ -762,7 +762,7 @@ function renderFigures(data) {
     [W.figLevel, one(totals.avgLevelOnline), W.figLevelFoot(num(totals.maxLevel))],
     [W.figKills, num(totals.kills),
       session.hours ? W.figKillsFoot(num(session.kills / Math.max(session.hours, 0.01))) : ""],
-    [W.figQuests, num(totals.quests), session.since ? W.figQuestsFoot(session.since) : ""],
+    [W.figQuests, num(totals.quests), !session.since ? "" : totals.quests === session.quests ? W.figQuestsFoot(session.since) : W.figQuestsGain(num(session.quests), session.since)],
     [W.figLevels, num(session.levels), [session.levelHours ? W.figLevelsFoot(one(session.levelHours)) : "",
       session.cap ? W.figAtCap(num(session.atCap || 0), session.cap) : ""].filter(Boolean).join(" · ")],
     [W.figServer, one((data.uptime || {}).runHours != null ? data.uptime.runHours : (data.uptime || {}).hours) + " h",
@@ -1628,6 +1628,23 @@ function tabZones(continent) {
   return continent.zones.concat(offworld.map(z => Object.assign({ offworld: true }, z)));
 }
 
+// The map, the bot cards and the roster. What a bot is doing comes from the game server, in English.
+const MAP_WORDS = {
+  en: { onMap: (n, all) => n + " of " + all + " online bots", bots: n => n + (n === 1 ? " bot" : " bots"), noBots: "no bots", positions: at => "Bot positions on " + at,
+    hint: "Click a zone to open its map. Hover a bot for its status.", away: n => n + (n === 1 ? " bot" : " bots") + " in instances or on maps with no world outline",
+    liveAge: s => "Live positions, " + s + " s old", lastSave: "Positions are from the last character save", notLive: "Positions are from the last save, not live: ",
+    power: { 0: "Mana", 1: "Rage", 2: "Focus", 3: "Energy", 6: "Runic" }, otherPower: "Power", idle: "Idle", noLive: "No live status: ", dead: "Dead", online: "Online", offline: "Offline",
+    health: "Health", group: n => "Group of " + n, ledBy: ", led by ", quests: "Quests", life: (k, q, g) => k + " kills · " + q + " quests · " + g + "g",
+    shown: n => n + " shown", doing: "Doing", more: n => n + " more: narrow the filter." },
+  fr: { onMap: (n, all) => n + " des " + all + " bots en ligne", bots: n => n + (n > 1 ? " bots" : " bot"), noBots: "aucun bot", positions: at => "Position des bots : " + at,
+    hint: "Clique une zone pour ouvrir sa carte. Passe la souris sur un bot pour voir son état.", away: n => n + (n > 1 ? " bots" : " bot") + " en instance ou sur une carte sans fond de monde",
+    liveAge: s => "Positions en direct, vieilles de " + s + " s", lastSave: "Positions de la dernière sauvegarde des personnages", notLive: "Positions de la dernière sauvegarde, pas en direct : ",
+    power: { 0: "Mana", 1: "Rage", 2: "Focalisation", 3: "Énergie", 6: "Puissance runique" }, otherPower: "Ressource", idle: "Inactif", noLive: "Pas d’état en direct : ", dead: "Mort", online: "En ligne", offline: "Hors ligne",
+    health: "Vie", group: n => "Groupe de " + n, ledBy: ", mené par ", quests: "Quêtes", life: (k, q, g) => k + " tués · " + q + " quêtes · " + g + " po",
+    shown: n => n + (n > 1 ? " affichés" : " affiché"), doing: "Activité", more: n => n + " de plus : précise le filtre." },
+};
+const MW = () => MAP_WORDS[lang] || MAP_WORDS.en;
+
 function zoneTitle(z) { return z.title || z.name; }
 
 // A bot's position: the live snapshot when there is one, else the last save.
@@ -1703,14 +1720,14 @@ function renderMap(data) {
       const n = counts[z.name] || 0;
       return '<rect class="map-hit" data-zone="' + esc(z.name) + '" x="' + (z.x * W) + '" y="'
         + (z.y * H) + '" width="' + (z.w * W) + '" height="' + (z.h * H) + '"><title>'
-        + esc(zoneTitle(z)) + (n ? " – " + n + " bot" + (n === 1 ? "" : "s") : " – no bots")
+        + esc(zoneTitle(z)) + " – " + esc(n ? MW().bots(n) : MW().noBots)
         + "</title></rect>";
     }).join("");
   }
 
   sub.textContent = zoom
-    ? zoneTitle(zoom) + ": " + (counts[zoom.name] || 0) + " bot(s)"
-    : here.length + " of " + online.length + " online bots";
+    ? zoneTitle(zoom) + ": " + MW().bots(counts[zoom.name] || 0)
+    : MW().onMap(here.length, online.length);
 
   // Dots stay the same size on screen whether the view is a continent or a zone.
   const radius = zoom ? 6.5 : (view.w * W) / 190;
@@ -1724,14 +1741,14 @@ function renderMap(data) {
   holder.innerHTML = '<svg class="map-svg' + (image ? "" : " no-art") + '" style="aspect-ratio:' + vbW.toFixed(2) + "/"
     + vbH.toFixed(2) + '" viewBox="' + (view.x * W) + " " + (view.y * H)
     + " " + vbW + " " + vbH + '" preserveAspectRatio="xMidYMid meet" '
-    + 'role="img" aria-label="Bot positions on ' + esc(zoom ? zoneTitle(zoom) : continent.name) + '">'
+    + 'role="img" aria-label="' + esc(MW().positions(zoom ? zoneTitle(zoom) : continent.name)) + '">'
     + (image ? '<image href="' + image + '" x="0" y="0" width="' + W
       + '" height="' + H + '" preserveAspectRatio="none"></image>' : "")
     + hits + dotMarks + "</svg>"
     + '<div class="bot-card" id="botCard" hidden></div>'
     + (zoom ? '<div class="map-crumb"><button class="ghost" type="button" id="mapBack">'
         + "← " + esc(continent.name) + "</button><span>" + esc(zoneTitle(zoom)) + "</span></div>"
-      : '<div class="map-crumb"><span>Click a zone to open its map. Hover a bot for its status.</span></div>');
+      : '<div class="map-crumb"><span>' + esc(MW().hint) + '</span></div>');
   const picture = holder.querySelector(".map-svg image");
   if (picture) {
     picture.addEventListener("error", () => {
@@ -1753,10 +1770,10 @@ function renderMap(data) {
     }).join("");
 
   const bits = [];
-  if (away.length) bits.push(away.length + " bot(s) in instances or on maps with no world outline");
-  if (LIVE.missing) bits.push("Positions are from the last save, not live: " + LIVE.missing);
-  else if (LIVE.age !== null) bits.push("Live positions, " + LIVE.age + " s old");
-  else bits.push("Positions are from the last character save");
+  if (away.length) bits.push(MW().away(away.length));
+  if (LIVE.missing) bits.push(MW().notLive + LIVE.missing);
+  else if (LIVE.age !== null) bits.push(MW().liveAge(LIVE.age));
+  else bits.push(MW().lastSave);
   elsewhere.textContent = bits.join(". ");
 }
 
@@ -1769,12 +1786,12 @@ function botCardHtml(bot, withChat) {
   const bar = (label, pct, kind) =>
     '<div class="bc-meter"><span>' + esc(label) + '</span><span class="bc-track"><i class="' + kind
     + '" style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></span><b>' + pct + "%</b></div>";
-  const power = live ? ({ 0: "Mana", 1: "Rage", 2: "Focus", 3: "Energy", 6: "Runic" }[live.pt] || "Power") : "";
+  const power = live ? (MW().power[live.pt] || MW().otherPower) : "";
   let task;
   // Without a live snapshot (no module writes one on a stock repack), say what the last save knows.
-  if (live) task = live.task || "Idle";
-  else if (LIVE.missing) task = "No live status: " + LIVE.missing;
-  else task = bot.d ? "Dead" : bot.o ? "Online" : "Offline";
+  if (live) task = live.task || MW().idle;
+  else if (LIVE.missing) task = MW().noLive + LIVE.missing;
+  else task = bot.d ? MW().dead : bot.o ? MW().online : MW().offline;
   const rows = [];
   rows.push('<div class="bc-head">' + (bot.f ? factionDot(bot.f) : "") + "<b>" + esc(bot.n) + "</b>"
     + '<span class="bc-lvl">' + esc(String(live ? live.l : bot.l)) + "</span></div>");
@@ -1783,21 +1800,21 @@ function botCardHtml(bot, withChat) {
   rows.push('<div class="bc-task' + (live && live.combat ? " combat" : "") + ((live ? live.dead : bot.d) ? " dead" : "")
     + '">' + esc(task) + "</div>");
   if (live) {
-    rows.push(bar("Health", live.hp, "hp"));
+    rows.push(bar(MW().health, live.hp, "hp"));
     if (live.pt !== undefined && live.pt !== 1 && live.pt !== 6) rows.push(bar(power, live.pw, "pw"));
     if (live.grp) {
-      rows.push('<div class="bc-line">Group of ' + live.grp + (live.lead ? ", led by " + esc(live.lead) : "")
+      rows.push('<div class="bc-line">' + esc(MW().group(live.grp)) + (live.lead ? esc(MW().ledBy + live.lead) : "")
         + "</div>");
     }
     if ((live.quests || []).length) {
-      rows.push('<div class="bc-quests"><span>Quests</span><ul>'
+      rows.push('<div class="bc-quests"><span>' + esc(MW().quests) + '</span><ul>'
         + live.quests.map(q => "<li>" + esc(q) + "</li>").join("") + "</ul></div>");
     }
   }
   /* private:start */if (withChat && !PUBLIC) rows.push(botChatHtml(bot.n));/* private:end */
   const zoneName = zoneNameOf(bot);
   rows.push('<div class="bc-foot">' + esc(zoneName) + (zoneName ? " · " : "")
-    + num(bot.k) + " kills · " + num(bot.q) + " quests · " + one(bot.g) + "g</div>");
+    + esc(MW().life(num(bot.k), num(bot.q), one(bot.g))) + "</div>");
   return rows.join("");
 }
 
@@ -1991,7 +2008,7 @@ function renderRoster() {
   const host = document.getElementById("roster");
   if (!LAST) return;
   const rows = rosterRows();
-  document.getElementById("rosterSub").textContent = rows.length + " shown";
+  document.getElementById("rosterSub").textContent = MW().shown(rows.length);
   if (!rows.length) { host.innerHTML = '<p class="empty">' + esc(W.noData) + "</p>"; return; }
   const health = r => r.live
     ? '<div class="bar" title="' + r.live.hp + '%"><i style="width:' + Math.max(0, Math.min(100, r.live.hp))
@@ -2006,7 +2023,7 @@ function renderRoster() {
       : (ROSTER_FIRST_HIGH[key] ? !ROSTER_DIR : ROSTER_DIR) ? "descending" : "ascending") + '">' + esc(label)
     + (ROSTER_SORT === key ? ((ROSTER_FIRST_HIGH[key] ? !ROSTER_DIR : ROSTER_DIR) ? " ▼" : " ▲") : "") + "</th>";
   host.innerHTML = "<table><thead><tr>" + head("name", W.sortName) + "<th>" + esc(W.colClass) + "</th>"
-    + head("level", W.sortLevel, "r") + head("ilvl", W.sortIlvl, "r", W.ilvlHelp) + head("zone", W.sortZone) + "<th>Doing</th><th>Health</th>" + (armory ? "<th></th>" : "") + "</tr></thead><tbody>"
+    + head("level", W.sortLevel, "r") + head("ilvl", W.sortIlvl, "r", W.ilvlHelp) + head("zone", W.sortZone) + "<th>" + esc(MW().doing) + "</th><th>" + esc(MW().health) + "</th>" + (armory ? "<th></th>" : "") + "</tr></thead><tbody>"
     + shown.map(r => '<tr data-bot="' + esc(r.bot.n) + '"' + (r.bot.n === FOCUS ? ' class="focused"' : "") + ">"
       + "<td>" + factionDot(r.bot.f) + "<b>" + esc(r.bot.n) + "</b></td>"
       + '<td class="meta">' + esc(r.bot.c) + (r.bot.s ? " · " + esc(r.bot.s) : "") + "</td>"
@@ -2018,7 +2035,7 @@ function renderRoster() {
       + (armory ? '<td class="r"><button class="btn small armory-btn" type="button" data-armory="' + esc(r.bot.n) + '">'
         + esc(W.pageTitles.armory) + "</button></td>" : "") + "</tr>").join("")
     + "</tbody></table>"
-    + (rows.length > shown.length ? '<p class="empty">' + (rows.length - shown.length) + " more: narrow the filter.</p>" : "");
+    + (rows.length > shown.length ? '<p class="empty">' + esc(MW().more(rows.length - shown.length)) + "</p>" : "");
 }
 
 // Sort from the tabs above the roster or from its column heads; the same one again reverses the order.

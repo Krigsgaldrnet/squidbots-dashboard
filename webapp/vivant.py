@@ -490,7 +490,9 @@ class Vivant:
                 try:        # the rerolls grown to 60 and replaced; a table without the column has no such figure
                     out["recycled"] = int(self.query("SELECT MAX(recycled) FROM %s WHERE at = %d" % (table, rows[0][0]))[0][0])
                     out["recycledDay"] = int(self.query("SELECT COUNT(*) FROM %s_reroll WHERE guid > 0 AND retired >= %d" % (table, local_midnight(now)))[0][0])
-                    # "tied": linked to a real player, now or before, so never replaced.
+                    # The hourly line may be older than the last one replaced.
+                    out["recycled"] = max(out["recycled"], int(self.query("SELECT COUNT(*) FROM %s_reroll WHERE guid > 0 AND retired > 0" % table)[0][0]))
+                    # "tied": linked to a real player, now or before, exalted, or made before the watch: never replaced.
                     out["protected"] = int(self.query("SELECT COUNT(*) FROM %s_reroll WHERE guid > 0 AND tied = 1 AND retired = 0" % table)[0][0])
                 except Exception:  # noqa: BLE001
                     pass

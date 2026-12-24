@@ -533,7 +533,7 @@ function renderGm() {
   const host = document.getElementById("gmPage");
   if (!host || !GMDATA) return;
   const words = SW();
-  if (GMDATA.error && !GMDATA.players) { host.innerHTML = '<div class="banner">' + esc(GMDATA.error) + "</div>"; return; }
+  if (GMDATA.error && !GMDATA.players) { host.innerHTML = '<div class="banner">' + esc(/gmTools\)/.test(GMDATA.error) ? SW().gmOffTools : GMDATA.error) + "</div>"; return; }
   const players = (GMDATA.players || []).filter(p => !GM_FILTER || (p.name + " " + p.account).toLowerCase().includes(GM_FILTER));
   const rows = players.map(p => '<tr class="' + (p.online ? "" : "offline") + (GM_PICK === p.name ? " picked" : "") + '" data-gm-pick="' + esc(p.name) + '">' +
     '<td><span class="name">' + esc(p.name) + "</span>" + (p.banned ? ' <span class="tag bad">' + esc(words.gmBanned) + "</span>" : "") +

@@ -49,7 +49,7 @@ const VIVANT_WORDS = {
     online: "Bots online", players: "Players", inCapitals: "In capitals", busy: "In a dungeon", stuck: "Stuck", zonesUsed: "Zones with bots", inBg: "In battlegrounds and arenas", pvpAll: n => n + " in PvP in all",
     demoTab: "Made-up figures: nothing on this tab comes from the server yet.",
     leveling: "XP catch-up", catchOn: "Catch-up on", catchOff: "Catch-up off (AiPlayerbot.CoaFreshStart.CatchUp.Enable = 0): the bots level at the normal pace.",
-    frontIs: (lv, n) => "Players' front: level " + lv + " (median of " + n + " active players)", noFront: n => "No players' front: " + n + " active players, too few to set one.",
+    frontIs: (lv, n) => "Players' front: level " + lv + " (median of " + n + (n === "1" ? " active player)" : " active players)"), noFront: n => "No players' front: " + n + " active players, too few to set one.",
     surveyed: t => "counted " + t + " ago, every 10 minutes", byLevel: "Random bots by level (online or not)", pcts: (a, b, c) => "1 bot in 10 is level " + a + (a > 1 ? " or below" : "") + ", half are level " + b + (b > 1 ? " or below" : "") + ", 9 in 10 are level " + c + (c > 1 ? " or below" : ""),
     pctName: { p10: "1 bot in 10 at this level or below", p50: "half of the bots at this level or below", p90: "9 bots in 10 at this level or below" },
     hourlyTitle: "Bots' levels (those that never played too) and players' front, hour by hour", front: "Players' front", hourlyWait: "One point an hour: the curve starts after the second hour.",
@@ -112,7 +112,7 @@ const VIVANT_WORDS = {
     noRun: "No group in a dungeon right now.", dungeon: "Dungeon", runs: "Runs", median: "Median", best: "Best", started: "started",
     bosses: "bosses", lastRuns: "Last runs", result: { clear: "cleared", wipe: "wiped", aborted: "aborted", setup_failed: "failed to start", left: "left", ended: "end unknown" }, difficulty: ["", "heroic", "mythic"], perDungeon: "Today, by dungeon", dayHead: "Today:", dayRuns: (t, n) => t + (n > 1 ? " dungeons run" : " dungeon run"), dayRaid: r => r + " raided", dayBg: (t, n) => t + (n > 1 ? " battlegrounds" : " battleground"),
     dayTop: (t, n) => t + (n > 1 ? " more bots at level 60" : " more bot at level 60"),
-    peopleProtected: n => n + " protected: linked to a player, never replaced", arenaNow: (n, p) => "In an arena right now: " + n + (n === "1" ? " bot, " : " bots, ") + p + " % of those online.",
+    peopleProtected: n => n + " protected, never replaced (linked to a player, for instance)", arenaNow: (n, p) => "In an arena right now: " + n + (n === "1" ? " bot, " : " bots, ") + p + " % of those online.",
     arenaGoal: (p, m) => p !== "0" ? "Bots that play arenas, in a match or waiting for one: the server aims at " + p + " % of the bots" + (m ? ", at most " + m + " % of the level 60 ones online." : ".") : "Target: 0 %, no 2v2 or 3v3 match between bots; bot teams still play against players.",
     peopleRecycled: (n, d) => n + " grown to 60 and replaced, " + d + " today", bossSkipped: n => n + (n === 1 ? " boss skipped" : " bosses skipped"), skippedWhy: { unreachable: "out of reach", player: "a player asked" }, raidGroups: (a, h) => "groups: " + a + " · " + h, raidNights: d => "went: " + d, raidDays: (d, h) => "planned: " + d + h, raidDaily: "every evening",
     bgBracket: "BG bracket", countedAgo: t => "counted " + t + " ago", people: "New blood", peopleOn: "Online", peopleOff: "In reserve", peopleMade: (n, d) => n + " characters started again at level 1 since the beginning" + (d === null ? "" : ", " + d + " in the last day"),
@@ -167,7 +167,7 @@ const VIVANT_WORDS = {
     online: "Bots en ligne", players: "Joueurs", inCapitals: "En capitale", busy: "En donjon", stuck: "Coincés", zonesUsed: "Zones occupées", inBg: "En champ de bataille ou arène", pvpAll: n => n + " en JcJ au total",
     demoTab: "Chiffres factices : rien dans cet onglet ne vient encore du serveur.",
     leveling: "Rattrapage d’XP", catchOn: "Rattrapage actif", catchOff: "Rattrapage coupé (AiPlayerbot.CoaFreshStart.CatchUp.Enable = 0) : les bots montent au rythme normal.",
-    frontIs: (lv, n) => "Front des joueurs : niveau " + lv + " (médiane de " + n + " joueurs actifs)", noFront: n => "Pas de front des joueurs : " + n + " joueurs actifs, trop peu pour en fixer un.",
+    frontIs: (lv, n) => "Front des joueurs : niveau " + lv + " (médiane de " + n + (n === "1" ? " joueur actif)" : " joueurs actifs)"), noFront: n => "Pas de front des joueurs : " + n + " joueurs actifs, trop peu pour en fixer un.",
     surveyed: t => "compté il y a " + t + ", toutes les 10 minutes", byLevel: "Bots aléatoires par niveau (en ligne ou non)", pcts: (a, b, c) => "1 bot sur 10 est au niveau " + a + (a > 1 ? " ou moins" : "") + ", la moitié au niveau " + b + (b > 1 ? " ou moins" : "") + ", 9 sur 10 au niveau " + c + (c > 1 ? " ou moins" : ""),
     pctName: { p10: "1 bot sur 10 à ce niveau ou moins", p50: "la moitié des bots à ce niveau ou moins", p90: "9 bots sur 10 à ce niveau ou moins" },
     hourlyTitle: "Niveaux des bots (jamais connectés compris) et front des joueurs, heure par heure", front: "Front des joueurs", hourlyWait: "Un point par heure : la courbe commence après la deuxième heure.",
@@ -230,7 +230,7 @@ const VIVANT_WORDS = {
     noRun: "Aucun groupe en donjon pour l'instant.", dungeon: "Donjon", runs: "Runs", median: "Médiane", best: "Record", started: "commencé",
     bosses: "boss", lastRuns: "Derniers runs", result: { clear: "terminé", wipe: "wipe", aborted: "abandonné", setup_failed: "échec au départ", left: "quitté", ended: "fin inconnue" }, difficulty: ["", "héroïque", "mythique"], perDungeon: "Aujourd’hui, par donjon", dayHead: "Aujourd’hui :", dayRuns: (t, n) => t + (n > 1 ? " donjons faits" : " donjon fait"), dayRaid: r => r + " en raid", dayBg: (t, n) => t + (n > 1 ? " champs de bataille" : " champ de bataille"),
     dayTop: (t, n) => t + (n > 1 ? " bots de plus au niveau 60" : " bot de plus au niveau 60"),
-    peopleProtected: n => n + " protégés : liés à un joueur, jamais remplacés", arenaNow: (n, p) => "Dans une arène en ce moment : " + n + (n === "1" ? " bot, soit " : " bots, soit ") + p + " % des bots en ligne.",
+    peopleProtected: n => n + (n === "1" ? " protégé, jamais remplacé" : " protégés, jamais remplacés") + " (lien avec un joueur, par exemple)", arenaNow: (n, p) => "Dans une arène en ce moment : " + n + (n === "1" ? " bot, soit " : " bots, soit ") + p + " % des bots en ligne.",
     arenaGoal: (p, m) => p !== "0" ? "Bots qui font de l’arène, en combat ou en attente : le serveur vise " + p + " % des bots" + (m ? ", au plus " + m + " % des niveaux 60 en ligne." : ".") : "Cible : 0 %, aucun match 2v2 ou 3v3 entre bots ; des équipes de bots jouent encore contre les joueurs.",
     peopleRecycled: (n, d) => n + " arrivés au 60 puis remplacés, dont " + d + " aujourd’hui", bossSkipped: n => n + " boss " + (n === 1 ? "sauté" : "sautés"), skippedWhy: { unreachable: "hors d’atteinte", player: "demandé par un joueur" }, raidGroups: (a, h) => "groupes : " + a + " · " + h, raidNights: d => "partis : " + d, raidDays: (d, h) => "prévu : " + d + h, raidDaily: "tous les soirs",
     bgBracket: "tranche de BG", bgNames: { "Warsong Gulch": "Goulet des Chanteguerres", "Arathi Basin": "Bassin d'Arathi", "Alterac Valley": "Vallée d'Alterac", "Eye of the Storm": "L'Œil du cyclone" },
@@ -780,7 +780,7 @@ function vivantGroups(body, w) {
   const bands = day.byBand || [];
   const bandRows = bands.map(b => "<tr><td>" + bandName(b.band) + '</td><td class="r">' + num(b.runs) +
     '</td><td class="r">' + cleared(b) + '</td><td class="r">' + num(b.wipes) + '</td><td class="r">' + num(b.sim) + "</td></tr>").join("");
-  const realLast = real ? (real.last || []).map(r => "<tr><td>" + name(r) + '<div class="meta">' + esc(who(r)) + "</div></td><td>" + esc(w.result[r.result === "left" && !r.bossesTotal && r.bossesKilled ? "ended" : r.result] || r.result) +
+  const realLast = real ? (real.last || []).filter(r => r.endedAt > r.startedAt || r.bossesKilled || r.wipes).map(r => "<tr><td>" + name(r) + '<div class="meta">' + esc(who(r)) + "</div></td><td>" + esc(w.result[r.result === "left" && !r.bossesTotal && r.bossesKilled ? "ended" : r.result] || r.result) +
     // A wing cleared: the total is the whole map's, "cleared 3/8" would look wrong.
     ' <span class="meta">' + (r.result === "clear" || !r.bossesTotal ? "· " + num(r.bossesKilled || 0) + " " + esc(w.bosses) : num(r.bossesKilled || 0) + "/" + r.bossesTotal) + '</span></td><td class="r">' +
     (r.endedAt && r.startedAt ? duration(r.endedAt - r.startedAt) : "–") + '</td><td class="r">' + num(r.wipes || 0) + '</td><td class="r meta">' + esc(ago(r.endedAt)) + "</td></tr>").join("") : "";

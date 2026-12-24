@@ -105,10 +105,10 @@ class RaidWeek(unittest.TestCase):
 
     def test_recycled(self):
         lines = {"SELECT at, level_min": [(5000, 1, 10, 4, 30), (5000, 60, 90, 8, 30)], "MAX(made)": [(20,)]}
-        v = self.make(dict(lines, **{"MAX(recycled)": [("7",)], "retired >= ": [("2",)], "tied = 1": [("4",)]}))
+        v = self.make(dict(lines, **{"MAX(recycled)": [("7",)], "retired >= ": [("2",)], "retired > 0": [("9",)], "tied = 1": [("4",)]}))
         v.people = (0, None)
         out = v._people(1_800_000_000)
-        self.assertEqual((out["made"], out["madeDay"], out["recycled"], out["recycledDay"], out["protected"]), (30, 10, 7, 2, 4))
+        self.assertEqual((out["made"], out["madeDay"], out["recycled"], out["recycledDay"], out["protected"]), (30, 10, 9, 2, 4))      # two gone since the hourly line
         v = self.make(lines)                                                                    # a table without the column
         v.people = (0, None)
         out = v._people(1_800_000_000)

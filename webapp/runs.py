@@ -26,6 +26,11 @@ def passing(run):
     return (run.get("endedAt") or 0) <= (run.get("startedAt") or 0) and not run.get("bossesKilled") and not run.get("wipes")
 
 
+def judged(run):
+    """Whether the world could tell a clear: most old dungeons count no boss (bossesTotal 0), so theirs never says it."""
+    return bool(run.get("bossesTotal")) or run.get("result") == "clear"
+
+
 class Runs:
     def __init__(self, path):
         self.path = path
@@ -116,7 +121,10 @@ class Runs:
         if real:
             aside = sum(1 for r in self.runs["real"] if passing(r) and starts and (r.get("startedAt") or 0) >= min(starts)
                         and day_of(r["startedAt"]) == day_of(now))
-            real["runs"] = max(0, real.get("runs", 0) - aside)
+            # The world leaves out of its day a run begun before midnight; it counts here, on the day it ended.
+            real["runs"] = max(0, real.get("runs", 0) - aside, len(ended["real"]))
+            real["cleared"] = max(real.get("cleared", 0), sum(r.get("result") == "clear" for r in ended["real"]))
+            real["judged"] = max(real["cleared"], sum(map(judged, ended["real"])))
         least = -(-int(sim_joined or 0) // 5)
         if least > out["sim"].get("runs", 0):
             out["sim"].update(runs=least, atLeast=True)
@@ -137,11 +145,12 @@ class Runs:
         for kind in ("real", "sim"):
             for run in ended[kind]:
                 key = run.get("map") if kind == "real" else run.get("dungeon")
-                row = rows.setdefault(key, {"map": key, "dungeonName": run.get("dungeonName"), "runs": 0, "cleared": 0, "wipes": 0, "sim": 0, "times": []})
+                row = rows.setdefault(key, {"map": key, "dungeonName": run.get("dungeonName"), "runs": 0, "cleared": 0, "judged": 0, "wipes": 0, "sim": 0, "times": []})
                 if kind == "sim":
                     row["sim"] += 1
                     continue
                 row["runs"] += 1
+                row["judged"] += judged(run)
                 row["wipes"] += run.get("wipes") or 0
                 if run.get("result") == "clear":
                     row["cleared"] += 1
@@ -159,11 +168,12 @@ class Runs:
                 if not (run.get("level") or 0) > 0:
                     continue
                 band = min(7, (run["level"] - 1) // 10)
-                row = rows.setdefault(band, {"band": band, "runs": 0, "cleared": 0, "wipes": 0, "sim": 0})
+                row = rows.setdefault(band, {"band": band, "runs": 0, "cleared": 0, "judged": 0, "wipes": 0, "sim": 0})
                 if kind == "sim":
                     row["sim"] += 1
                 else:
                     row["runs"] += 1
                     row["cleared"] += run.get("result") == "clear"
+                    row["judged"] += judged(run)
                     row["wipes"] += run.get("wipes") or 0
         return [rows[k] for k in sorted(rows)]

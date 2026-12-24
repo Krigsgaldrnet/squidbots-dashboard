@@ -27,7 +27,7 @@ class RunsTest(unittest.TestCase):
         day = r.today(NOON + 4000)
         self.assertEqual((day["sim"]["runs"], day["sim"]["bossKills"]), (43, 214))
         self.assertEqual(day["byDungeon"][0]["sim"], 1)     # seen twice, kept once
-        self.assertEqual(day["byBand"], [{"band": 5, "runs": 0, "cleared": 0, "wipes": 0, "sim": 1}])
+        self.assertEqual(day["byBand"], [{"band": 5, "runs": 0, "cleared": 0, "judged": 0, "wipes": 0, "sim": 1}])
         self.assertEqual(r.today(NOON + 86400)["sim"], {})
 
     def test_more_than_the_last_eight(self):
@@ -48,6 +48,18 @@ class RunsTest(unittest.TestCase):
         self.assertEqual((day["byDungeon"][0]["runs"], day["byDungeon"][0]["cleared"], day["byDungeon"][0]["medianS"]), (1, 1, 890))
         with open(self.path, encoding="utf-8") as handle:
             self.assertNotIn("Somebody", handle.read())
+
+    def test_a_run_over_midnight_counts_and_an_unknown_end_is_not_a_zero(self):
+        r = runs.Runs(self.path)
+        midnight = NOON - 12 * 3600
+        real = lambda i, start, **k: dict({"instance": i, "map": 230, "dungeonName": "Blackrock Depths", "level": 60, "startedAt": start,
+                                           "endedAt": midnight + 3600 + i, "result": "left", "bossesKilled": 8, "bossesTotal": 0, "wipes": 0}, **k)
+        r.note(NOON, real={"today": {"since": midnight, "runs": 1, "cleared": 0}, "last": [real(1, midnight - 1800), real(2, midnight + 60)]})
+        day = r.today(NOON)
+        self.assertEqual((day["real"]["runs"], day["byDungeon"][0]["runs"], day["byBand"][0]["runs"]), (2, 2, 2))
+        self.assertEqual((day["real"]["judged"], day["byDungeon"][0]["judged"], day["byBand"][0]["judged"]), (0, 0, 0))
+        r.note(NOON, real={"today": {"since": midnight, "runs": 2, "cleared": 1}, "last": [real(3, midnight + 90, bossesTotal=23, result="clear")]})
+        self.assertEqual((r.today(NOON)["real"]["runs"], r.today(NOON)["real"]["cleared"], r.today(NOON)["real"]["judged"]), (3, 1, 1))
 
     def test_the_database_gives_a_least_number(self):
         r = runs.Runs(self.path)

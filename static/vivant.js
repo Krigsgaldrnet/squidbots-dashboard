@@ -70,7 +70,7 @@ const VIVANT_WORDS = {
     dcRuns: "Dungeon Clear runs (detail)", parts: n => n + " dc on in a row", leader: "led by", noRealRun: "No real run since the server start.", noSim: "No simulated dungeon right now.", noBg: "No simulated battleground right now.",
     simOff: "Simulated dungeons are off: AiPlayerbot.CoaWorld.DungeonSim.Enable = 1 in playerbots.conf.",
     phase: { gathering: "gathering", inside: "inside", back: "coming back", playing: "playing" }, faction: { alliance: "Alliance", horde: "Horde" },
-    realSim: (a, b) => a + " real · " + b + " simulated", realOnly: "real groups", sinceAt: t => "since " + t, simItems: n => n + " items looted by simulated runs today",
+    realSim: (a, b) => a + " real · " + b + " simulated", realOnly: "real groups", clearOf: n => "of " + n + (n > 1 ? " runs" : " run") + " the game can judge", clearNone: "these dungeons do not say it", sinceAt: t => "since " + t, simItems: n => n + " items looted by simulated runs today",
     raidsTitle: "Evening raids this week", raidsNone: "No evening raid yet this week (CoA Bots 3.6.0: AiPlayerbot.CoaWorld.RaidSim).",
     raidLast: d => "last evening " + d, raidTonight: "tonight", runs60: (a, b, c) => "Level 60 bots today: " + a + " with 1 simulated run · " + b + " with 2 · " + c + " with 3 or more",
     bgBought: (p, shop) => "Honor gear bought today: " + p + " after a simulated battleground" + (shop === null ? "" : ", " + shop + " in the honor rounds (real battlegrounds)"),
@@ -110,7 +110,7 @@ const VIVANT_WORDS = {
     by: "by", forWhom: "for", profit: "profit", auctionsWeek: "Auctions, 48 h",
     runsToday: "Runs today", cleared: "Cleared", wipes: "Wipes", bossKills: "Bosses killed", running: "Running now",
     noRun: "No group in a dungeon right now.", dungeon: "Dungeon", runs: "Runs", median: "Median", best: "Best", started: "started",
-    bosses: "bosses", lastRuns: "Last runs", result: { clear: "cleared", wipe: "wiped", aborted: "aborted", setup_failed: "failed to start", left: "left" }, difficulty: ["", "heroic", "mythic"], perDungeon: "Today, by dungeon", dayHead: "Today:", dayRuns: (t, n) => t + (n > 1 ? " dungeons run" : " dungeon run"), dayRaid: r => r + " raided", dayBg: (t, n) => t + (n > 1 ? " battlegrounds" : " battleground"),
+    bosses: "bosses", lastRuns: "Last runs", result: { clear: "cleared", wipe: "wiped", aborted: "aborted", setup_failed: "failed to start", left: "left", ended: "ended" }, difficulty: ["", "heroic", "mythic"], perDungeon: "Today, by dungeon", dayHead: "Today:", dayRuns: (t, n) => t + (n > 1 ? " dungeons run" : " dungeon run"), dayRaid: r => r + " raided", dayBg: (t, n) => t + (n > 1 ? " battlegrounds" : " battleground"),
     dayTop: (t, n) => t + (n > 1 ? " more bots at level 60" : " more bot at level 60"),
     peopleRecycled: (n, d) => n + " grown to 60 and replaced, " + d + " today", bossSkipped: n => n + (n === 1 ? " boss skipped" : " bosses skipped"), skippedWhy: { unreachable: "out of reach", player: "a player asked" }, raidGroups: (a, h) => "groups: " + a + " · " + h, raidNights: d => "went: " + d, raidDays: (d, h) => "planned: " + d + h, raidDaily: "every evening",
     people: "New blood", peopleOn: "Online", peopleOff: "In reserve", peopleMade: (n, d) => n + " characters started again at level 1 since the beginning" + (d === null ? "" : ", " + d + " in the last day"),
@@ -186,7 +186,7 @@ const VIVANT_WORDS = {
     dcRuns: "Runs Dungeon Clear (détail)", parts: n => n + " dc on à la suite", leader: "mené par", noRealRun: "Aucun run réel depuis le démarrage du serveur.", noSim: "Aucun donjon simulé en ce moment.", noBg: "Aucun champ de bataille simulé en ce moment.",
     simOff: "Les donjons simulés sont coupés : AiPlayerbot.CoaWorld.DungeonSim.Enable = 1 dans playerbots.conf.",
     phase: { gathering: "rassemblement", inside: "à l’intérieur", back: "retour", playing: "en cours" }, faction: { alliance: "Alliance", horde: "Horde" },
-    realSim: (a, b) => a + " réels · " + b + " simulés", realOnly: "groupes réels", sinceAt: t => "depuis " + t, simItems: n => n + " objets ramassés par les runs simulés aujourd’hui",
+    realSim: (a, b) => a + " réels · " + b + " simulés", realOnly: "groupes réels", clearOf: n => "sur " + n + (n > 1 ? " runs" : " run") + " que le jeu sait juger", clearNone: "ces donjons ne le disent pas", sinceAt: t => "depuis " + t, simItems: n => n + " objets ramassés par les runs simulés aujourd’hui",
     raidsTitle: "Raids du soir de la semaine", raidsNone: "Pas encore de raid du soir cette semaine (CoA Bots 3.6.0 : AiPlayerbot.CoaWorld.RaidSim).",
     raidLast: d => "dernier soir " + d, raidTonight: "ce soir", runs60: (a, b, c) => "Bots 60 aujourd’hui : " + a + " avec 1 run simulé · " + b + " avec 2 · " + c + " avec 3 ou plus",
     bgBought: (p, shop) => "Équipement d’honneur acheté aujourd’hui : " + p + " après un BG simulé" + (shop === null ? "" : ", " + shop + " dans les rondes d’honneur (vrais BG)"),
@@ -226,7 +226,7 @@ const VIVANT_WORDS = {
     by: "par", forWhom: "pour", profit: "bénéfice", auctionsWeek: "Enchères, 48 h",
     runsToday: "Runs du jour", cleared: "Terminés", wipes: "Wipes", bossKills: "Boss tués", running: "En cours",
     noRun: "Aucun groupe en donjon pour l'instant.", dungeon: "Donjon", runs: "Runs", median: "Médiane", best: "Record", started: "commencé",
-    bosses: "boss", lastRuns: "Derniers runs", result: { clear: "terminé", wipe: "wipe", aborted: "abandonné", setup_failed: "échec au départ", left: "quitté" }, difficulty: ["", "héroïque", "mythique"], perDungeon: "Aujourd’hui, par donjon", dayHead: "Aujourd’hui :", dayRuns: (t, n) => t + (n > 1 ? " donjons faits" : " donjon fait"), dayRaid: r => r + " en raid", dayBg: (t, n) => t + (n > 1 ? " champs de bataille" : " champ de bataille"),
+    bosses: "boss", lastRuns: "Derniers runs", result: { clear: "terminé", wipe: "wipe", aborted: "abandonné", setup_failed: "échec au départ", left: "quitté", ended: "fini" }, difficulty: ["", "héroïque", "mythique"], perDungeon: "Aujourd’hui, par donjon", dayHead: "Aujourd’hui :", dayRuns: (t, n) => t + (n > 1 ? " donjons faits" : " donjon fait"), dayRaid: r => r + " en raid", dayBg: (t, n) => t + (n > 1 ? " champs de bataille" : " champ de bataille"),
     dayTop: (t, n) => t + (n > 1 ? " bots de plus au niveau 60" : " bot de plus au niveau 60"),
     peopleRecycled: (n, d) => n + " arrivés au 60 puis remplacés, dont " + d + " aujourd’hui", bossSkipped: n => n + " boss " + (n === 1 ? "sauté" : "sautés"), skippedWhy: { unreachable: "hors d’atteinte", player: "demandé par un joueur" }, raidGroups: (a, h) => "groupes : " + a + " · " + h, raidNights: d => "partis : " + d, raidDays: (d, h) => "prévu : " + d + h, raidDaily: "tous les soirs",
     people: "Sang neuf", peopleOn: "En ligne", peopleOff: "En réserve", peopleMade: (n, d) => n + " personnages repartis du niveau 1 depuis le début" + (d === null ? "" : ", dont " + d + " sur un jour"),
@@ -555,7 +555,8 @@ function progressStrip(w) {
     let run = 0;
     for (let i = 0; i < lv.bots.length; i++) { run += lv.bots[i]; if (run >= total / 2) { median = i + 1; break; } }
   }
-  const real = grp.real && grp.real.today, sim = grp.sim && grp.sim.today;
+  const kept = grp.day || {}, whole = (part, all) => part && Object.assign({}, part.today, all);
+  const real = whole(grp.real, kept.real), sim = whole(grp.sim, kept.sim);
   const runs = real || sim ? num(((real && real.runs) || 0) + ((sim && sim.runs) || 0)) : "–";
   const money = v => (v === null || v === undefined ? "–" : coins(v));
   return '<section class="card progress-strip"><h2>' + esc(w.progress) + "</h2>" + vivantFigures([
@@ -754,13 +755,15 @@ function vivantGroups(body, w) {
   const bgRunning = bg ? (bg.running || []).map(r => '<div class="zone-row"><div><strong>' + name(r) + '</strong><div class="meta">' +
     esc([r.levelMin ? w.level + " " + r.levelMin + "-" + r.levelMax : "", w.alliance + " " + num(r.alliance || 0) + " · " + w.horde + " " + num(r.horde || 0),
       w.phase[r.phase] || r.phase, r.endsAt ? w.ends + " " + hhmm(r.endsAt) : ""].filter(Boolean).join(" · ")) + "</div></div></div>").join("") : "";
-  const byRows = (day.byDungeon || []).map(b => "<tr><td>" + name(b) + '</td><td class="r">' + num(b.runs) + '</td><td class="r">' + num(b.cleared) +
+  // Most old dungeons count no boss: their runs can never be "cleared", which is not a 0.
+  const cleared = b => (b.judged === 0 && b.runs ? "–" : num(b.cleared || 0));
+  const byRows = (day.byDungeon || []).map(b => "<tr><td>" + name(b) + '</td><td class="r">' + num(b.runs) + '</td><td class="r">' + cleared(b) +
     '</td><td class="r">' + num(b.wipes) + '</td><td class="r">' + (b.medianS ? duration(b.medianS) : "–") + '</td><td class="r">' + (b.bestS ? duration(b.bestS) : "–") + '</td><td class="r">' + num(b.sim) + "</td></tr>").join("");
   // A finished run carries its group's average level (CoA Bots 3.3): the day's runs by band of 10 levels.
   const bands = day.byBand || [];
   const bandRows = bands.map(b => "<tr><td>" + (b.band * 10 + 1) + "-" + (b.band * 10 + 10) + '</td><td class="r">' + num(b.runs) +
-    '</td><td class="r">' + num(b.cleared) + '</td><td class="r">' + num(b.wipes) + '</td><td class="r">' + num(b.sim) + "</td></tr>").join("");
-  const realLast = real ? (real.last || []).map(r => "<tr><td>" + name(r) + '<div class="meta">' + esc(who(r)) + "</div></td><td>" + esc(w.result[r.result] || r.result) +
+    '</td><td class="r">' + cleared(b) + '</td><td class="r">' + num(b.wipes) + '</td><td class="r">' + num(b.sim) + "</td></tr>").join("");
+  const realLast = real ? (real.last || []).map(r => "<tr><td>" + name(r) + '<div class="meta">' + esc(who(r)) + "</div></td><td>" + esc(w.result[r.result === "left" && !r.bossesTotal && r.bossesKilled ? "ended" : r.result] || r.result) +
     ' <span class="meta">' + num(r.bossesKilled || 0) + (r.bossesTotal ? "/" + r.bossesTotal : "") + '</span></td><td class="r">' +
     (r.endedAt && r.startedAt ? duration(r.endedAt - r.startedAt) : "–") + '</td><td class="r">' + num(r.wipes || 0) + '</td><td class="r meta">' + esc(ago(r.endedAt)) + "</td></tr>").join("") : "";
   const simLast = sim ? (sim.last || []).map(r => "<tr><td>" + name(r) + '<div class="meta">' + num(r.bots) + ' bots</div></td><td class="r">' + num(r.bossesKilled || 0) + " " +
@@ -795,7 +798,7 @@ function vivantGroups(body, w) {
   const raidsCard = rs ? '<section class="card"><h2>' + esc(w.raidsTitle) + "</h2>" + (raidRows ? table("<th></th><th class=\"r\">Alliance · Horde</th>", raidRows) : note(w.raidsNone)) + "</section>" : "";
   body.innerHTML = fake + vivantFigures([
     [w.runsToday, real || sim ? num((rt.runs || 0) + (st.runs || 0)) : "–", sim ? w.realSim(num(rt.runs || 0), (st.atLeast ? "≥ " : "") + num(st.runs || 0)) : sinceFoot(rt.since)],
-    [w.cleared, real ? num(rt.cleared || 0) : "–", real && rt.runs ? Math.round((rt.cleared || 0) / rt.runs * 100) + " %" : ""],
+    [w.cleared, real ? cleared(rt) : "–", !real || !rt.runs ? "" : rt.judged === 0 ? w.clearNone : rt.judged ? w.clearOf(num(rt.judged)) : ""],
     [w.wipes, real ? num(rt.wipes || 0) : "–", w.realOnly],
     [w.bossKills, real || sim ? num((rt.bossKills || 0) + (st.bossKills || 0)) : "–", sim ? w.realSim(num(rt.bossKills || 0), num(st.bossKills || 0)) : ""],
     [w.running, num((real ? (real.running || []).length : 0) + (sim ? (sim.running || []).length : 0)), ""],

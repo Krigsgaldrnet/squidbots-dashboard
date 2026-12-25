@@ -130,13 +130,49 @@ class PagesTest(unittest.TestCase):
 
     def test_public_source_names_no_setting(self):
         """Not shown is not enough: the sentences of the administrators are not in the public scripts either."""
-        own = {'"stats.json"', '"pvp.json"', '"realms.json"', '"live.json"', '"vivant.json"', '"worldmap.json"'}
-        text = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|`[^`]*`')
-        for name in ("static/dashboard.js", "static/vivant.js"):
-            source = re.sub(r"/\*.*?\*/", "", squidbots.public_files()[name].decode("utf-8"), flags=re.S)
-            source = re.sub(r"(^|\s)//.*", "", source).replace("https://github.com/Zyth45/mod-playerbots/tree/coa", "")
-            self.assertEqual([t for t in text.findall(source) if NAMED.search(t) and t not in own], [], name)
-            self.assertGreater(len(text.findall(source)), 1000)
+        own = re.compile(r'"(?:stats|pvp|realms|live|vivant|worldmap)\.json"|\banswer\.json\b|\breply\.json\b|\b(?:loot|VIVANT)\.log\b'
+                         r"|/i\.test\(|https://github\.com/Zyth45/mod-playerbots/tree/coa|await \(await fetch\([^)]*\)\)\.json")
+        named = re.compile(NAMED.pattern + r"|gmTools|monitorEvery|mysqlExe|dbcDir|gameClient|webIcons|pvpSince", re.I)
+        served = {"public": squidbots.public_files(), "shared": squidbots.shared_files()}
+        self.assertEqual(sorted(n for n in served["shared"] if n.endswith(".js")),
+                         ["static/%s.js" % n for n in ("access", "armory", "dashboard", "server", "vivant")])
+        for page, files in served.items():
+            for name in files:
+                if name.endswith((".js", ".html")):       # the whole text, comments too
+                    source = own.sub("", files[name].decode("utf-8")).replace("static/", "")
+                    self.assertEqual([line.strip()[:120] for line in source.split("\n") if named.search(line)], [], page + " " + name)
+        # Minds names settings all along: its script is for a signed-in administrator, and no page asks for it before.
+        self.assertEqual(squidbots.SharedHandler.GET["/static/minds.js"], (3, "minds_script"))
+        self.assertNotIn(b"minds.js", served["shared"]["index.html"])
+        self.assertIn(b"function showMindsPage", squidbots.minds_script())
+
+    @unittest.skipUnless(shutil.which("node"), "node is not here")
+    def test_visitor_words_of_the_server_pages(self):
+        """What the shared page's scripts lost has its plain words, and comes back with the administrator's tips."""
+        files, tips = squidbots.shared_files(), squidbots.admin_tips()
+        def part(name, start, end):
+            code = files["static/%s.js" % name].decode("utf-8")
+            return code[code.index(start):code.index(end)]
+        code = ('const PUBLIC = true; let lang = "fr", TIPS = null, SERVER_SAYS = null;\n' + part("armory", "const ARMORY_WORDS", "const armoryHow")
+                + part("server", "const SERVER_WORDS", "const gb = ") + part("server", "const SAYS_FR", "let PERF = null"))
+        off = "The GM tools are turned off in dashboard.json (gmTools)."
+        look = "[AW().noNames, AW().noIcons, SW().srvOff, SW().gmOffTools, SERVER_SAYS(%s)]" % json.dumps(off)
+        run = subprocess.run(["node", "-"], capture_output=True, timeout=30, input=(
+            code + "const before = %s; TIPS = %s; learnSays(TIPS.says); console.log(JSON.stringify([before, %s]));" % (look, json.dumps(tips), look)).encode("utf-8"))
+        before, after = json.loads(run.stdout.decode("utf-8") or json.dumps([[], [run.stderr.decode("utf-8")[-400:]]]))
+        self.assertEqual(before, ["Certains noms s'affichent ici en nombres.", "Pas d'icônes ici : les objets gardent leur cadre de qualité.",
+                                  "La mesure est coupée : seul l'état du moment s'affiche.", "Les outils MJ sont coupés.", off])
+        self.assertIn("dbcDir dans dashboard.json", after[0])
+        self.assertIn("gameClient dans dashboard.json", after[1])
+        self.assertIn("monitorEvery = 0", after[2])
+        self.assertEqual(after[3:], ["Les outils MJ sont coupés dans dashboard.json (gmTools)."] * 2)
+        # Each word left out of a script has a plain one: nothing shows as "undefined".
+        for name, start, end, visitor in (("armory", "const ARMORY_WORDS", "const AW = ", "const ARMORY_VISITOR_WORDS"),
+                                          ("server", "const SERVER_WORDS", "const SW = ", "const SERVER_VISITOR_WORDS")):
+            plain = part(name, visitor, end)
+            for lang in ("en", "fr"):
+                for word in set(tips[name][lang]):
+                    self.assertEqual(plain.count(word + ": "), 2, word)
 
     @unittest.skipUnless(shutil.which("node"), "node is not here")
     def test_server_messages_have_their_french(self):

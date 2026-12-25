@@ -98,14 +98,29 @@ document.addEventListener("click", async event => {
   if (button.dataset.access === "out") { await accessPost("logout"); await loadMe(); }
 });
 // What to set on the server, in the cards of Living world: for an administrator, never in what a visitor receives.
+let MINDS_ASKED = false;
+function askMindsScript() {
+  if (MINDS_ASKED) return;
+  MINDS_ASKED = true;
+  const script = document.createElement("script");
+  script.src = "static/minds.js";
+  script.onload = showShared;
+  script.onerror = () => { script.remove(); MINDS_ASKED = false; };
+  document.head.append(script);
+}
 async function loadTips() {
-  if (ME.level < 3) { TIPS = null; return; }
+  if (ME.level < 3) {                          // signed out, or no longer an administrator: a fresh page keeps nothing of it
+    if (TIPS || MINDS_ASKED) { TIPS = null; location.reload(); }
+    return;
+  }
+  askMindsScript();
   if (TIPS || TIPS_ASKED) return;
   TIPS_ASKED = true;
   const tips = await fetch("/api/tips", { cache: "no-store" }).then(answer => (answer.ok ? answer.json() : null)).catch(() => null);
   TIPS_ASKED = false;
   if (!tips || ME.level < 3) return;                 // signed out meanwhile
   TIPS = tips;
+  learnSays(tips.says);
   renderVivant();
 }
 async function loadMe() {
@@ -127,10 +142,10 @@ function showShared() {
     for (const page in GM_PAGES) document.getElementById(GM_PAGES[page]).innerHTML = page === PAGE ? '<div class="banner">' + esc(XW().needed) + "</div>" : "";
   }
   // Minds: administrators only (the server asks level 3 again); below, nothing of it stays in the page.
-  if (ME.level >= 3) showMindsPage(PAGE);
+  const minds = typeof showMindsPage === "function";       // its script comes once an administrator is signed in
+  if (ME.level >= 3) { if (minds) showMindsPage(PAGE); }
   else {
-    showMindsPage("");
-    MINDS = null;
+    if (minds) { showMindsPage(""); MINDS = null; }
     document.getElementById("mindsPage").innerHTML = PAGE === "minds" ? '<div class="banner">' + esc(XW().needed) + "</div>" : "";
   }
   if (PAGE === "armory") renderArmory();

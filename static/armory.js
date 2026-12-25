@@ -40,9 +40,10 @@ const ARMORY_WORDS = {
     eventsOrigin: "CoA Bots 3.3 keeps only when each piece still owned was first put on; CoA Bots 3.3.1 adds enchantments and every change.",
     equip: "equip", enchantOn: (e, item) => "enchant " + e + " on " + item,   // HTML: e and item come escaped
     regear: n => "regear: " + n + (n === 1 ? " piece" : " pieces"), autogear: "autogear",
-    noNames: "The server's DBC files were not found (dbcDir in dashboard.json): some names show as numbers.",
-    noIcons: "No game client found (gameClient in dashboard.json) and web icons are off: items show their quality frame instead of an icon.",
+    /* private:start */noNames: "The server's DBC files were not found (dbcDir in dashboard.json): some names show as numbers.",/* private:end */
+    /* private:start */noIcons: "No game client found (gameClient in dashboard.json) and web icons are off: items show their quality frame instead of an icon.",/* private:end */
     howTitle: "How it works",
+/* private:start */
     how: {
       search: "<p>A search on <code>characters.name</code> starting with what you type: letters (one space at most, as in a bot's surname), sent to the "
         + "database as a hex literal, so nothing typed here can change the query. Bots are the characters of the "
@@ -58,7 +59,7 @@ const ARMORY_WORDS = {
         + "else <code>ItemDisplayInfo.dbc</code> → the icon's name. The picture comes from a game client on this PC "
         + "(extracted once into <code>icons/</code>, never published), else from <code>wow.zamimg.com</code> "
         + "(<code>\"webIcons\": false</code> in dashboard.json turns that off), else the quality frame.</p>",
-    },
+    },/* private:end */
     slots: ["Head", "Neck", "Shoulder", "Shirt", "Chest", "Waist", "Legs", "Feet", "Wrist", "Hands", "Finger", "Finger",
             "Trinket", "Trinket", "Back", "Main hand", "Off hand", "Ranged", "Tabard"],
   },
@@ -94,16 +95,24 @@ const ARMORY_WORDS = {
     eventsOrigin: "CoA Bots 3.3 ne garde que la première pose de chaque pièce encore possédée ; CoA Bots 3.3.1 ajoute les enchantements et chaque changement.",
     equip: "équipe", enchantOn: (e, item) => "enchante " + e + " sur " + item,
     regear: n => "rééquipement : " + n + (n === 1 ? " pièce" : " pièces"), autogear: "auto-équipement",
-    noNames: "Les fichiers DBC du serveur sont introuvables (dbcDir dans dashboard.json) : certains noms s'affichent en nombres.",
-    noIcons: "Aucun client de jeu trouvé (gameClient dans dashboard.json) et icônes web désactivées : les objets gardent leur cadre de qualité au lieu d'une icône.",
+    /* private:start */noNames: "Les fichiers DBC du serveur sont introuvables (dbcDir dans dashboard.json) : certains noms s'affichent en nombres.",/* private:end */
+    /* private:start */noIcons: "Aucun client de jeu trouvé (gameClient dans dashboard.json) et icônes web désactivées : les objets gardent leur cadre de qualité au lieu d'une icône.",/* private:end */
     howTitle: "Comment ça marche",
     how: null,           // the English text: table and file names read the same
     slots: ["Tête", "Cou", "Épaules", "Chemise", "Torse", "Taille", "Jambes", "Pieds", "Poignets", "Mains", "Doigt", "Doigt",
             "Bijou", "Bijou", "Dos", "Main droite", "Main gauche", "À distance", "Tabard"],
   },
 };
-const AW = () => ARMORY_WORDS[lang] || ARMORY_WORDS.en;
-const armoryHow = key => '<details class="how"><summary>' + esc(AW().howTitle) + "</summary>"
+// The shared page names no setting nor file; a signed-in administrator is given the full sentences (TIPS, vivant.js).
+const ARMORY_VISITOR_WORDS = {
+  en: { noNames: "Some names show as numbers here.", noIcons: "No icons here: items show their quality frame instead." },
+  fr: { noNames: "Certains noms s'affichent ici en nombres.", noIcons: "Pas d'icônes ici : les objets gardent leur cadre de qualité." },
+};
+const AW = () => {
+  const words = ARMORY_WORDS[lang] || ARMORY_WORDS.en, tips = typeof TIPS === "object" && TIPS;
+  return PUBLIC ? { ...words, ...(ARMORY_VISITOR_WORDS[lang] || ARMORY_VISITOR_WORDS.en), ...(tips ? tips.armory[lang] || tips.armory.en : {}) } : words;
+};
+const armoryHow = key => PUBLIC ? "" : '<details class="how"><summary>' + esc(AW().howTitle) + "</summary>"
   + (AW().how || ARMORY_WORDS.en.how)[key] + "</details>";
 const armoryHost = () => document.getElementById("armory");
 const armoryName = () => hashParts().slice(1).join("/");

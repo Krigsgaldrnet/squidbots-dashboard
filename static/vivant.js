@@ -576,7 +576,7 @@ function lastRunsCard(w, runs) {
   return '<section class="card"><h2>' + esc(w.lastRuns) + '</h2><div class="scroll"><table><tbody>' + rows + "</tbody></table></div></section>";
 }
 
-const TIER_INDEX = { heroic: 1, mythic: 2 };   // monde.json dungeon_sim tier -> w.difficulty
+const TIER_INDEX = { heroic: 1, mythic: 2 };   // a simulated dungeon's tier -> w.difficulty
 
 // The random bots' equipment (webapp/gear.py: the database, once an hour), by band of 10 levels, and its daily curve.
 function vivantEquipment(body, w) {

@@ -1687,6 +1687,12 @@ PRIVATE_LEFT = re.compile(r"/api/|private:(?:start|end)|server\.js|minds\.js|leg
 SERVER_HELPERS = re.compile(r"(const SERVER_WORDS = .*?)/\* -+ the server's messages", re.S)
 
 
+def without_notes(script):
+    """A script as visitors get it: its comments, which name files and settings of the server, stay here."""
+    script = re.sub(r"^[ \t]*/\*.*?\*/[ \t]*\n", "", script, flags=re.M | re.S)
+    return re.sub(r"^[ \t]*//[^\n]*\n", "", script, flags=re.M)
+
+
 def public_files():
     """{relative path: bytes} of the public page, checked for private leftovers."""
     def read(*parts):
@@ -1703,6 +1709,7 @@ def public_files():
         raise RuntimeError("the helpers of server.js were not found for the public vivant.js")
     living = "/* Helpers of the server pages, for Living world. */\n" + PRIVATE_JS.sub("", helpers.group(1)) + "\n" \
         + PRIVATE_JS.sub("", text("static", "vivant.js"))
+    script, living = without_notes(script), without_notes(living)
     page = PRIVATE_HTML.sub("", text("index.html"))
     # A visitor's browser keeps the old script and style otherwise: name each by its content.
     for name, body in (("dashboard.js", script.encode("utf-8")), ("dashboard.css", style), ("vivant.js", living.encode("utf-8"))):
@@ -2812,7 +2819,7 @@ def replace_once(text, old, new):
 
 def shared_files():
     """The public page, plus the armory and the auction house, and the game masters' pages: living world, server, tools."""
-    names = ("index.html",) + tuple("static/%s.js" % n for n in ("dashboard", "access", "armory", "server", "vivant", "minds")) + ("static/dashboard.css",)
+    names = ("index.html",) + tuple("static/%s.js" % n for n in ("dashboard", "access", "armory", "server", "vivant")) + ("static/dashboard.css",)
     key = tuple(os.path.getmtime(os.path.join(HERE, *name.split("/"))) for name in names)
     if key == _SHARED["key"]:
         return _SHARED["files"]
@@ -2822,12 +2829,13 @@ def shared_files():
         files["static/dashboard.js"].decode("utf-8"),
         'const PRIVATE_PAGES = ["settings", "armory", "server", "market", "gm", "tickets", "reports", "online", "accounts", "activity", "control"];',
         'const PRIVATE_PAGES = ["settings"];').encode("utf-8")
-    files["static/access.js"] = source("access.js").encode("utf-8")
-    files["static/armory.js"] = source("armory.js").encode("utf-8")
+    files["static/access.js"] = without_notes(source("access.js")).encode("utf-8")
+    # What names a setting or a file of the server is left out of everything served before signing in (admin_tips).
+    plain = lambda leaf: without_notes(PRIVATE_JS.sub("", source(leaf)))  # noqa: E731
+    files["static/armory.js"] = plain("armory.js").encode("utf-8")
     # access.js opens these pages itself, once it knows who is there.
-    files["static/server.js"] = replace_once(source("server.js"), '\nshowServerPage(VIEW === "economy" ? "market" : PAGE);', "\n").encode("utf-8")
-    files["static/minds.js"] = replace_once(source("minds.js"), "\nshowMindsPage(PAGE);", "\n").encode("utf-8")
-    living = replace_once(PRIVATE_JS.sub("", source("vivant.js")), "VIVANT_API = null;", 'VIVANT_API = "/api/vivant";')
+    files["static/server.js"] = replace_once(plain("server.js"), '\nshowServerPage(VIEW === "economy" ? "market" : PAGE);', "\n").encode("utf-8")
+    living = replace_once(plain("vivant.js"), "VIVANT_API = null;", 'VIVANT_API = "/api/vivant";')
     files["static/vivant.js"] = replace_once(living, "\nshowVivantPage(PAGE);", "\n").encode("utf-8")       # server.js has its helpers
     page = files["index.html"].decode("utf-8")
     link = lambda name, icon, words, extra="": ('<a class="nav-link" href="#%s"%s><i class="ico" data-icon="%s" aria-hidden="true"></i>'  # noqa: E731
@@ -2844,30 +2852,46 @@ def shared_files():
     assert found, "the shared page lost its Rankings link"
     page = replace_once(page, '</nav>\n\n<div class="content">', groups + '</nav>\n\n<div class="content">')
     page = re.sub(r'(<script src="static/vivant\.js)', r'<script src="static/access.js"></script><script src="static/armory.js"></script>'
-                  r'<script src="static/server.js"></script><script src="static/minds.js"></script>\1', page, count=1)
+                  r'<script src="static/server.js"></script>\1', page, count=1)
     stamp = lambda m: "static/%s?v=%s" % (m.group(1), hashlib.sha1(files["static/" + m.group(1)]).hexdigest()[:10])  # noqa: E731
     files["index.html"] = re.sub(r"static/([\w.-]+\.(?:js|css))(?:\?v=\w+)?", stamp, page).encode("utf-8")
     _SHARED.update(key=key, files=files)
     return files
 
 
+def minds_script():
+    """Minds (administrators): its whole script names settings, so the shared page asks for it once one is signed in."""
+    with open(os.path.join(HERE, "static", "minds.js"), encoding="utf-8") as handle:
+        return replace_once(handle.read(), "\nshowMindsPage(PAGE);", "\n").encode("utf-8")
+
+
 def admin_tips():
-    """{"en": {word: text}, "fr": .., "options": {topic: key}}: the sentences of vivant.js that name an option or a file of
-    the server. They are left out of the shared page's scripts; a signed-in administrator is given them (/api/tips)."""
-    with open(os.path.join(HERE, "static", "vivant.js"), encoding="utf-8") as handle:
-        text = handle.read()
-    english, french = text[text.index("const VIVANT_WORDS"):text.index("const VISITOR_WORDS")].split("\n  fr: {", 1)
+    """The sentences that name an option or a file of the server: Living world's {"en": {word: text}, "fr": .., "options":
+    {topic: key}}, "server" and "armory" {"en": .., "fr": ..}, and "says", the server's messages {english: french}.
+    They are left out of the shared page's scripts; a signed-in administrator is given them (/api/tips)."""
+    def script(name):
+        with open(os.path.join(HERE, "static", name), encoding="utf-8") as handle:
+            return handle.read()
+
+    def both(text, start, end):
+        english, french = text[text.index(start):text.index(end)].split("\n  fr: {", 1)
+        return {"en": words(english), "fr": words(french)}
+    text, server = script("vivant.js"), script("server.js")
+    says = server[server.index("*/learnSays({") + len("*/learnSays("):]
     pairs = lambda part: {k: json.loads(v) for k, v in re.findall(r'(\w+): ("(?:[^"\\]|\\.)*")', part)}  # noqa: E731
 
     def words(part):
         out = {}
         for block in re.findall(r"/\* private:start \*/(.*?)/\* private:end \*/", part, re.S):
             out.update({"files": pairs(block)} if block.startswith("files: ") else pairs(block))
-        for name in ("logHelp", "noLog"):       # the log itself never leaves the server's own page
+        for name in ("logHelp", "noLog", "search", "sheet"):     # the log and "How it works": on the server's own page only
             out.pop(name, None)
         return out
     options = text[text.index("const OPTION_KEYS"):]
-    return {"en": words(english), "fr": words(french), "options": pairs(options[:options.index("};")])}
+    return dict(both(text, "const VIVANT_WORDS", "const VISITOR_WORDS"), options=pairs(options[:options.index("};")]),
+                server=both(server, "const SERVER_WORDS", "const SERVER_VISITOR_WORDS"),
+                armory=both(script("armory.js"), "const ARMORY_WORDS", "const ARMORY_VISITOR_WORDS"),
+                says=json.loads(says[:says.index("});") + 1].replace(",\n}", "\n}")))
 
 
 ACCESS_SETTINGS = SETTINGS.get("access") if isinstance(SETTINGS.get("access"), dict) else {}
@@ -2889,7 +2913,7 @@ class SharedHandler(LanHandler):
            "/api/gm/find": (2, "gm_find"),
            "/api/perf": (3, "perf"), "/api/vivant": (0, "vivant"), "/api/minds": (3, "minds_get"),
            "/api/chat": (1, "chat"), "/api/serverlogs": (3, "server_logs"),
-           "/api/tips": (3, "tips")}
+           "/api/tips": (3, "tips"), "/static/minds.js": (3, "minds_script")}
     # Minds: the settings and the two console lines; testing an address stays on the server's own page.
     POST = {"/api/login/start": (0, "login_start"), "/api/login": (0, "login"), "/api/logout": (0, "logout"), "/api/gm": (1, "gm_action"),
             "/api/minds/settings": (3, "minds_action"), "/api/minds/reload": (3, "minds_action"), "/api/minds/forget": (3, "minds_action")}
@@ -2941,11 +2965,14 @@ class SharedHandler(LanHandler):
             status, payload, headers = 503, {"error": "The server did not answer."}, {}
         finally:
             ACCESS_BUSY.release()
-        data, zipped = self._zip(json.dumps(payload, ensure_ascii=False).encode("utf-8"), "application/json")
+        kind = "application/json"
+        if isinstance(payload, bytes):           # a script for those signed in
+            kind = "text/javascript"
+        data, zipped = self._zip(payload if isinstance(payload, bytes) else json.dumps(payload, ensure_ascii=False).encode("utf-8"), kind)
         if zipped:
             headers = dict(headers, **{"Content-Encoding": "gzip"})
         self.send_response(status)
-        for name, value in dict(headers, **{"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store",
+        for name, value in dict(headers, **{"Content-Type": kind + "; charset=utf-8", "Cache-Control": "no-store",
                                             "Content-Length": str(len(data))}).items():
             self.send_header(name, value)
         self.end_headers()
@@ -3070,6 +3097,9 @@ class SharedHandler(LanHandler):
     # ---- administrators
     def _tips(self, _ctx, _who, _body):
         return 200, admin_tips(), {}
+
+    def _minds_script(self, _ctx, _who, _body):
+        return 200, minds_script(), {}
 
     def _minds_get(self, ctx, _who, _body):
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)

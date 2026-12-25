@@ -37,6 +37,7 @@
 - **Public page**: a real player's name could show in the group of a finished Dungeon Clear run. Closed.
 - **Game master page**: a game master of level 2 no longer reads account names in the journal of bans. Five wrong passwords block the address they come from, not the game master everywhere (20 on one account still do).
 - Dungeons by level band says how many runs it covers; an address with an unknown realm answers 404; a stop of the world nobody asked for from the page says so; pages are sent compressed; the files of the curves are never left half written; the first line of a new loot or chat log counts.
+- Known limits of the gains (mobs killed, quests handed in): what a bot does before the dashboard first sees it, or a replaced bot after the last reading, is not counted; a bot's count of kills that fell for more than an hour and comes back at once is counted again; a bot whose quests are erased gains nothing until it passes its former highest.
 
 ## 3.6.1 (2026-12-22, for CoA Bots 3.6.1)
 

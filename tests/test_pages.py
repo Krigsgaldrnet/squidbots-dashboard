@@ -193,7 +193,7 @@ class PagesTest(unittest.TestCase):
             return [t for v in node.values for t in literals(v)] if isinstance(node, ast.BoolOp) else []
         said = set()
         for path in ["squidbots.py", "botconfig.py"] + ["webapp/%s.py" % n for n in
-                     ("access", "accounts", "altrp", "armory", "countdown", "gm", "legends", "minds", "ra", "reports", "schedule", "vivant")]:
+                     ("access", "accounts", "altrp", "armory", "countdown", "gear", "gm", "legends", "market", "minds", "monitor", "ra", "realms", "reports", "schedule", "vivant")]:
             with open(os.path.join(squidbots.HERE, *path.split("/")), encoding="utf-8") as handle:
                 tree = ast.parse(handle.read())
             for node in ast.walk(tree):
@@ -280,6 +280,14 @@ class PagesTest(unittest.TestCase):
         # The dashboard was off for a night: 60 quests in 10 h are a bot's own.
         state = squidbots.count_gains(state, 1, zero, bot(277), 1000000 + 60 * 40 + 36000)
         self.assertEqual(state["total"]["quests"], 66)
+
+    def test_a_data_file_of_the_wrong_shape(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "x.json")
+            for text, empty, wanted in (("null", {}, {}), ("[]", {}, {}), ("{}", [], []), ('{"a": 1}', {}, {"a": 1}), ("nul", {}, {}), ("[1]", [], [1])):
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(text)
+                self.assertEqual(squidbots._load(path, empty), wanted, text)
 
     def test_kills_of_a_name_taken_again(self):
         tally = squidbots.KillTally.__new__(squidbots.KillTally)

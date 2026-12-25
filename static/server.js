@@ -291,6 +291,7 @@ learnSays(SAYS_FR);
   "worldmap.json has not been generated": "worldmap.json n’a pas encore été créé",
   "this server's worldserver.conf was not found": "le worldserver.conf de ce serveur est introuvable",
   "The database is not answering: is MySQL running? (mysql.exe exit code %s)": "La base de données ne répond pas : MySQL est-il lancé ? (mysql.exe, code %s)",
+  "The database is not answering: is MySQL running? (%s)": "La base de données ne répond pas : MySQL est-il lancé ? (%s)",
   "no mysql.exe in %s (set mysqlExe in dashboard.json)": "pas de mysql.exe dans %s (règle mysqlExe dans dashboard.json)",
   "dashboard.json: %s is not a database name": "dashboard.json : %s n’est pas un nom de base",
   "The server's dbc folder was not found; set dbcDir in dashboard.json.": "Le dossier dbc du serveur est introuvable ; règle dbcDir dans dashboard.json.",

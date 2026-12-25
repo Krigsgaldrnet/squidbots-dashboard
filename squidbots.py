@@ -922,9 +922,10 @@ def save_json(path, data):
 
 def _load(path, empty):
     try:
-        return json.load(open(path, encoding="utf-8"))
+        found = json.load(open(path, encoding="utf-8"))
     except (OSError, ValueError):
         return empty
+    return found if empty is None or isinstance(found, type(empty)) else empty      # null or a list where an object was
 
 
 # Names shared by every realm (the world database and the DBC files are the same): read once.
@@ -1092,7 +1093,7 @@ class Stats:
         # Delete baseline.json to start a new session.
         baseline_file = self.baseline_file
         if self.baseline is None and os.path.exists(baseline_file):
-            self.baseline = _load(baseline_file, None)      # unreadable: the count starts again
+            self.baseline = _load(baseline_file, {}) or None      # unreadable: the count starts again
         if self.baseline is None:
             self.baseline = {"at": datetime.datetime.now().strftime("%d/%m %H:%M"), "ts": time.time(),
                              "kills": totals["kills"], "quests": totals["quests"],
@@ -1338,7 +1339,7 @@ class Pvp:
             if out.returncode:
                 lines = (out.stderr or out.stdout).strip().splitlines()
                 last = lines[-1] if lines else "pvp_build.py: code %d" % out.returncode
-                raise RuntimeError(mysql_error(last, out.returncode) if re.search("ERROR 200[23]", last) else last)
+                raise RuntimeError("The database is not answering: is MySQL running? (%s)" % last if re.search("ERROR 200[23]", last) else last)
             return self.named(open(self.path, "rb").read())
         except Exception as error:
             return json.dumps({"error": str(error)}).encode("utf-8")

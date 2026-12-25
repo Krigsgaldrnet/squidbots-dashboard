@@ -694,6 +694,11 @@ class KillTally:
                     self.saved = time.time()
             return {name: total for name, (_last, total) in self.bots.items()}
 
+    def keep(self, names):
+        """Forget the bots that are gone: a new one that takes the name of a replaced one starts from nothing."""
+        with self.lock:
+            self.bots = {name: count for name, count in self.bots.items() if name in names}
+
 
 def live_status_body(ctx):
     """The /api/live answer, as JSON bytes: {"at", "age", "bots"} from the module's snapshot, or
@@ -959,11 +964,29 @@ def still_bots(before, bots, now):
     return {"at": round(now), "since": round(now) if fresh else before.get("since") or round(now), "bots": out}
 
 
+def count_gains(state, since, seed, bots):
+    """Mobs killed and quests handed in, added up bot by bot (by guid): the sums over the bots present lose what a replaced
+    bot had done. A bot seen for the first time brings nothing yet, a count that falls neither: never more than was done.
+    `seed`: the gains known at the first call, or when `since` (the baseline) changes. {"total", "start", "last", "since"}."""
+    last, total = state.get("last") or {}, dict(state.get("total") or seed)
+    now = {}
+    for b in bots:
+        counts = now[str(b["guid"])] = [b["kills"], b["quests"]]
+        before = last.get(str(b["guid"]))
+        if before:
+            total["kills"] += max(0, counts[0] - before[0])
+            total["quests"] += max(0, counts[1] - before[1])
+    start = state.get("start") if state.get("since") == since else {k: total[k] - seed[k] for k in seed}
+    return {"since": since, "start": start, "total": total, "last": now}
+
+
 def curve_gain(points, start, end, key):
     """What a curve gained between two times, None under two points: its rises added up. The sums over the bots present
-    also fall, when a bot is replaced: a fall is not a loss of play."""
-    inside = [p[key] for p in points if start <= p["ts"] <= end and key in p]
-    return sum(max(0, after - before) for before, after in zip(inside, inside[1:])) if len(inside) > 1 else None
+    also fall, when a bot is replaced: the count made bot by bot ("killsGained") is used wherever both points have it."""
+    inside = [p for p in points if start <= p["ts"] <= end and key in p]
+    better = key + "Gained"
+    rise = lambda a, b: b[better] - a[better] if better in a and better in b else b[key] - a[key]  # noqa: E731
+    return sum(max(0, rise(a, b)) for a, b in zip(inside, inside[1:])) if len(inside) > 1 else None
 
 
 class Stats:
@@ -979,6 +1002,8 @@ class Stats:
         self.history = _load(self.history_file, [])
         self.xp_history = _load(self.xp_file, [])
         self.quests, self.quests_at = {}, 0
+        self.gains_file = ctx.file("gains.json")
+        self.gains = _load(self.gains_file, {})     # count_gains()
         self.still_file = ctx.file("stuck.json")
         self.still = _load(self.still_file, {})     # {"at": last reading, "since": .., "bots": {name: [xp, since when]}}
 
@@ -1029,11 +1054,13 @@ class Stats:
             self.quests_at = time.time()
         bots = []
         counted = ctx.kills.update()
+        if rows:
+            ctx.kills.keep({row[0] for row in rows})
         for (name, cls, level, xp, online, spec, kills, guid, totaltime, race, money, health,
              zone, cmap, pos_x, pos_y) in rows:
             cls, spec, level, xp = int(cls), int(spec or 0), int(level), int(xp)
             bots.append({
-                "name": name, "cls": class_names.get(cls, str(cls)), "level": level, "xp": xp,
+                "name": name, "guid": guid, "cls": class_names.get(cls, str(cls)), "level": level, "xp": xp,
                 "online": online == "1", "spec": self.specs.get("%d:%d" % (cls, spec), "") if spec else "",
                 "role": role_of(spec), "kills": max(int(kills), counted.get(name, 0)), "quests": self.quests.get(guid, 0), "hours": int(totaltime) / 3600.0,
                 "faction": "alliance" if int(race) in ALLIANCE_RACES else "horde",
@@ -1065,18 +1092,21 @@ class Stats:
                              "kills": totals["kills"], "quests": totals["quests"],
                              "levels": sum(b["level"] for b in bots)}
             save_json(baseline_file, self.baseline)
+        self.gains = count_gains(self.gains, self.baseline["ts"],
+                                 {k: max(0, totals[k] - self.baseline[k]) for k in ("kills", "quests")}, bots)
+        save_json(self.gains_file, self.gains)
+        gained = self.gains["total"]
         session = {
             "since": self.baseline["at"],
             "hours": round((time.time() - self.baseline["ts"]) / 3600.0, 3),
-            "kills": totals["kills"] - self.baseline["kills"],
-            "quests": totals["quests"] - self.baseline["quests"],
+            "kills": gained["kills"] - self.gains["start"]["kills"],
+            "quests": gained["quests"] - self.gains["start"]["quests"],
             "levels": sum(b["level"] for b in bots) - self.baseline["levels"],
         }
         count_from = COUNT_FROM if ctx.realm.key == "coa" else None
         if count_from:
             # Test run: the big figures are the gains since the baseline, not the bots' whole lives.
-            # Replaced bots take theirs away: never under zero.
-            totals["kills"], totals["quests"] = max(0, session["kills"]), max(0, session["quests"])
+            totals["kills"], totals["quests"] = session["kills"], session["quests"]
 
         # Hours the worldserver ran since the 1000-bot setup, from AzerothCore's own uptime table. The
         # table is written every 10 minutes: the running start is counted up to now instead.
@@ -1119,6 +1149,7 @@ class Stats:
         now = time.time()
         if not self.history or now - self.history[-1]["ts"] >= HISTORY_EVERY:
             self.history.append({"ts": round(now), "kills": totals["kills"], "quests": totals["quests"],
+                                 "killsGained": gained["kills"], "questsGained": gained["quests"],
                                  "levels": sum(b["level"] for b in bots), "levelUps": self.level_ups.get("total", 0),
                                  "avg": totals["avgLevelOnline"],
                                  "online": totals["online"],
@@ -1300,7 +1331,8 @@ class Pvp:
                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             if out.returncode:
                 lines = (out.stderr or out.stdout).strip().splitlines()
-                raise RuntimeError(lines[-1] if lines else "pvp_build.py: code %d" % out.returncode)
+                last = lines[-1] if lines else "pvp_build.py: code %d" % out.returncode
+                raise RuntimeError(mysql_error(last, out.returncode) if re.search("ERROR 200[23]", last) else last)
             return self.named(open(self.path, "rb").read())
         except Exception as error:
             return json.dumps({"error": str(error)}).encode("utf-8")
@@ -1651,8 +1683,8 @@ PRIVATE_HTML = re.compile(r"<!-- private:start -->.*?<!-- private:end -->", re.S
 PRIVATE_LEFT = re.compile(r"/api/|private:(?:start|end)|server\.js|minds\.js|legends\.js|alts\.js|"
                           r"id=\"(?:settings|feedCard|artPrompt|artPanel|serverPage|marketPage|gmPage|mindsPage)\"")
 # The server pages' script is private; Living world (public since 24/11, read only) needs only its first helpers:
-# the words (SW), ago, coins, the quality colours and getJson, which end where the server's health begins.
-SERVER_HELPERS = re.compile(r"(const SERVER_WORDS = .*?)/\* -+ server health", re.S)
+# the words (SW), ago, coins, the quality colours and getJson, which end where the server's messages begin.
+SERVER_HELPERS = re.compile(r"(const SERVER_WORDS = .*?)/\* -+ the server's messages", re.S)
 
 
 def public_files():
@@ -1669,7 +1701,7 @@ def public_files():
     helpers = SERVER_HELPERS.search(text("static", "server.js"))
     if not helpers:
         raise RuntimeError("the helpers of server.js were not found for the public vivant.js")
-    living = "/* Helpers of the server pages, for Living world. */\n" + helpers.group(1) + "\n" \
+    living = "/* Helpers of the server pages, for Living world. */\n" + PRIVATE_JS.sub("", helpers.group(1)) + "\n" \
         + PRIVATE_JS.sub("", text("static", "vivant.js"))
     page = PRIVATE_HTML.sub("", text("index.html"))
     # A visitor's browser keeps the old script and style otherwise: name each by its content.

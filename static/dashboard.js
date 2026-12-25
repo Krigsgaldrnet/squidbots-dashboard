@@ -35,19 +35,19 @@ const WORDS = {
   en: {
     arenaBotsTitle: "Bot arenas",
     arenaBotsHelp: "Random bots play rated arenas on their own when a format is on: they keep one match going in it. Read when the game server starts.",
-    arenaBotsApply: "Apply", arenaBotsMissing: "These settings are not in playerbots.conf.",
-    arenaBotsSaved: "Saved in playerbots.conf (backed up first). Restart the game server for the bots to queue.",
+    arenaBotsApply: "Apply", /* private:start */arenaBotsMissing: "These settings are not in playerbots.conf.",/* private:end */
+    /* private:start */arenaBotsSaved: "Saved in playerbots.conf (backed up first). Restart the game server for the bots to queue.",/* private:end */
     pvpSetupTitle: "Why this page may stay empty",
-    pvpSetupJoin: "The bots never queue for battlegrounds or arenas: AiPlayerbot.RandomBotJoinBG is 0 in this realm's playerbots.conf. Set it to 1 in the launcher (Management, bot settings), then restart the realm.",
-    pvpSetupAuto: "The bots start no game on their own, they only fill the queues of players: AiPlayerbot.RandomBotAutoJoinBG is 0.",
-    pvpSetupStore: "The battlegrounds played are not kept, so their tables stay empty (Battleground.StoreStatistics.Enable = 0 in worldserver.conf). The dashboard alone uses it: it can turn it on for every realm.",
+    /* private:start */pvpSetupJoin: "The bots never queue for battlegrounds or arenas: AiPlayerbot.RandomBotJoinBG is 0 in this realm's playerbots.conf. Set it to 1 in the launcher (Management, bot settings), then restart the realm.",/* private:end */
+    /* private:start */pvpSetupAuto: "The bots start no game on their own, they only fill the queues of players: AiPlayerbot.RandomBotAutoJoinBG is 0.",/* private:end */
+    /* private:start */pvpSetupStore: "The battlegrounds played are not kept, so their tables stay empty (Battleground.StoreStatistics.Enable = 0 in worldserver.conf). The dashboard alone uses it: it can turn it on for every realm.",/* private:end */
     pvpSetupStoreButton: "Keep the battlegrounds", pvpSetupStoreDone: "Done (the file is backed up first). Restart the server, the CoA realm first, then each realm: the battlegrounds are kept from then on.",
     logsTitle: "Journals are off",
-    logsHelp: "This server's worldserver.conf does not write the journals that the chat feed, the most talkative bots, notable finds, spells cast and the battlegrounds on the PvP page read. The dashboard can add the missing lines (the file is backed up first).",
+    /* private:start */logsHelp: "This server's worldserver.conf does not write the journals that the chat feed, the most talkative bots, notable finds, spells cast and the battlegrounds on the PvP page read. The dashboard can add the missing lines (the file is backed up first).",/* private:end */
     logsMissing: "Missing or turned off: ", logsApply: "Turn the journals on",
-    logsDone: "Done: worldserver.conf now writes the journals. Restart the game server; the cards fill as the bots play.",
+    /* private:start */logsDone: "Done: worldserver.conf now writes the journals. Restart the game server; the cards fill as the bots play.",/* private:end */
     logsDoneNow: "Done: the running game server writes the journals now; the cards fill as the bots play.",
-    logsNoFile: "worldserver.conf was not found next to the module configs.",
+    /* private:start */logsNoFile: "worldserver.conf was not found next to the module configs.",/* private:end */
     navPvp: "PvP",
     pvpLoading: "Reading the battlegrounds and arenas…", loading: "Loading…",
     pvpError: "The PvP figures could not be read: ",
@@ -74,11 +74,11 @@ const WORDS = {
       cimetieres_pris: "Graveyards taken", cimetieres_defendus: "Graveyards defended", mines: "Mines taken" },
     botLangTitle: "Bots' language",
     botLangHelp: "Bots speak this language everywhere: their usual lines and IA MIND+. A player who writes to them in another language is answered in theirs.",
-    botLangApply: "Apply", botLangUnchanged: "Unchanged.", botLangMissing: "playerbots.conf was not found, so the language cannot be set from here.",
+    botLangApply: "Apply", botLangUnchanged: "Unchanged.", /* private:start */botLangMissing: "playerbots.conf was not found, so the language cannot be set from here.",/* private:end */
     botLangRunning: "Read when the game server starts: apply, then restart it.",
     botLangStopped: "The game server is stopped: the language applies when it starts.",
-    botLangSavedRunning: "Saved in playerbots.conf (backed up first). Restart the game server to hear it.",
-    botLangSavedStopped: "Saved in playerbots.conf (backed up first). It applies when the server starts.",
+    /* private:start */botLangSavedRunning: "Saved in playerbots.conf (backed up first). Restart the game server to hear it.",/* private:end */
+    /* private:start */botLangSavedStopped: "Saved in playerbots.conf (backed up first). It applies when the server starts.",/* private:end */
     locale: "en-GB",
     tagline: "Conquest of Azeroth · bots, live",
     searchBot: "Search a bot", otherLang: "FR",
@@ -88,7 +88,7 @@ const WORDS = {
     navOverview: "Overview", navRankings: "Rankings", navTickets: "Tickets", navReports: "Reports", navOnline: "Who is online", navLiveChat: "Live chat",
     navAccounts: "Create account", navActivity: "GM activity", navControl: "Server control", navHealth: "Health", navBotsHealth: "Bots health",
     navRealms: "Realms", navServer: "Server", navMarket: "Auction house", navVivant: "Living world", navGm: "Game master", navMinds: "Minds",
-    artTitle: "Maps", mapNone: "The map is not available here.", mapMissing: "The map's outlines (worldmap.json) are missing. To make them, run:",
+    artTitle: "Maps", mapNone: "The map is not available here.", /* private:start */mapMissing: "The map's outlines (worldmap.json) are missing. To make them, run:",/* private:end */
     pageTitles: { economy: "Economy", loot: "General loot", groups: "Groups & dungeons", tickets: "Tickets", reports: "Reports from the game", online: "Who is online", livechat: "Live chat", accounts: "Create an account", activity: "GM activity",
       control: "Server control", "vivant/health": "Bots health",
       world: "World", bots: "Bots", stats: "Stats", realms: "Realms", server: "Server health", vivant: "Living world",
@@ -117,7 +117,7 @@ const WORDS = {
     figBots: "Bots online", figBotsFoot: n => "of " + n + " characters",
     figLevel: "Average level", figLevelFoot: n => "best: " + n,
     figKills: "Mobs killed", figKillsFoot: n => n + " per hour",
-    figQuests: "Quests handed in", figQuestsFoot: since => "by the bots present, since " + since, figQuestsGain: (n, since) => "by the bots present, " + n + " more than on " + since, figNow: "by the bots present",
+    figQuests: "Quests handed in", figQuestsFoot: since => "by the bots present, since " + since, figQuestsGain: (n, since) => "by the bots present; " + n + " handed in since " + since,
     figLevels: "Levels gained", figLevelsFoot: h => "since the server started, " + h + " h ago",
     figServer: "Server", figServerRunning: "running", figServerMemory: n => n + " MB of memory", figServerTotal: h => h + " h in all",
     figAtCap: (n, cap) => n + " online at level " + cap,
@@ -176,19 +176,19 @@ const WORDS = {
   fr: {
     arenaBotsTitle: "Arènes des bots",
     arenaBotsHelp: "Les bots aléatoires jouent des arènes cotées d'eux-mêmes quand un format est activé : ils y gardent un match en cours. Lu au démarrage du serveur de jeu.",
-    arenaBotsApply: "Appliquer", arenaBotsMissing: "Ces réglages ne sont pas dans playerbots.conf.",
-    arenaBotsSaved: "Enregistré dans playerbots.conf (sauvegardé avant). Redémarrez le serveur de jeu pour que les bots s'inscrivent.",
+    arenaBotsApply: "Appliquer", /* private:start */arenaBotsMissing: "Ces réglages ne sont pas dans playerbots.conf.",/* private:end */
+    /* private:start */arenaBotsSaved: "Enregistré dans playerbots.conf (sauvegardé avant). Redémarrez le serveur de jeu pour que les bots s'inscrivent.",/* private:end */
     pvpSetupTitle: "Pourquoi cette page peut rester vide",
-    pvpSetupJoin: "Les bots ne s'inscrivent jamais en champ de bataille ni en arène : AiPlayerbot.RandomBotJoinBG vaut 0 dans le playerbots.conf de ce royaume. Mettez-le à 1 dans le launcher (Gestion, réglages des bots), puis redémarrez le royaume.",
-    pvpSetupAuto: "Les bots ne lancent aucune partie d'eux-mêmes, ils ne font que remplir les files des joueurs : AiPlayerbot.RandomBotAutoJoinBG vaut 0.",
-    pvpSetupStore: "Les champs de bataille joués ne sont pas enregistrés, leurs tableaux restent donc vides (Battleground.StoreStatistics.Enable = 0 dans worldserver.conf). Seul le dashboard s'en sert : il peut l'activer pour tous les royaumes.",
+    /* private:start */pvpSetupJoin: "Les bots ne s'inscrivent jamais en champ de bataille ni en arène : AiPlayerbot.RandomBotJoinBG vaut 0 dans le playerbots.conf de ce royaume. Mettez-le à 1 dans le launcher (Gestion, réglages des bots), puis redémarrez le royaume.",/* private:end */
+    /* private:start */pvpSetupAuto: "Les bots ne lancent aucune partie d'eux-mêmes, ils ne font que remplir les files des joueurs : AiPlayerbot.RandomBotAutoJoinBG vaut 0.",/* private:end */
+    /* private:start */pvpSetupStore: "Les champs de bataille joués ne sont pas enregistrés, leurs tableaux restent donc vides (Battleground.StoreStatistics.Enable = 0 dans worldserver.conf). Seul le dashboard s'en sert : il peut l'activer pour tous les royaumes.",/* private:end */
     pvpSetupStoreButton: "Enregistrer les champs de bataille", pvpSetupStoreDone: "C'est fait (le fichier est sauvegardé avant). Redémarrez le serveur, le royaume CoA d'abord, puis chaque royaume : les champs de bataille seront enregistrés à partir de là.",
     logsTitle: "Journaux désactivés",
-    logsHelp: "Le worldserver.conf de ce serveur n'écrit pas les journaux que lisent le fil de chat, les plus bavards, les trouvailles, les sorts lancés et les champs de bataille de la page JcJ. Le dashboard peut ajouter les lignes manquantes (le fichier est sauvegardé avant).",
+    /* private:start */logsHelp: "Le worldserver.conf de ce serveur n'écrit pas les journaux que lisent le fil de chat, les plus bavards, les trouvailles, les sorts lancés et les champs de bataille de la page JcJ. Le dashboard peut ajouter les lignes manquantes (le fichier est sauvegardé avant).",/* private:end */
     logsMissing: "Absent ou désactivé : ", logsApply: "Activer les journaux",
-    logsDone: "C'est fait : worldserver.conf écrit maintenant les journaux. Redémarrez le serveur de jeu ; les cartes se rempliront à mesure que les bots jouent.",
+    /* private:start */logsDone: "C'est fait : worldserver.conf écrit maintenant les journaux. Redémarrez le serveur de jeu ; les cartes se rempliront à mesure que les bots jouent.",/* private:end */
     logsDoneNow: "C'est fait : le serveur de jeu écrit maintenant les journaux ; les cartes se rempliront à mesure que les bots jouent.",
-    logsNoFile: "worldserver.conf est introuvable à côté des configs des modules.",
+    /* private:start */logsNoFile: "worldserver.conf est introuvable à côté des configs des modules.",/* private:end */
     navPvp: "JcJ",
     pvpLoading: "Lecture des champs de bataille et des arènes…", loading: "Chargement…",
     pvpError: "Les chiffres JcJ n'ont pas pu être lus : ",
@@ -215,11 +215,11 @@ const WORDS = {
       cimetieres_pris: "Cimetières pris", cimetieres_defendus: "Cimetières défendus", mines: "Mines prises" },
     botLangTitle: "Langue des bots",
     botLangHelp: "Les bots parlent cette langue partout : leurs phrases habituelles et IA MIND+. Un joueur qui leur écrit dans une autre langue reçoit la réponse dans la sienne.",
-    botLangApply: "Appliquer", botLangUnchanged: "Inchangé.", botLangMissing: "playerbots.conf est introuvable, la langue ne peut pas être réglée d'ici.",
+    botLangApply: "Appliquer", botLangUnchanged: "Inchangé.", /* private:start */botLangMissing: "playerbots.conf est introuvable, la langue ne peut pas être réglée d'ici.",/* private:end */
     botLangRunning: "Lu au démarrage du serveur de jeu : appliquez, puis redémarrez-le.",
     botLangStopped: "Le serveur de jeu est arrêté : la langue s'appliquera à son démarrage.",
-    botLangSavedRunning: "Enregistré dans playerbots.conf (sauvegardé avant). Redémarrez le serveur de jeu pour l'entendre.",
-    botLangSavedStopped: "Enregistré dans playerbots.conf (sauvegardé avant). Effectif au démarrage du serveur.",
+    /* private:start */botLangSavedRunning: "Enregistré dans playerbots.conf (sauvegardé avant). Redémarrez le serveur de jeu pour l'entendre.",/* private:end */
+    /* private:start */botLangSavedStopped: "Enregistré dans playerbots.conf (sauvegardé avant). Effectif au démarrage du serveur.",/* private:end */
     locale: "fr-FR",
     tagline: "Conquest of Azeroth · bots en direct",
     searchBot: "Chercher un bot", otherLang: "EN",
@@ -229,7 +229,7 @@ const WORDS = {
     navOverview: "Vue d'ensemble", navRankings: "Classements", navTickets: "Tickets", navReports: "Rapports", navOnline: "Qui est en ligne", navLiveChat: "Chat en direct",
     navAccounts: "Créer un compte", navActivity: "Activité des GM", navControl: "Contrôle du serveur", navHealth: "Santé", navBotsHealth: "Santé des bots",
     navRealms: "Royaumes", navServer: "Serveur", navMarket: "Hôtel des ventes", navVivant: "Monde vivant", navGm: "Maître de jeu", navMinds: "Minds",
-    artTitle: "Cartes", mapNone: "La carte n’est pas disponible ici.", mapMissing: "Les contours de la carte (worldmap.json) manquent. Pour les créer, lance :",
+    artTitle: "Cartes", mapNone: "La carte n’est pas disponible ici.", /* private:start */mapMissing: "Les contours de la carte (worldmap.json) manquent. Pour les créer, lance :",/* private:end */
     pageTitles: { economy: "Économie", loot: "Butin général", groups: "Groupes et donjons", tickets: "Tickets", reports: "Rapports du jeu", online: "Qui est en ligne", livechat: "Chat en direct", accounts: "Créer un compte", activity: "Activité des GM",
       control: "Contrôle du serveur", "vivant/health": "Santé des bots",
       world: "Monde", bots: "Bots", stats: "Statistiques", realms: "Royaumes", server: "Santé du serveur", vivant: "Monde vivant",
@@ -258,7 +258,7 @@ const WORDS = {
     figBots: "Bots en ligne", figBotsFoot: n => "sur " + n + " personnages",
     figLevel: "Niveau moyen", figLevelFoot: n => "meilleur : " + n,
     figKills: "Monstres tués", figKillsFoot: n => n + " par heure",
-    figQuests: "Quêtes rendues", figQuestsFoot: since => "par les bots présents, depuis le " + since, figQuestsGain: (n, since) => "par les bots présents, " + n + " de plus que le " + since, figNow: "par les bots présents",
+    figQuests: "Quêtes rendues", figQuestsFoot: since => "par les bots présents, depuis le " + since, figQuestsGain: (n, since) => "par les bots présents ; " + n + " rendues depuis le " + since,
     figLevels: "Niveaux gagnés", figLevelsFoot: h => "depuis le démarrage, il y a " + h + " h",
     figServer: "Serveur", figServerRunning: "en fonctionnement", figServerMemory: n => n + " Mo de mémoire", figServerTotal: h => h + " h au total",
     figAtCap: (n, cap) => n + " en ligne au niveau " + cap,
@@ -336,6 +336,10 @@ const NS = "http://www.w3.org/2000/svg";
 let nf = new Intl.NumberFormat(W.locale);
 const num = n => nf.format(Math.round(n || 0));
 const one = n => nf.format(Math.round((n || 0) * 10) / 10);
+// What the dashboard's server answers, in the page's language: the script of the server pages knows the French.
+let SERVER_SAYS = null;
+const serverSays = text => (lang === "fr" && SERVER_SAYS && text ? SERVER_SAYS(String(text)) : String(text || ""));
+const serverErrors = answer => (answer.errors ? Object.values(answer.errors).map(serverSays).join(" ") : serverSays(answer.error));
 const esc = s => String(s === null || s === undefined ? "" : s)
   .replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, attrs, html) => {
@@ -726,7 +730,9 @@ function rates(history, key, window) {
   for (let i = 1; i < points.length; i++) {
     while (start < i - 1 && (points[i].ts - points[start + 1].ts) / 3600 >= span) start++;
     const hours = (points[i].ts - points[start].ts) / 3600;
-    const gain = points[i][key] - points[start][key];
+    // Counted bot by bot where both points have it: the plain sum falls when a bot is replaced.
+    const from = points[start], to = points[i], better = key + "Gained";
+    const gain = from[better] !== undefined && to[better] !== undefined ? to[better] - from[better] : to[key] - from[key];
     if (hours >= span * 0.6 && gain >= 0) out.push({ ts: points[i].ts, rate: gain / hours });
   }
   return out;
@@ -760,7 +766,7 @@ function renderFigures(data) {
   const figures = [
     [W.figBots, num(totals.online), W.figBotsFoot(num(totals.bots))],
     [W.figLevel, one(totals.avgLevelOnline), W.figLevelFoot(num(totals.maxLevel))],
-    [W.figKills, num(totals.kills), session.kills < 0 ? W.figNow :
+    [W.figKills, num(totals.kills),
       session.hours ? W.figKillsFoot(num(session.kills / Math.max(session.hours, 0.01))) : ""],
     [W.figQuests, num(totals.quests), questsFoot(totals.quests, session)],
     [W.figLevels, num(session.levels), [session.levelHours ? W.figLevelsFoot(one(session.levelHours)) : "",
@@ -859,10 +865,9 @@ function renderZones(data) {
     '<span class="key" style="background:var(--horde);margin-left:14px"></span>Horde'));
 }
 
-// The total adds up the bots present: a replaced one takes its quests away, and the total may fall under the first launch's.
+// The total adds up the bots present, and falls when one is replaced; the gain since the first launch is counted bot by bot.
 function questsFoot(total, session) {
   if (!session.since) return "";
-  if (session.quests < 0) return W.figNow;
   return total === session.quests ? W.figQuestsFoot(session.since) : W.figQuestsGain(num(session.quests), session.since);
 }
 
@@ -1087,7 +1092,7 @@ async function renderPvpStars() {
 function renderPvp() {
   const host = document.getElementById("pvp");
   if (!PVP) return;
-  if (PVP.error) { host.innerHTML = '<p class="empty">' + esc(W.pvpError + PVP.error) + "</p>"; return; }
+  if (PVP.error) { host.innerHTML = '<p class="empty">' + esc(W.pvpError + serverSays(PVP.error)) + "</p>"; return; }
   const L = lang === "fr" ? 1 : 0;
   const n = v => v === null || v === undefined ? "–" : Number(v).toLocaleString(W.locale);
   const pct = (a, b) => b ? Math.round(a / b * 100) + " %" : "–";
@@ -1231,7 +1236,7 @@ async function renderArenaBots() {
       answer = await (await fetch("/api/config", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(changes) })).json();
     } catch (error) { answer = { error: String(error) }; }
-    note.textContent = answer.error || (answer.errors && Object.values(answer.errors).join(" ")) || W.arenaBotsSaved;
+    note.textContent = serverErrors(answer) || W.arenaBotsSaved;
   });
 }
 
@@ -1261,7 +1266,7 @@ async function renderLogSetup(hostId) {
     try {
       answer = await (await fetch("/api/logs", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json();
     } catch (error) { answer = { error: String(error) }; }
-    if (answer.error) { note.textContent = answer.error; return; }
+    if (answer.error) { note.textContent = serverSays(answer.error); return; }
     LOGS_SAID = answer.reloaded && answer.reloaded.length && !(answer.later || []).length ? W.logsDoneNow : W.logsDone;
     // The Loot card may have been drawn again meanwhile: write into the host on the page now, not the old one.
     const shown = document.getElementById(hostId) || host;
@@ -1297,7 +1302,7 @@ document.addEventListener("click", async event => {
     list.innerHTML = '<li class="hint good">' + esc(W.pvpSetupStoreDone) + "</li>";
   } catch (error) {
     event.target.disabled = false;
-    event.target.textContent = String(error);
+    event.target.textContent = serverSays(error);
   }
 });
 
@@ -1332,7 +1337,7 @@ async function renderBotLang() {
       answer = await (await fetch("/api/config", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ [BOT_LANG_KEY]: value }) })).json();
     } catch (error) { answer = { error: String(error) }; }
-    note.textContent = answer.error || (answer.errors && Object.values(answer.errors).join(" "))
+    note.textContent = serverErrors(answer)
       || (answer.serverRunning ? W.botLangSavedRunning : W.botLangSavedStopped);
   });
 }
@@ -1660,6 +1665,8 @@ function whereIs(b) {
   return live ? { m: live.m, x: live.x, y: live.y, live: true } : { m: b.m, x: b.x, y: b.y, live: false };
 }
 
+// How to make the missing outlines: on this machine's page only.
+let MAP_HELP = "";
 function renderMap(data) {
   const holder = document.getElementById("mapHolder");
   const tabs = document.getElementById("mapTabs");
@@ -1668,9 +1675,10 @@ function renderMap(data) {
   hideBotCard();
 
   if (!WORLD) {
+    /* private:start */if (!PUBLIC) MAP_HELP = esc(W.mapMissing) + " <code>python tools/gen_worldmap.py</code>";/* private:end */
     tabs.innerHTML = "";
     elsewhere.textContent = "";
-    holder.innerHTML = '<div class="map-empty">' + (PUBLIC ? esc(W.mapNone) : esc(W.mapMissing) + " <code>python tools/gen_worldmap.py</code>") + "</div>";
+    holder.innerHTML = '<div class="map-empty">' + (MAP_HELP || esc(W.mapNone)) + "</div>";
     sub.textContent = "";
     return;
   }
@@ -2159,7 +2167,7 @@ function renderArt() {
     }
     const note = host.querySelector("[data-art-note]");
     note.className = job.error ? "meta bad-text" : "meta";
-    note.textContent = job.error ? ADM().artFailed + job.error
+    note.textContent = job.error ? ADM().artFailed + serverSays(job.error)
       : job.finished && !job.running ? (lang === "fr" ? ADM().artDone
         : ((job.log || []).filter(l => l.startsWith("DONE")).pop() || "DONE").replace(/^DONE/, ADM().artDone)) + "."
       : "";
@@ -2201,7 +2209,7 @@ document.addEventListener("click", async event => {
   }
   if (answer && answer.error) {
     host.querySelector("[data-art-note]").className = "meta bad-text";
-    host.querySelector("[data-art-note]").textContent = answer.error;
+    host.querySelector("[data-art-note]").textContent = serverSays(answer.error);
     return;
   }
   ART_STATE = answer;
@@ -2304,7 +2312,7 @@ function renderSettings(config) {
 
   if (!config || config.error) {
     holder.innerHTML = '<div class="map-empty">' + esc(ADM().unavailable)
-      + esc((config && config.error) || ADM().noResponse) + "</div>";
+      + esc((config && serverSays(config.error)) || ADM().noResponse) + "</div>";
     return;
   }
 
@@ -2421,7 +2429,7 @@ async function writeSettings(changes) {
     if (!answer.ok) {
       status.textContent = ADM().rejected
         + Object.entries(result.errors || { error: result.error })
-            .map(([k, v]) => k + " (" + v + ")").join(", ");
+            .map(([k, v]) => k + " (" + serverSays(v) + ")").join(", ");
       button.disabled = false;
       return;
     }

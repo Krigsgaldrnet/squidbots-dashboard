@@ -15,8 +15,8 @@ const VIVANT_WORDS = {
     spreadLow: p => "Only " + p + " % of them are below level 20: a new player meets few bots of their level.",
     spreadSplit: day => "Before " + day + " the survey did not tell level 60 apart, and its bands were one level higher (1-20, 21-40, 41-60).",
     capitalsTitle: "Capitals, last hour", capFloor: "Freed from the floor", capStill: "Standing still, moved", capCapped: "Over the hour's cap",
-    capNoArrival: "No checked arrival", capZones: "Found in capitals", capOff: "City unstick is off: counted, not moved.", capNone: "No city squares line in CoaBots.log yet (once an hour).",
-    buysTitle: "Auction-house buys: upgrades and bags", buysNone: "No buy noted yet: the bots write them with AiPlayerbot.CoaEconomy.BotAuctions.BuyLog = 1 (CoA Bots 3.2).",
+    capNoArrival: "No checked arrival", capZones: "Found in capitals", capOff: "City unstick is off: counted, not moved.", /* private:start */capNone: "No city squares line in CoaBots.log yet (once an hour).",/* private:end */
+    buysTitle: "Auction-house buys: upgrades and bags", /* private:start */buysNone: "No buy noted yet: the bots write them with AiPlayerbot.CoaEconomy.BotAuctions.BuyLog = 1 (CoA Bots 3.2).",/* private:end */
     buysKinds: { classic: "Classic bots", selfFound: "Self-found bots" }, buysVisits: "Visits", buysUpgrades: "Upgrades", buysBags: "Bags", buysSpent: "Spent",
     buysWhy: (b, n) => b + " without budget, " + n + " with nothing worth it", buysLast: "Last buys", buysUpgrade: "upgrade", buysBag: "bag",
     buysGain: g => "gain " + g, buysLevel: l => "level " + l,
@@ -27,7 +27,7 @@ const VIVANT_WORDS = {
       how: { bags: "from its bags", drawn: "daily draw", auction: "Auction House (AH)", vendor: "vendor", need: "need roll" },
       formulas: n => n + " formulas no trainer teaches", feedMin: { 0: "Every quality", 3: "Blue and better" }, wait: "Waiting for the first reading of the realm's enchanters.", error: "The enchanters could not be read" },
     enchTitle: "Enchanters, last hour", enchOnline: "Online", enchTries: "Tries", enchPut: "Enchantments put on", enchDe: "Items disenchanted",
-    enchWhy: "Nothing put on: ", enchNone: "No enchanters line in CoaBots.log yet (once an hour).",
+    enchWhy: "Nothing put on: ", /* private:start */enchNone: "No enchanters line in CoaBots.log yet (once an hour).",/* private:end */
     enchReasons: { noRecipe: "no recipe", noRod: "no rod", noReagent: "no reagent", noGold: "no gold", noGain: "no gain" },
     bgPlayed: "Battlegrounds today", botsGold: "Bots' gold",
     hourlyAt: t => "line of " + t,
@@ -48,7 +48,7 @@ const VIVANT_WORDS = {
     stale: t => "Not updated for a while: " + t + ". The module has stopped writing, or the realm is down.",
     online: "Bots online", players: "Players", inCapitals: "In capitals", busy: "In a dungeon", stuck: "Stuck", zonesUsed: "Zones with bots", inBg: "In battlegrounds and arenas", pvpAll: n => n + " in PvP in all",
     demoTab: "Made-up figures: nothing on this tab comes from the server yet.",
-    leveling: "XP catch-up", catchOn: "Catch-up on", catchOff: "Catch-up off (AiPlayerbot.CoaFreshStart.CatchUp.Enable = 0): the bots level at the normal pace.",
+    leveling: "XP catch-up", catchOn: "Catch-up on", /* private:start */catchOff: "Catch-up off (AiPlayerbot.CoaFreshStart.CatchUp.Enable = 0): the bots level at the normal pace.",/* private:end */
     frontIs: (lv, n) => "Players' front: level " + lv + " (median of " + n + (n === "1" ? " active player)" : " active players)"), noFront: n => "No players' front: " + n + " active players, too few to set one.",
     surveyed: t => "counted " + t + " ago, every 10 minutes", byLevel: "Random bots by level (online or not)", pcts: (a, b, c) => "1 bot in 10 is level " + a + (a > 1 ? " or below" : "") + ", half are level " + b + (b > 1 ? " or below" : "") + ", 9 in 10 are level " + c + (c > 1 ? " or below" : ""),
     pctName: { p10: "1 bot in 10 at this level or below", p50: "half of the bots at this level or below", p90: "9 bots in 10 at this level or below" },
@@ -64,25 +64,25 @@ const VIVANT_WORDS = {
     fateHelp: "What became of it (CoA Economy): unknown when the item left the paths that are followed (a trade, a mail…).",
     fateSummary: "What became of the items followed (bound when equipped, last 30 days)", fateRare: "Rares", fateEpic: "Epics",
     fateLegend: "sold, sold to a vendor: gold received · at the auction house, auction expired: asking price",
-    lootOff: "No loot journal: the game server writes no BotLoot.log yet (Logger.playerbots.loot in worldserver.conf).",
+    /* private:start */lootOff: "No loot journal: the game server writes no BotLoot.log yet (Logger.playerbots.loot in worldserver.conf).",/* private:end */
     lootNone: "Nothing for this filter in the journal yet. Dungeons and raids are told apart only by a bot module that writes where an item dropped.",
     lootDemo: "Made-up loot: the journal is not there.",
     dcRuns: "Dungeon Clear runs (detail)", parts: n => n + " dc on in a row", leader: "led by", noRealRun: "No real run since the server start.", noSim: "No simulated dungeon right now.", noBg: "No simulated battleground right now.",
-    simOff: "Simulated dungeons are off: AiPlayerbot.CoaWorld.DungeonSim.Enable = 1 in playerbots.conf.",
+    /* private:start */simOff: "Simulated dungeons are off: AiPlayerbot.CoaWorld.DungeonSim.Enable = 1 in playerbots.conf.",/* private:end */
     phase: { gathering: "gathering", inside: "inside", back: "coming back", playing: "playing" }, faction: { alliance: "Alliance", horde: "Horde" },
     realSim: (a, b) => a + " real · " + b + " simulated", realOnly: "real groups", clearOf: n => "of " + n + (n > 1 ? " runs" : " run") + " the game can judge", clearNone: "these dungeons do not say it", clearHelp: "Cleared: the last boss is down. A dash: the game cannot say, as for a group that walked in and finished only some of the wings, or when bosses were already dead as its run began.", sinceAt: t => "since " + t, simItems: n => n + " items looted by simulated runs today",
-    raidsTitle: "Evening raids this week", raidsNone: "No evening raid yet this week (CoA Bots 3.6.0: AiPlayerbot.CoaWorld.RaidSim).",
+    raidsTitle: "Evening raids this week", /* private:start */raidsNone: "No evening raid yet this week (CoA Bots 3.6.0: AiPlayerbot.CoaWorld.RaidSim).",/* private:end */
     raidLast: d => "last evening " + d, raidTonight: "tonight", runs60: (a, b, c) => "Level 60 bots today: " + a + " with 1 simulated run · " + b + " with 2 · " + c + " with 3 or more",
     bgBought: (p, shop) => "Honor gear bought today: " + p + " after a simulated battleground" + (shop === null ? "" : ", " + shop + " in the honor rounds (real battlegrounds)"),
     bgToday: (m, a, h, hon) => "Today: " + m + " matches, Alliance " + a + " · Horde " + h + " wins, " + hon + " honor", won: side => side + " won", honor: "honor",
     everyone: "Everyone online", allChars: "Characters online", whoCols: ["Players", "Alts", "Bots", "All"], split: (p, a, b) => p + " players · " + a + " alts · " + b + " bots",
     place: { arena: "Arena", battleground: "Battleground", raid: "Raid", dungeon: "Dungeon", capital: "Capital", world: "Out in the world" },
-    raidPart: n => "of which " + n + " in a raid", everyoneHelp: "Players, their alts and party bots, and the random bots; each one counted once, in the first place that fits: arena, battleground, raid, dungeon, capital, world.", soon: "comes with CoA Bots 3.0", perfOff: "PerfMon is off on this realm: no cost by strategy. Turn it on with .playerbots pmon toggle (game master, in game or at the world console), or AiPlayerbot.PerfMonEnabled = 1 in playerbots.conf.",
+    raidPart: n => "of which " + n + " in a raid", everyoneHelp: "Players, their alts and party bots, and the random bots; each one counted once, in the first place that fits: arena, battleground, raid, dungeon, capital, world.", soon: "comes with CoA Bots 3.0", /* private:start */perfOff: "PerfMon is off on this realm: no cost by strategy. Turn it on with .playerbots pmon toggle (game master, in game or at the world console), or AiPlayerbot.PerfMonEnabled = 1 in playerbots.conf.",/* private:end */
     waiting: what => "Waiting for the first survey (" + what + "): the server writes it once this page asks, usually within two minutes.",
-    missing: (what, key) => "No " + what + " from this realm: turn on " + key + " = 1 in playerbots.conf (with AiPlayerbot.CoaDataFiles = 1), then restart the realm.",
+    /* private:start */missing: (what, key) => "No " + what + " from this realm: turn on " + key + " = 1 in playerbots.conf (with AiPlayerbot.CoaDataFiles = 1), then restart the realm.",/* private:end */
     noDataYet: "No data yet: real and simulated dungeon groups come with CoA Bots 3.0 (CoA SquidBot, CoA World, Dungeon Clear).",
-    files: { world: "population and health file (world.json)", economy: "economy file (economy.json)", monde: "world life file (monde.json)", events: "journal (events.jsonl)" },
-    zones: "Where they are", capital: "capital", activities: "What they do", souls: "Souls", surnames: "Surnames", soonL1: "comes with CoA Bots 3.0 (L1)", soulsOff: "Souls are off on this realm (AiPlayerbot.CoaSoul.Enable = 0).",
+    /* private:start */files: { world: "population and health file (world.json)", economy: "economy file (economy.json)", monde: "world life file (monde.json)", events: "journal (events.jsonl)" },/* private:end */
+    zones: "Where they are", capital: "capital", activities: "What they do", souls: "Souls", surnames: "Surnames", soonL1: "comes with CoA Bots 3.0 (L1)", /* private:start */soulsOff: "Souls are off on this realm (AiPlayerbot.CoaSoul.Enable = 0).",/* private:end */
     surnameMode: ["None", "“Bot”", "From the list"], surnameHelp: ["Bots show their first name only.", "Every bot is named “First Bot” (as in 2.x).", n => "A family name per bot, drawn once from a list of " + n + "."],
     mostWorn: "Most worn",
     act: { quest: "Questing", grind: "Grinding", camp: "Camping", city: "In town", travel: "Travelling", flight: "Flying", wander_random: "Wandering", wander_npc: "Visiting NPCs",
@@ -101,8 +101,8 @@ const VIVANT_WORDS = {
     ahbot: "Auction house bot, 24 h", listed: "Listed", bought: "Bought", goldIn: "Gold in", goldOut: "Gold out",
     ramping: "Ramping up", rampFoot: (o, t) => o + " / " + t + " bots in, tick counted 5 min after 95 %", rampLeft: m => "tick counted in " + m + " min",
     maxSinceStart: "max since the server start", stuckSince: t => "Bots stuck at some point since " + t, unstuckSince: t => "Freed since " + t, detections: n => n + " detections",
-    stuckEvents: "From the journal (stuck and freed)", liveLog: "Live log", logHelp: "The newest lines of CoaBots.log, read again every 15 s.", logFilter: "Filter",
-    noLog: "No CoaBots.log for this realm.", noMatch: "No line matches.",
+    stuckEvents: "From the journal (stuck and freed)", liveLog: "Live log", /* private:start */logHelp: "The newest lines of CoaBots.log, read again every 15 s.",/* private:end */ logFilter: "Filter",
+    /* private:start */noLog: "No CoaBots.log for this realm.",/* private:end */ noMatch: "No line matches.",
     soul: { lazy: "Lazy", quester: "Quester", wanderer: "Wanderer", trader: "Trader", pvp: "PvP" },
     auctions: "Auctions", goldAll: "Gold in circulation", goldBots: "Held by bots", sold24: "Sold, 24 h", crafted24: "Crafted, 24 h", ordersTile: "Orders (last 50)", refusedN: n => n + " refused", goldWait: "first count within 10 min", needs: what => "Nothing yet: needs " + what + " in the module settings.", nothing24: "Nothing yet in the last 24 h.", noAuction: "No auction right now.",
     categories: "Prices by category", cat: "Category", avg: "Average", band: "Low · usual · high", volume: "Sold 24 h",
@@ -118,7 +118,7 @@ const VIVANT_WORDS = {
     peopleRecycled: (n, d) => n + " grown to 60 and replaced, " + d + " today", bossSkipped: n => n + (n === 1 ? " boss skipped" : " bosses skipped"), skippedWhy: { unreachable: "out of reach", player: "a player asked" }, raidGroups: (a, h) => "groups: " + a + " · " + h, raidNights: d => "went: " + d, raidDays: (d, h) => "planned: " + d + h, raidDaily: "every evening",
     bgBracket: "BG bracket", countedAgo: t => "counted " + t + " ago", people: "New blood", peopleOn: "Online", peopleOff: "In reserve", peopleMade: (n, d) => n + " characters started again at level 1 since the beginning" + (d === null ? "" : ", " + d + " in the last day"),
     byBand: (real, sim) => "Today's dungeons by level band (the group's average level): " + real + " real, " + sim + " simulated", band: "Levels",
-    tick: "World tick", tickFoot: (p, m) => (p === null ? "" : "95 % under " + p + " ms · ") + (m === null ? "" : "max " + m + " ms"), botsCpu: "Bots per tick", botsCpuFoot: p => "95 % of the time under " + p + " ms", perfNone: "not measured (PerfMon is off)",
+    tick: "World tick", tickFoot: (p, m) => (p === null ? "" : "95 % under " + p + " ms · ") + (m === null ? "" : "max " + m + " ms"), botsCpu: "Bots per tick", botsCpuFoot: p => "95 % of the time under " + p + " ms", /* private:start */perfNone: "not measured (PerfMon is off)",/* private:end */
     build: "Time to write this page's figures", buildFoot: "taken from the game each time, all files together", strategies: "Cost by strategy, microseconds per tick",
     stuckList: "Stuck bots", noStuck: "No bot is stuck.", since: "since", tickChart: "Tick (ms), 6 h", botsChart: "Bots online, 6 h", curveWait: "The curve draws itself as readings come in: a point every 5 minutes while this page is open.",
     actionsSoon: "Commands to the bots (stop, resume, summon, unstuck) arrive with the module, through the world console.",
@@ -134,8 +134,8 @@ const VIVANT_WORDS = {
     spreadLow: p => "Seulement " + String(p).replace(".", ",") + " % d’entre eux sont sous le niveau 20 : un joueur qui débute croise peu de bots de son niveau.",
     spreadSplit: day => "Avant le " + day + ", le relevé ne séparait pas le niveau 60, et ses tranches montaient un niveau plus haut (1-20, 21-40, 41-60).",
     capitalsTitle: "Capitales, dernière heure", capFloor: "Sortis du sol", capStill: "Immobiles, déplacés", capCapped: "Au-delà du plafond de l’heure",
-    capNoArrival: "Arrivée non vérifiée", capZones: "Trouvés en capitale", capOff: "Le déblocage en ville est coupé : compté, pas déplacé.", capNone: "Pas encore de ligne city squares dans CoaBots.log (une par heure).",
-    buysTitle: "Achats à l’hôtel des ventes : améliorations et sacs", buysNone: "Aucun achat noté pour l’instant : les bots les écrivent avec AiPlayerbot.CoaEconomy.BotAuctions.BuyLog = 1 (CoA Bots 3.2).",
+    capNoArrival: "Arrivée non vérifiée", capZones: "Trouvés en capitale", capOff: "Le déblocage en ville est coupé : compté, pas déplacé.", /* private:start */capNone: "Pas encore de ligne city squares dans CoaBots.log (une par heure).",/* private:end */
+    buysTitle: "Achats à l’hôtel des ventes : améliorations et sacs", /* private:start */buysNone: "Aucun achat noté pour l’instant : les bots les écrivent avec AiPlayerbot.CoaEconomy.BotAuctions.BuyLog = 1 (CoA Bots 3.2).",/* private:end */
     buysKinds: { classic: "Bots classiques", selfFound: "Bots autonomes" }, buysVisits: "Visites", buysUpgrades: "Améliorations", buysBags: "Sacs", buysSpent: "Dépensé",
     buysWhy: (b, n) => b + " sans budget, " + n + " sans rien d’intéressant", buysLast: "Derniers achats", buysUpgrade: "amélioration", buysBag: "sac",
     buysGain: g => "gain " + g, buysLevel: l => "niveau " + l,
@@ -146,7 +146,7 @@ const VIVANT_WORDS = {
       how: { bags: "de ses sacs", drawn: "tirage du jour", auction: "Hôtel des ventes (HV)", vendor: "vendeur", need: "jet de besoin" },
       formulas: n => n + " formules qu’aucun entraîneur n’enseigne", feedMin: { 0: "Toutes qualités", 3: "Bleu et mieux" }, wait: "En attente de la première lecture des enchanteurs du royaume.", error: "Les enchanteurs n’ont pas pu être lus" },
     enchTitle: "Enchanteurs, dernière heure", enchOnline: "En ligne", enchTries: "Essais", enchPut: "Enchantements posés", enchDe: "Objets désenchantés",
-    enchWhy: "Rien posé : ", enchNone: "Pas encore de ligne enchanters dans CoaBots.log (une par heure).",
+    enchWhy: "Rien posé : ", /* private:start */enchNone: "Pas encore de ligne enchanters dans CoaBots.log (une par heure).",/* private:end */
     enchReasons: { noRecipe: "pas de recette", noRod: "pas de bâtonnet", noReagent: "pas de composant", noGold: "pas d’or", noGain: "pas de gain" },
     bgPlayed: "Champs de bataille du jour", botsGold: "Or des bots",
     hourlyAt: t => "ligne de " + t,
@@ -167,7 +167,7 @@ const VIVANT_WORDS = {
     stale: t => "Pas de mise à jour depuis un moment : " + t + ". Le module n'écrit plus, ou le royaume est arrêté.",
     online: "Bots en ligne", players: "Joueurs", inCapitals: "En capitale", busy: "En donjon", stuck: "Coincés", zonesUsed: "Zones occupées", inBg: "En champ de bataille ou arène", pvpAll: n => n + " en JcJ au total",
     demoTab: "Chiffres factices : rien dans cet onglet ne vient encore du serveur.",
-    leveling: "Rattrapage d’XP", catchOn: "Rattrapage actif", catchOff: "Rattrapage coupé (AiPlayerbot.CoaFreshStart.CatchUp.Enable = 0) : les bots montent au rythme normal.",
+    leveling: "Rattrapage d’XP", catchOn: "Rattrapage actif", /* private:start */catchOff: "Rattrapage coupé (AiPlayerbot.CoaFreshStart.CatchUp.Enable = 0) : les bots montent au rythme normal.",/* private:end */
     frontIs: (lv, n) => "Front des joueurs : niveau " + lv + " (médiane de " + n + (n === "1" ? " joueur actif)" : " joueurs actifs)"), noFront: n => "Pas de front des joueurs : " + n + " joueurs actifs, trop peu pour en fixer un.",
     surveyed: t => "compté il y a " + t + ", toutes les 10 minutes", byLevel: "Bots aléatoires par niveau (en ligne ou non)", pcts: (a, b, c) => "1 bot sur 10 est au niveau " + a + (a > 1 ? " ou moins" : "") + ", la moitié au niveau " + b + (b > 1 ? " ou moins" : "") + ", 9 sur 10 au niveau " + c + (c > 1 ? " ou moins" : ""),
     pctName: { p10: "1 bot sur 10 à ce niveau ou moins", p50: "la moitié des bots à ce niveau ou moins", p90: "9 bots sur 10 à ce niveau ou moins" },
@@ -183,25 +183,25 @@ const VIVANT_WORDS = {
     fateHelp: "Ce qu’il est devenu (CoA Economy) : inconnu quand l’objet a quitté les chemins suivis (un échange, un courrier…).",
     fateSummary: "Ce que sont devenus les objets suivis (liés quand équipés, 30 derniers jours)", fateRare: "Rares", fateEpic: "Épiques",
     fateLegend: "vendu, vendu au marchand : or reçu · à l’hôtel des ventes, enchère expirée : prix demandé",
-    lootOff: "Pas de journal du butin : le serveur de jeu n’écrit pas encore de BotLoot.log (Logger.playerbots.loot dans worldserver.conf).",
+    /* private:start */lootOff: "Pas de journal du butin : le serveur de jeu n’écrit pas encore de BotLoot.log (Logger.playerbots.loot dans worldserver.conf).",/* private:end */
     lootNone: "Rien pour ce filtre dans le journal pour l’instant. Donjons et raids ne se distinguent qu’avec un module de bots qui écrit où l’objet est tombé.",
     lootDemo: "Butin factice : le journal est absent.",
     dcRuns: "Runs Dungeon Clear (détail)", parts: n => n + " dc on à la suite", leader: "mené par", noRealRun: "Aucun run réel depuis le démarrage du serveur.", noSim: "Aucun donjon simulé en ce moment.", noBg: "Aucun champ de bataille simulé en ce moment.",
-    simOff: "Les donjons simulés sont coupés : AiPlayerbot.CoaWorld.DungeonSim.Enable = 1 dans playerbots.conf.",
+    /* private:start */simOff: "Les donjons simulés sont coupés : AiPlayerbot.CoaWorld.DungeonSim.Enable = 1 dans playerbots.conf.",/* private:end */
     phase: { gathering: "rassemblement", inside: "à l’intérieur", back: "retour", playing: "en cours" }, faction: { alliance: "Alliance", horde: "Horde" },
     realSim: (a, b) => a + " réels · " + b + " simulés", realOnly: "groupes réels", clearOf: n => "sur " + n + (n > 1 ? " runs" : " run") + " que le jeu sait juger", clearNone: "ces donjons ne le disent pas", clearHelp: "Terminé : le dernier boss est tombé. Un tiret : le jeu ne peut pas le dire, par exemple pour un groupe entré à pied qui n’a fini qu’une partie des ailes, ou quand des boss étaient déjà morts au début du run.", sinceAt: t => "depuis " + t, simItems: n => n + " objets ramassés par les runs simulés aujourd’hui",
-    raidsTitle: "Raids du soir de la semaine", raidsNone: "Pas encore de raid du soir cette semaine (CoA Bots 3.6.0 : AiPlayerbot.CoaWorld.RaidSim).",
+    raidsTitle: "Raids du soir de la semaine", /* private:start */raidsNone: "Pas encore de raid du soir cette semaine (CoA Bots 3.6.0 : AiPlayerbot.CoaWorld.RaidSim).",/* private:end */
     raidLast: d => "dernier soir " + d, raidTonight: "ce soir", runs60: (a, b, c) => "Bots 60 aujourd’hui : " + a + " avec 1 run simulé · " + b + " avec 2 · " + c + " avec 3 ou plus",
     bgBought: (p, shop) => "Équipement d’honneur acheté aujourd’hui : " + p + " après un BG simulé" + (shop === null ? "" : ", " + shop + " dans les rondes d’honneur (vrais BG)"),
     bgToday: (m, a, h, hon) => "Aujourd’hui : " + m + " matchs, victoires Alliance " + a + " · Horde " + h + ", " + hon + " points d’honneur", won: side => "victoire " + side, honor: "honneur",
     everyone: "Tout le monde en ligne", allChars: "Personnages en ligne", whoCols: ["Joueurs", "Alts", "Bots", "Total"], split: (p, a, b) => p + " joueurs · " + a + " alts · " + b + " bots",
     place: { arena: "Arène", battleground: "Champ de bataille", raid: "Raid", dungeon: "Donjon", capital: "Capitale", world: "Dans le monde" },
-    raidPart: n => "dont " + n + " en raid", everyoneHelp: "Les joueurs, leurs alts et bots de groupe, et les bots aléatoires ; chacun compté une fois, au premier lieu qui convient : arène, champ de bataille, raid, donjon, capitale, monde.", soon: "arrive avec CoA Bots 3.0", perfOff: "PerfMon est coupé sur ce royaume : pas de coût par stratégie. Active-le avec .playerbots pmon toggle (maître de jeu, en jeu ou à la console du monde), ou AiPlayerbot.PerfMonEnabled = 1 dans playerbots.conf.",
+    raidPart: n => "dont " + n + " en raid", everyoneHelp: "Les joueurs, leurs alts et bots de groupe, et les bots aléatoires ; chacun compté une fois, au premier lieu qui convient : arène, champ de bataille, raid, donjon, capitale, monde.", soon: "arrive avec CoA Bots 3.0", /* private:start */perfOff: "PerfMon est coupé sur ce royaume : pas de coût par stratégie. Active-le avec .playerbots pmon toggle (maître de jeu, en jeu ou à la console du monde), ou AiPlayerbot.PerfMonEnabled = 1 dans playerbots.conf.",/* private:end */
     waiting: what => "En attente du premier relevé (" + what + ") : le serveur l’écrit quand cette page le demande, en général en moins de deux minutes.",
-    missing: (what, key) => "Pas de " + what + " sur ce royaume : active " + key + " = 1 dans playerbots.conf (avec AiPlayerbot.CoaDataFiles = 1), puis redémarre le royaume.",
+    /* private:start */missing: (what, key) => "Pas de " + what + " sur ce royaume : active " + key + " = 1 dans playerbots.conf (avec AiPlayerbot.CoaDataFiles = 1), puis redémarre le royaume.",/* private:end */
     noDataYet: "Pas encore de données : les groupes réels et simulés arrivent avec CoA Bots 3.0 (CoA SquidBot, CoA Monde, Dungeon Clear).",
-    files: { world: "fichier de population et de santé (world.json)", economy: "fichier d’économie (economy.json)", monde: "fichier de vie du monde (monde.json)", events: "journal (events.jsonl)" },
-    zones: "Où ils sont", capital: "capitale", activities: "Ce qu'ils font", souls: "Âmes", surnames: "Surnoms", soonL1: "arrive avec CoA Bots 3.0 (L1)", soulsOff: "Les âmes sont coupées sur ce royaume (AiPlayerbot.CoaSoul.Enable = 0).",
+    /* private:start */files: { world: "fichier de population et de santé (world.json)", economy: "fichier d’économie (economy.json)", monde: "fichier de vie du monde (monde.json)", events: "journal (events.jsonl)" },/* private:end */
+    zones: "Où ils sont", capital: "capitale", activities: "Ce qu'ils font", souls: "Âmes", surnames: "Surnoms", soonL1: "arrive avec CoA Bots 3.0 (L1)", /* private:start */soulsOff: "Les âmes sont coupées sur ce royaume (AiPlayerbot.CoaSoul.Enable = 0).",/* private:end */
     surnameMode: ["Aucun", "« Bot »", "Liste"], surnameHelp: ["Les bots ne montrent que leur prénom.", "Chaque bot s'appelle « Prénom Bot » (comme en 2.x).", n => "Un nom de famille par bot, tiré une fois pour toutes d'une liste de " + n + "."],
     mostWorn: "Les plus portés",
     act: { quest: "En quête", grind: "Farm", camp: "Campent", city: "En ville", travel: "En voyage", flight: "En vol", wander_random: "Se promènent", wander_npc: "Chez les PNJ",
@@ -220,8 +220,8 @@ const VIVANT_WORDS = {
     ahbot: "Bot de l’hôtel des ventes, 24 h", listed: "Mises en vente", bought: "Achats", goldIn: "Or reçu", goldOut: "Or dépensé",
     ramping: "Montée en charge", rampFoot: (o, t) => o + " / " + t + " bots connectés, tick compté 5 min après 95 %", rampLeft: m => "tick compté dans " + m + " min",
     maxSinceStart: "max depuis le démarrage", stuckSince: t => "Bots coincés à un moment depuis " + t, unstuckSince: t => "Décoincés depuis " + t, detections: n => n + " détections",
-    stuckEvents: "D’après le journal (coincés et décoincés)", liveLog: "Logs en direct", logHelp: "Les dernières lignes de CoaBots.log, relues toutes les 15 s.", logFilter: "Filtrer",
-    noLog: "Pas de CoaBots.log pour ce royaume.", noMatch: "Aucune ligne ne correspond.",
+    stuckEvents: "D’après le journal (coincés et décoincés)", liveLog: "Logs en direct", /* private:start */logHelp: "Les dernières lignes de CoaBots.log, relues toutes les 15 s.",/* private:end */ logFilter: "Filtrer",
+    /* private:start */noLog: "Pas de CoaBots.log pour ce royaume.",/* private:end */ noMatch: "Aucune ligne ne correspond.",
     soul: { lazy: "Paresseux", quester: "Quêteur", wanderer: "Flâneur", trader: "Commerçant", pvp: "JcJ" },
     auctions: "Enchères", goldAll: "Or en circulation", goldBots: "Détenu par les bots", sold24: "Vendus, 24 h", crafted24: "Fabriqués, 24 h", ordersTile: "Commandes (50 dernières)", refusedN: n => n + " refusée(s)", goldWait: "premier compte sous 10 min", needs: what => "Rien pour l’instant : il faut " + what + " dans les réglages du module.", nothing24: "Rien pour l’instant sur les dernières 24 h.", noAuction: "Aucune enchère pour l’instant.",
     categories: "Prix par catégorie", cat: "Catégorie", avg: "Moyen", band: "Bas · usuel · haut", volume: "Vendus 24 h",
@@ -238,7 +238,7 @@ const VIVANT_WORDS = {
     bgBracket: "tranche de BG", bgNames: { "Warsong Gulch": "Goulet des Chanteguerres", "Arathi Basin": "Bassin d'Arathi", "Alterac Valley": "Vallée d'Alterac", "Eye of the Storm": "L'Œil du cyclone" },
     countedAgo: t => "compté il y a " + t, people: "Sang neuf", peopleOn: "En ligne", peopleOff: "En réserve", peopleMade: (n, d) => n + " personnages repartis du niveau 1 depuis le début" + (d === null ? "" : ", dont " + d + " sur un jour"),
     byBand: (real, sim) => "Donjons du jour par tranche de niveaux (niveau moyen du groupe) : " + real + " réels, " + sim + " simulés", band: "Niveaux",
-    tick: "Tick du monde", tickFoot: (p, m) => (p === null ? "" : "95 % sous " + p + " ms · ") + (m === null ? "" : "max " + m + " ms"), botsCpu: "Bots par tick", botsCpuFoot: p => "95 % du temps sous " + p + " ms", perfNone: "non mesuré (PerfMon coupé)",
+    tick: "Tick du monde", tickFoot: (p, m) => (p === null ? "" : "95 % sous " + p + " ms · ") + (m === null ? "" : "max " + m + " ms"), botsCpu: "Bots par tick", botsCpuFoot: p => "95 % du temps sous " + p + " ms", /* private:start */perfNone: "non mesuré (PerfMon coupé)",/* private:end */
     build: "Temps d’écriture des chiffres de cette page", buildFoot: "pris au jeu à chaque fois, tous fichiers ensemble", strategies: "Coût par stratégie, microsecondes par tick",
     stuckList: "Bots coincés", noStuck: "Aucun bot coincé.", since: "depuis", tickChart: "Tick (ms), 6 h", botsChart: "Bots en ligne, 6 h", curveWait: "La courbe se dessine au fil des relevés : un point toutes les 5 minutes tant que cette page est ouverte.",
     actionsSoon: "Les commandes aux bots (arrêt, reprise, invocation, décoincer) arriveront avec le module, par la console du monde.",
@@ -289,7 +289,7 @@ function renderVivant() {
   const host = document.getElementById("vivantPage");
   if (!host || !VIVANT) return;
   const w = VW();
-  if (VIVANT.error && !VIVANT.world) { host.innerHTML = '<div class="banner">' + esc(VIVANT.error) + "</div>"; return; }
+  if (VIVANT.error && !VIVANT.world) { host.innerHTML = '<div class="banner">' + esc(serverSays(VIVANT.error)) + "</div>"; return; }
   // No tabs any more (the user, 05/12): each part has its menu entry. Living world: what the bots do, the world's life and
   // their gear; Economy (with the auction house below where the page has one); Groups & dungeons; the health of the bots is
   // the administrators' (Server control > Bots health, "#vivant/health").
@@ -329,7 +329,7 @@ function vivantPart(tab, body, w) {
   } else ({ population: vivantPopulation, monde: vivantMonde, economy: vivantEconomy, enchanters: vivantEnchanters, equipment: vivantEquipment, groups: vivantGroups, loot: vivantLoot, health: vivantHealth })[tab](body, w);
 }
 
-function topicError(data) { return data && data.error ? '<div class="banner">' + esc(data.error) + "</div>" : ""; }
+function topicError(data) { return data && data.error ? '<div class="banner">' + esc(serverSays(data.error)) + "</div>" : ""; }
 
 function vivantPopulation(body, w) {
   const d = VIVANT.world || {};
@@ -395,8 +395,8 @@ function vivantPopulation(body, w) {
 }
 
 const DAY = 86400;
-const OPTION_KEYS = { world: "AiPlayerbot.CoaLive.DataFile.Enable", economy: "AiPlayerbot.CoaEconomy.DataFile.Enable",
-  monde: "AiPlayerbot.CoaWorld.StateFile.Enable", events: "AiPlayerbot.CoaWorld.Events.Enable" };
+const OPTION_KEYS = { /* private:start */world: "AiPlayerbot.CoaLive.DataFile.Enable",/* private:end */ /* private:start */economy: "AiPlayerbot.CoaEconomy.DataFile.Enable",/* private:end */
+  /* private:start */monde: "AiPlayerbot.CoaWorld.StateFile.Enable",/* private:end */ /* private:start */events: "AiPlayerbot.CoaWorld.Events.Enable" /* private:end */};
 // Battlegrounds and arenas (map ids): world.json counts their bots under "pvp", never under "dungeon".
 const BG_MAPS = new Set([30, 489, 529, 566, 607, 628, 559, 562, 572, 617, 618, 1681, 1682, 1911]);   // without the map's own type (z.pvp)
 const recentEvents = (kinds, span) => (VIVANT.events || []).filter(e => kinds.includes(e.kind) && (!span || Date.now() / 1000 - e.at < span));
@@ -581,7 +581,7 @@ function vivantEquipment(body, w) {
   const bands = g.bands || [];
   const head = '<section class="card"><h2>' + esc(w.gearTitle) + "</h2>";
   if (!g.at) {
-    body.innerHTML = head + '<p class="empty">' + esc(g.error ? w.gearFail(g.error) : w.gearFirst) + "</p></section>";
+    body.innerHTML = head + '<p class="empty">' + esc(g.error ? w.gearFail(serverSays(g.error)) : w.gearFirst) + "</p></section>";
     return;
   }
   const sum = (key, weight) => bands.reduce((n, b) => n + (b[key] || 0) * (weight ? b[weight] || 0 : 1), 0);
@@ -605,7 +605,7 @@ function vivantEquipment(body, w) {
     [w.gearEnch, pct(avg("ench", "items")), ""]]) +
     head + (rows ? '<div class="scroll"><table><thead><tr>' + w.gearHead.map((h, i) => "<th" + (i && i !== 5 ? ' class="r"' : "") + ">" + esc(h) + "</th>").join("") +
       "</tr></thead><tbody>" + rows + "</tbody></table></div>" : '<p class="empty">' + esc(w.gearNone) + "</p>") +
-    '<p class="meta">' + esc(w.gearNote) + "</p>" + (g.error ? '<p class="meta bad-text">' + esc(w.gearFail(g.error)) + "</p>" : "") + "</section>" +
+    '<p class="meta">' + esc(w.gearNote) + "</p>" + (g.error ? '<p class="meta bad-text">' + esc(w.gearFail(serverSays(g.error))) + "</p>" : "") + "</section>" +
     '<section class="card"><h2>' + esc(w.gearCurve) + '</h2><div class="tabs" role="tablist">' + Object.keys(w.gearMetric).map(k =>
       '<button type="button" data-gmetric="' + k + '" aria-selected="' + (k === GEAR_METRIC) + '">' + esc(w.gearMetric[k]) + "</button>").join("") +
     '</div><div class="chart" id="vvGear"></div></section>';

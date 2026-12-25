@@ -200,7 +200,7 @@ function renderMinds() {
   const legends = typeof legendsWords === "function"
     ? '<div class="mind-row"><button class="btn" type="button" id="legendsOpen">' + esc(legendsWords().open) + "</button></div>" : "";
   if (!MINDS || MINDS.error) {
-    host.innerHTML = legends + '<section class="card"><p class="empty">' + esc((MINDS && MINDS.error) || "…") + "</p></section>";
+    host.innerHTML = legends + '<section class="card"><p class="empty">' + esc((MINDS && serverSays(MINDS.error)) || "…") + "</p></section>";
     return;
   }
   const url = mindsSetting("AiPlayerbot.CoaMind.Url").value || "";
@@ -215,7 +215,7 @@ function renderMinds() {
   const testLine = !test ? "" : test.ok
     ? '<p class="meta ok">' + esc(test.models.length ? w.found(test.models.length, test.ms) : w.noModels) + "</p>"
       + (test.local ? "" : '<p class="warn">' + esc(w.notLocal) + "</p>")
-    : '<p class="warn">' + esc(test.error || "") + "</p>";
+    : '<p class="warn">' + esc(serverSays(test.error)) + "</p>";
   // known false: a key this server does not have yet (before 3.4.2), not shown and never written
   const others = (MINDS.settings || []).filter(s => s.known !== false && !/\.(Url|Model|KeepAliveMinutes)$/.test(s.key));
   const keepAlive = (MINDS.settings || []).filter(s => /\.KeepAliveMinutes$/.test(s.key));
@@ -312,7 +312,7 @@ function mindsMemory(w) {
     + ((r.events || []).length ? '<br><span class="meta mind-events">' + r.events.map(e => esc((w.events[e.kind] || e.kind) + (e.detail ? " " + e.detail : ""))).join(" · ") + "</span>" : "")
     + "</td><td>" + (canErase ? '<button class="btn small" type="button" data-mind-forget="' + esc(r.player) + '" data-mind-bot="' + esc(r.bot) + '">' + esc(w.forget) + "</button>" : "")
     + "</td></tr>").join("");
-  const empty = m.missing ? w.noTable : m.error ? w.memoryError + " " + m.error : w.noMemory;
+  const empty = m.missing ? w.noTable : m.error ? w.memoryError + " " + serverSays(m.error) : w.noMemory;
   return '<section class="card"><h2>' + esc(w.memory) + '</h2><p class="meta">' + esc(w.memoryHelp(days)) + "</p>"
     + '<form class="mind-row" id="mindFilter"><input id="mindPlayer" type="text" placeholder="' + esc(w.filter) + '" value="' + esc(MINDS_PLAYER) + '">'
     + '<button class="btn small" type="submit">' + esc(w.show) + "</button>"
@@ -355,8 +355,8 @@ document.addEventListener("click", async event => {
     const result = await mindsPost("settings", { changes });
     if (!result.errors && !result.error && "AiPlayerbot.BotTextLocale" in changes) MINDS_RELOAD_CONFIG = true;
     await loadMinds();
-    mindsNote(result.errors ? Object.entries(result.errors).map(([k, v]) => k.replace("AiPlayerbot.CoaMind.", "") + ": " + v).join(" · ")
-      : result.error || (MINDS.launcher ? w.savedRealm : w.saved));
+    mindsNote(result.errors ? Object.entries(result.errors).map(([k, v]) => k.replace("AiPlayerbot.CoaMind.", "") + ": " + serverSays(v)).join(" · ")
+      : serverSays(result.error) || (MINDS.launcher ? w.savedRealm : w.saved));
   } else if (target.closest("[data-mind-tier]")) {
     // a tier only chooses the model in the list: Save writes it, like any other change
     const model = target.closest("[data-mind-tier]").dataset.mindTier, select = document.getElementById("mindModel");
@@ -368,7 +368,7 @@ document.addEventListener("click", async event => {
     target.disabled = true;
     const result = await mindsPost("reload", MINDS_RELOAD_CONFIG ? { config: true } : {});
     if (!result.error) MINDS_RELOAD_CONFIG = false;
-    mindsNote(result.error || result.answer || w.applied);
+    mindsNote(serverSays(result.error || result.answer) || w.applied);
     target.disabled = false;
   } else if (target.dataset.mindForget) {
     const player = target.dataset.mindForget, bot = target.dataset.mindBot || "";
@@ -376,7 +376,7 @@ document.addEventListener("click", async event => {
     target.disabled = true;
     const result = await mindsPost("forget", { player, bot });
     await loadMinds();
-    mindsNote(result.error || result.answer || "");
+    mindsNote(serverSays(result.error || result.answer));
   } else if (target.id === "mindAll") {
     MINDS_PLAYER = "";
     MINDS_OFFSET = 0;

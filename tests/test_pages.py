@@ -1,6 +1,8 @@
 """What each page carries: View as and this machine's tools never reach the public site or the shared page."""
+import ast
 import datetime
 import glob
+import inspect
 import json
 import os
 import re
@@ -8,17 +10,24 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
+import threading
 import types
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import squidbots  # noqa: E402
-from webapp import access  # noqa: E402
+from webapp import access, accounts, minds  # noqa: E402
 
 
 def page(files):
     text = files["index.html"]
     return text.decode("utf-8") if isinstance(text, bytes) else text
+
+
+# What a visitor is never told: an option, a log, a file or a path of the server.
+NAMED = re.compile(r"AiPlayerbot|Logger\.|pmon|PerfMon|worldserver|playerbots|CoaBots|\w\.(?:log|conf|jsonl?|csv|sql|dbc|exe|py|txt|ini|dist)\b"
+                   r"|[A-Za-z]:[\\/]\w|\w[\\/]\w+\.\w+", re.I)
 
 
 class PagesTest(unittest.TestCase):
@@ -72,27 +81,99 @@ class PagesTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "node is not here")
     def test_visitor_is_told_no_setting(self):
         """No sentence of the public Living world names an option, a log, a file or a path of the server."""
-        text = squidbots.public_files()["static/vivant.js"].decode("utf-8")
-        code = text[text.index("const VIVANT_WORDS"):text.index("let VIVANT = null")]
         dump = """
             const flat = (at, v) => typeof v === "object" && v ? Object.entries(v).flatMap(([k, x]) => flat(at + "." + k, x)) : [at + ": " + String(v)];
             for (lang of ["en", "fr"]) for (const line of flat(lang, VW())) console.log(JSON.stringify(line));"""
-        named = re.compile(r"AiPlayerbot|Logger\.|pmon|PerfMon|worldserver|playerbots|CoaBots|\w\.(?:log|conf|jsonl?|csv|sql|dbc|exe|py|txt|ini|dist)\b|[A-Za-z]:[\\\\/]\w|\w[\\\\/]\w+\.\w+", re.I)
 
-        def said(public):
+        def said(public, text):
+            code = text[text.index("const VIVANT_WORDS"):text.index("let VIVANT = null")]
             source = 'const PUBLIC = %s; let lang = "en";\n' % public + code + dump
             run = subprocess.run(["node", "-"], input=source.encode("utf-8"), capture_output=True, timeout=30)
             lines = [json.loads(line) for line in run.stdout.decode("utf-8").splitlines()]
             self.assertGreater(len(lines), 400, run.stderr[-300:])
-            return [line for line in lines if named.search(line)]
-        self.assertEqual(said("true"), [])
-        caught = {line.split(":")[0] for line in said("false")}         # the pattern does see them on this machine's page
-        self.assertLessEqual({"en.missing", "fr.capNone", "en.enchNone", "fr.noLog", "en.lootOff", "fr.files.world"}, caught)
+            return lines
+        public = said("true", squidbots.public_files()["static/vivant.js"].decode("utf-8"))
+        self.assertEqual([line for line in public if NAMED.search(line)], [])
+        with open(os.path.join(squidbots.HERE, "static", "vivant.js"), encoding="utf-8") as handle:
+            here = said("false", handle.read())         # the pattern does see them on this machine's page
+        self.assertLessEqual({"en.missing", "fr.capNone", "en.enchNone", "fr.noLog", "en.lootOff", "fr.files.world"},
+                             {line.split(":")[0] for line in here if NAMED.search(line)})
+        keys = lambda lines: {line.split(":")[0] for line in lines if ".files" not in line.split(":")[0]}  # noqa: E731
+        self.assertEqual(keys(here) - keys(public), set())       # each sentence taken out has its plain one
+
+    def test_public_source_names_no_setting(self):
+        """Not shown is not enough: the sentences of the administrators are not in the public scripts either."""
+        own = {'"stats.json"', '"pvp.json"', '"realms.json"', '"live.json"', '"vivant.json"', '"worldmap.json"'}
+        text = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|`[^`]*`')
+        for name in ("static/dashboard.js", "static/vivant.js"):
+            source = re.sub(r"/\*.*?\*/", "", squidbots.public_files()[name].decode("utf-8"), flags=re.S)
+            source = re.sub(r"(^|\s)//.*", "", source).replace("https://github.com/Zyth45/mod-playerbots/tree/coa", "")
+            self.assertEqual([t for t in text.findall(source) if NAMED.search(t) and t not in own], [], name)
+            self.assertGreater(len(text.findall(source)), 1000)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not here")
+    def test_server_messages_have_their_french(self):
+        """Each sentence the dashboard's server may answer has its French in server.js."""
+        inside = {"the helpers of server.js were not found for the public vivant.js", "the public dashboard.js is not switched to its public mode",
+                  "the shared page cannot be built: %r", "private code left in the public %s: %r", "only int and str go into a query",
+                  "%d placeholders for %d values", "%s is not a DBC file", "armory", "market", "gone", "%s: %s", "%s.json: schema %r is not one this dashboard reads (squidbot.%s/%d)"}
+
+        def literals(node):
+            if isinstance(node, ast.Constant):
+                return [node.value] if isinstance(node.value, str) else []
+            if isinstance(node, ast.BinOp):
+                more = literals(node.left)
+                return [t + "%s" for t in more] if isinstance(node.op, ast.Add) else more
+            if isinstance(node, ast.IfExp):
+                return literals(node.body) + literals(node.orelse)
+            return [t for v in node.values for t in literals(v)] if isinstance(node, ast.BoolOp) else []
+        said = set()
+        for path in ["squidbots.py", "botconfig.py"] + ["webapp/%s.py" % n for n in
+                     ("access", "accounts", "altrp", "armory", "countdown", "gm", "legends", "minds", "ra", "reports", "schedule", "vivant")]:
+            with open(os.path.join(squidbots.HERE, *path.split("/")), encoding="utf-8") as handle:
+                tree = ast.parse(handle.read())
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call):
+                    said.update(t for a in node.exc.args for t in literals(a))
+                elif isinstance(node, ast.Dict):
+                    said.update(t for k, v in zip(node.keys, node.values) if isinstance(k, ast.Constant) and k.value == "error" for t in literals(v))
+                elif isinstance(node, ast.Assign) and ast.unparse(node.targets[0]).startswith("errors["):
+                    said.update(literals(node.value))
+        for func in (squidbots.mysql_error, squidbots.botconfig.validate, minds.checked, minds.clean_url, accounts.Accounts.create):
+            for node in ast.walk(ast.parse(textwrap.dedent(inspect.getsource(func)))):
+                if isinstance(node, ast.Return) and node.value:
+                    said.update(t for v in (node.value.elts if isinstance(node.value, ast.Tuple) else [node.value]) for t in literals(v)
+                                if " " in t and t != "account create")
+        said = sorted(said - inside)
+        self.assertGreater(len(said), 100)
+        with open(os.path.join(squidbots.HERE, "static", "server.js"), encoding="utf-8") as handle:
+            text = handle.read()
+        code = text[text.index("const SAYS_FR"):text.index("/* ------------------------------------------------------------- server health")]
+        samples = [re.sub(r"%[sdr]", "7", t) for t in said]
+        run = subprocess.run(["node", "-"], capture_output=True, timeout=30, input=("let SERVER_SAYS = null;\n" + code
+                             + "console.log(JSON.stringify(%s.map(t => [t, SERVER_SAYS(t)])));" % json.dumps(samples + ["Write the reason.",
+                               "The level is between 1 and 80.", "ValueError: too long", "Player Ana says hello"])).encode("utf-8"))
+        answers = dict(json.loads(run.stdout.decode("utf-8")))
+        self.assertEqual(answers.pop("Player Ana says hello"), "Player Ana says hello")      # the game's own words stay
+        self.assertEqual(answers["Write the reason."], "Il manque la raison.")
+        self.assertEqual(answers["The level is between 1 and 80."], "Valeur hors limites pour le niveau : de 1 à 80.")
+        self.assertEqual(answers["ValueError: too long"], "trop long")
+        self.assertEqual([en for en, fr in answers.items() if en == fr or "%s" in fr or "undefined" in fr], [])
 
     def test_words_are_hidden_by_no_local_name(self):
         """renderMap had its own W, a width: without the map's outlines, W.mapMissing stopped the page (24/12)."""
-        with open(os.path.join(squidbots.HERE, "static", "dashboard.js"), encoding="utf-8") as handle:
-            self.assertEqual(re.findall(r"^\s+(?:const|let|var) (?:\w+ = \w+, )*W\b *[=,;].*", handle.read(), re.M), [])
+        own = re.compile(r"^\s+(?:const|let|var) (?:\w+ = \w+, )*W\b *[=,;].*"                # a local W
+                         r"|\bfunction\b[^(\n]*\((?:[^()\n]*[,{\[] *)?W *[,=)}\]].*"           # function f(a, W), ({ W })
+                         r"|\((?:[^()\n]*[,{\[] *)?W *(?:[,=}\]][^()\n]*)?\) *=>.*|(?<![\w.])W *=>.*"  # (a, W) => , W =>
+                         r"|\b(?:const|let|var) *[{\[][^=\n]*\bW\b[^=\n]*[}\]] *=.*|\b(?:for|catch) *\((?:(?:const|let|var) +)?W\b.*", re.M)
+        for bad in ("  const W = 1002, H = 668;", "  const H = 6, W = 1;", "function f(a, W) {", "function f({ W }) {", "x.map((a, W) => a)",
+                    "x.map(W => W)", "  const { H, W } = size;", "for (const W of all) {", "catch (W) {", "((W = 3) => 1)"):
+            self.assertRegex(bad, own)
+        for fine in ("f(W, () => 1)", "card(W.pvp, [W.a])", "  W = WORDS[lang];", "esc(W[key])", "f(a, W.b => 1)"):
+            self.assertNotRegex(fine, own)
+        for path in glob.glob(os.path.join(squidbots.HERE, "static", "*.js")):
+            with open(path, encoding="utf-8") as handle:
+                self.assertEqual([m.group() for m in own.finditer(handle.read())], [], os.path.basename(path))
 
     def test_public_copy_keeps_what_is_waited_for(self):
         out = squidbots.public_vivant({"demo": [], "missing": ["world"], "waiting": ["world"], "world": {}})
@@ -103,17 +184,40 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(squidbots.curve_gain(points, 1, 4, "quests"), 60)      # not 30 - 100
         self.assertEqual(squidbots.curve_gain(points, 1, 2, "quests"), 50)
         self.assertIsNone(squidbots.curve_gain(points, 4, 9, "quests"))
+        for p, gained in zip(points[1:], (500, 540, 560)):       # counted bot by bot from the second point on
+            p["questsGained"] = gained
+        self.assertEqual(squidbots.curve_gain(points, 1, 4, "quests"), 50 + 60)
+
+    def test_gains_bot_by_bot(self):
+        bot = lambda guid, kills, quests: {"guid": guid, "kills": kills, "quests": quests}  # noqa: E731
+        gains = lambda s: tuple(s["total"][k] - s["start"][k] for k in ("kills", "quests"))  # noqa: E731
+        state = squidbots.count_gains({}, 1, {"kills": 30, "quests": 4}, [bot(1, 100, 10), bot(2, 5000, 900)])
+        self.assertEqual(gains(state), (30, 4))                 # what the page already showed goes on
+        state = json.loads(json.dumps(state))                   # read back from the disk
+        state = squidbots.count_gains(state, 1, {"kills": 0, "quests": 0}, [bot(1, 110, 11), bot(3, 2, 0)])
+        self.assertEqual(gains(state), (40, 5))                 # 2 replaced by 3: nothing lost, nothing made up
+        state = squidbots.count_gains(state, 1, {"kills": 0, "quests": 0}, [bot(1, 90, 11), bot(3, 7, 1)])
+        self.assertEqual(gains(state), (45, 6))                 # a count that falls brings nothing
+        again = squidbots.count_gains(state, 2, {"kills": 0, "quests": 0}, [bot(1, 95, 11)])
+        self.assertEqual(gains(again), (0, 0))                  # baseline.json deleted: from nothing
+        self.assertEqual(again["total"]["kills"], state["total"]["kills"] + 5)       # the curve goes on
+
+    def test_kills_of_a_name_taken_again(self):
+        tally = squidbots.KillTally.__new__(squidbots.KillTally)
+        tally.lock, tally.bots = threading.Lock(), {"Old": (10, 5000), "Here": (3, 40)}
+        tally.keep({"Here", "New"})
+        self.assertEqual(tally.bots, {"Here": (3, 40)})
 
     @unittest.skipUnless(shutil.which("node"), "node is not here")
-    def test_quests_foot_never_negative(self):
+    def test_quests_foot(self):
         text = open(os.path.join(squidbots.HERE, "static", "dashboard.js"), encoding="utf-8").read().replace("\r\n", "\n")
         code = text[text.index("function questsFoot("):]
         code = code[:code.index("\n}\n") + 3] + """
-            const num = n => String(n), W = { figNow: "now", figQuestsFoot: s => "since " + s, figQuestsGain: (n, s) => n + " more than " + s };
-            console.log([questsFoot(80, { since: "D", quests: -120 }), questsFoot(80, { since: "D", quests: 2 }),
+            const num = n => String(n), W = { figQuestsFoot: s => "since " + s, figQuestsGain: (n, s) => n + " since " + s };
+            console.log([questsFoot(80, { since: "D", quests: 2 }),
               questsFoot(80, { since: "D", quests: 80 }), questsFoot(80, {})].join("|"));"""
         out = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30).stdout.strip()
-        self.assertEqual(out, "now|2 more than D|since D|")
+        self.assertEqual(out, "2 since D|since D|")
 
     def test_no_name_declared_by_two_scripts(self):
         """A const of dashboard.js that alts.js declares too stops the whole second file (24/12), and node --check says nothing."""

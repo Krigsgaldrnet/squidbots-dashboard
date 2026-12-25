@@ -93,7 +93,7 @@ function renderLegends() {
       host.innerHTML = top + '<section class="card"><h2>' + esc(w.title) + '</h2><p class="meta">' + esc(w.intro) + '</p><p class="warn">' + esc(w.missing) + "</p></section>";
       return;
     }
-    host.innerHTML = top + '<section class="card"><p class="empty">' + esc((LEGENDS && LEGENDS.error) || "…") + "</p></section>";
+    host.innerHTML = top + '<section class="card"><p class="empty">' + esc((LEGENDS && serverSays(LEGENDS.error)) || "…") + "</p></section>";
     return;
   }
   const rows = LEGENDS.rows.map(r => legendRow(w, r)).join("");
@@ -116,7 +116,7 @@ async function legendsPost(action, body) {
 async function legendsChange(action, body) {
   const w = legendsWords(), result = await legendsPost(action, body);
   if (result.errors || result.error) {
-    LEGENDS_NOTE = result.error || Object.entries(result.errors).map(([k, v]) => (w[k] || k) + " : " + ((lang === "fr" && LEGENDS_ERRORS_FR[v]) || v)).join(" · ");
+    LEGENDS_NOTE = (result.error && serverSays(result.error)) || Object.entries(result.errors).map(([k, v]) => (w[k] || k) + " : " + ((lang === "fr" && LEGENDS_ERRORS_FR[v]) || serverSays(v))).join(" · ");
     const note = document.getElementById("legendNote");
     if (note) note.textContent = LEGENDS_NOTE;
     return false;

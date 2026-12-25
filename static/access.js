@@ -86,7 +86,7 @@ accessDialog.addEventListener("submit", async event => {
   }
   form.elements.password.value = "";
   button.disabled = false;
-  if (answer.error) { out.textContent = answer.error; return; }
+  if (answer.error) { out.textContent = serverSays(answer.error); return; }
   accessDialog.close();
   await loadMe();
 });

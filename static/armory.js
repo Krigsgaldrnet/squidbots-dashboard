@@ -149,7 +149,7 @@ function renderArmory() {
   armoryApi("/status").then(status => {
     const notes = document.getElementById("armoryNotes");
     if (!notes) return;
-    if (status.error) { notes.innerHTML = '<p class="armory-note bad-text">' + esc(status.error) + "</p>"; return; }
+    if (status.error) { notes.innerHTML = '<p class="armory-note bad-text">' + esc(serverSays(status.error)) + "</p>"; return; }
     notes.innerHTML = (status.names ? "" : '<p class="armory-note">' + esc(AW().noNames) + "</p>")
       + (noIconSource(status.icons) ? '<p class="armory-note">' + esc(AW().noIcons) + "</p>" : "");
   });
@@ -164,7 +164,7 @@ async function searchArmory() {
   if (text.length < 2) { results.innerHTML = '<p class="empty">' + esc(AW().hint) + "</p>"; return; }
   const data = await armoryApi("?name=" + encodeURIComponent(text));
   if (input.value.trim() !== text) return;              // typed on meanwhile
-  if (data.error) { results.innerHTML = '<p class="empty bad-text">' + esc(data.error) + "</p>"; return; }
+  if (data.error) { results.innerHTML = '<p class="empty bad-text">' + esc(serverSays(data.error)) + "</p>"; return; }
   if (!data.characters.length) { results.innerHTML = '<p class="empty">' + esc(AW().none) + "</p>"; return; }
   results.innerHTML = '<div class="char-grid">' + data.characters.map(c =>
     '<a class="char-card link" href="#armory/' + encodeURIComponent(c.name) + '"><div class="char-head">'
@@ -187,7 +187,7 @@ function renderTops() {
   const host = document.getElementById("armoryTops"), words = AW(), data = ARMORY_TOP;
   if (host && !data && typeof loadingHtml === "function") host.innerHTML = loadingHtml(words.loading);   // 2-3 s the first time (05/12)
   if (!host || !data) return;
-  if (data.error) { host.innerHTML = '<p class="empty bad-text">' + esc(data.error) + "</p>"; return; }
+  if (data.error) { host.innerHTML = '<p class="empty bad-text">' + esc(serverSays(data.error)) + "</p>"; return; }
   const kinds = [["all", words.topAll], ["players", words.topPlayers], ["bots", words.topBots]];
   // One card a line, as on the game's site: the rank, the name and "Level 60 Class", the value and its unit; the edge in the
   // faction's colour, the first three ranks in gold, silver and bronze.
@@ -266,7 +266,7 @@ async function renderCharacter(name, popup) {
   if (popup ? popup.dataset.sheet !== name : PAGE !== "armory" || armoryName() !== name) return;   // gone elsewhere meanwhile
   const back = popup ? "" : '<p class="back-link"><a href="#armory">' + esc(words.backToSearch) + "</a></p>";
   if (data.error) {
-    host.innerHTML = back + '<p class="empty bad-text">' + esc(data.error) + "</p>";
+    host.innerHTML = back + '<p class="empty bad-text">' + esc(serverSays(data.error)) + "</p>";
     return;
   }
   if (!popup) SHEET = data;

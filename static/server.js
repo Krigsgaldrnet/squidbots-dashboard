@@ -7,15 +7,15 @@ const SERVER_WORDS = {
     srvTick: "Server tick", srvTickFoot: "mean of the last updates", srvPlayers: "Players online",
     srvBots: "Bots online", srvRam: "Memory", srvRamFoot: m => "peak today " + m, srvCpu: "Processor",
     srvCpuFoot: (core, machine) => core + " of one core · " + machine + " of the PC", srvCrashes: "Crashes, 24 h",
-    srvCrashesFoot: last => (last ? "last " + last : "none"), srvUptime: "Up for", srvVersion: v => (v.bots ? "CoA Bots " + v.bots : "repack of " + v.repack) + (v.core ? ", core " + v.core : "") + (v.built ? ", built " + v.built : ""), srvStopped: "This realm's worldserver is not running.",
-    srvStarting: "The worldserver is starting: the world opens in a moment.",
+    srvCrashesFoot: last => (last ? "last " + last : "none"), srvUptime: "Up for", srvVersion: v => (v.bots ? "CoA Bots " + v.bots : "repack of " + v.repack) + (v.core ? ", core " + v.core : "") + (v.built ? ", built " + v.built : ""), /* private:start */srvStopped: "This realm's worldserver is not running.",/* private:end */
+    /* private:start */srvStarting: "The worldserver is starting: the world opens in a moment.",/* private:end */
     srvConsoleOff: "The world console does not answer: tick and players are unknown. ",
     srvHealth: "Health", srvCharts: "Over time", srvDay: "24 hours", srvWeek: "7 days", srvEvents: "Events",
     srvNoEvents: "Nothing yet: starts, stops and crash reports appear here.", srvEventKinds: { start: "Started", stop: "Stopped", crash: "Crash report", down: "Went down on its own (crash)", gone: "Stopped, not from this page (launcher, console, or a crash without a report)" },
     srvChartTick: "Tick (ms)", srvChartBots: "Bots online", srvChartPlayers: "Players online", srvChartRam: "Memory (MB)", srvChartCpu: "Processor (% of one core)",
     srvWaiting: "The first points arrive within a minute; the curves fill as the realm runs.",
     srvSampling: s => "measured every " + s + " s, without asking the database",
-    srvOff: "Measuring is off (monitorEvery = 0 in dashboard.json): only the state of the moment is shown.",
+    /* private:start */srvOff: "Measuring is off (monitorEvery = 0 in dashboard.json): only the state of the moment is shown.",/* private:end */
     hintGood: "All good: the world updates smoothly.",
     hintTick: t => "The world takes " + t + " ms per update: the game feels sluggish above 150 ms. Fewer bots (Bot settings) or a realm stopped helps.",
     hintTickWarn: t => "The tick is " + t + " ms: playable, but the server is busy.",
@@ -31,7 +31,7 @@ const SERVER_WORDS = {
     mkClass: ["Consumable", "Container", "Weapon", "Gem", "Armor", "Reagent", "Projectile", "Trade goods", "Generic",
       "Recipe", "Money", "Quiver", "Quest", "Key", "Permanent", "Miscellaneous", "Glyph"],
     mkItem: "Item", mkCount: "Qty", mkPrice: "Buyout", mkBid: "Bid", mkLeft: "Left", mkFrom: "Seller",
-    mkBotActions: "Auction house bot", mkBotHelp: "A sale cycle now, the settings of mod_ahbot.conf read again, or every auction of the bot taken down.",
+    mkBotActions: "Auction house bot", /* private:start */mkBotHelp: "A sale cycle now, the settings of mod_ahbot.conf read again, or every auction of the bot taken down.",/* private:end */
     mkUpdate: "Run a cycle", mkReload: "Reload settings", mkEmptyAh: "Empty its auctions",
     mkEmptyConfirm: "Take down every auction of the auction house bot on this realm?",
     gmConsole: "World console", gmOn: p => "connected · port " + p, gmOffline: "the realm is not running: actions need it online",
@@ -53,7 +53,7 @@ const SERVER_WORDS = {
     gmGmLevels: ["Player", "Moderator", "Game master", "Administrator"],
     gmJournal: "Journal", gmJournalEmpty: "No action yet on this realm.", gmDone: "Done", gmFailed: "Refused",
     gmConfirm: (what, who) => what + " — " + who + "?", gmBanned: "banned", gmMuted: "muted", gmSent: "Sent: ",
-    gmOffTools: "The GM tools are turned off in dashboard.json (gmTools).",
+    /* private:start */gmOffTools: "The GM tools are turned off in dashboard.json (gmTools).",/* private:end */
     gmReports: "Reports from the game", gmReportsHelp: "Bug reports, suggestions and ticket surveys players sent. Close one once it is dealt with: only this dashboard marks it, the game and its relay keep it.",
     gmNoReport: "Nothing sent from the game yet.", gmRepWindow: "Bug-report window", gmRepBugs: "Bugs and suggestions", gmRepSurveys: "Ticket surveys",
     gmRepState: { created: "sent", queued: "waiting to be sent", posting: "being sent", failed: "not sent", blocked: "refused by the service", uncertain: "to check" },
@@ -76,15 +76,15 @@ const SERVER_WORDS = {
     srvTick: "Tick serveur", srvTickFoot: "moyenne des dernières mises à jour", srvPlayers: "Joueurs en ligne",
     srvBots: "Bots en ligne", srvRam: "Mémoire", srvRamFoot: m => "pic du jour " + m, srvCpu: "Processeur",
     srvCpuFoot: (core, machine) => core + " d'un cœur · " + machine + " du PC", srvCrashes: "Plantages, 24 h",
-    srvCrashesFoot: last => (last ? "dernier " + last : "aucun"), srvUptime: "En ligne depuis", srvVersion: v => (v.bots ? "CoA Bots " + v.bots : "repack du " + v.repack) + (v.core ? ", cœur " + v.core : "") + (v.built ? ", compilé le " + v.built : ""), srvStopped: "Le worldserver de ce royaume est arrêté.",
-    srvStarting: "Le worldserver démarre : le monde ouvre dans un instant.",
+    srvCrashesFoot: last => (last ? "dernier " + last : "aucun"), srvUptime: "En ligne depuis", srvVersion: v => (v.bots ? "CoA Bots " + v.bots : "repack du " + v.repack) + (v.core ? ", cœur " + v.core : "") + (v.built ? ", compilé le " + v.built : ""), /* private:start */srvStopped: "Le worldserver de ce royaume est arrêté.",/* private:end */
+    /* private:start */srvStarting: "Le worldserver démarre : le monde ouvre dans un instant.",/* private:end */
     srvConsoleOff: "La console du monde ne répond pas : tick et joueurs inconnus. ",
     srvHealth: "Santé", srvCharts: "Dans le temps", srvDay: "24 heures", srvWeek: "7 jours", srvEvents: "Événements",
     srvNoEvents: "Rien pour l'instant : démarrages, arrêts et rapports de plantage s'affichent ici.", srvEventKinds: { start: "Démarré", stop: "Arrêté", crash: "Rapport de plantage", down: "Tombé tout seul (plantage)", gone: "Arrêté, pas depuis cette page (launcher, console, ou plantage sans rapport)" },
     srvChartTick: "Tick (ms)", srvChartBots: "Bots en ligne", srvChartPlayers: "Joueurs en ligne", srvChartRam: "Mémoire (Mo)", srvChartCpu: "Processeur (% d'un cœur)",
     srvWaiting: "Les premiers points arrivent dans la minute ; les courbes se remplissent pendant que le royaume tourne.",
     srvSampling: s => "mesuré toutes les " + s + " s, sans interroger la base",
-    srvOff: "La mesure est coupée (monitorEvery = 0 dans dashboard.json) : seul l'état du moment s'affiche.",
+    /* private:start */srvOff: "La mesure est coupée (monitorEvery = 0 dans dashboard.json) : seul l'état du moment s'affiche.",/* private:end */
     hintGood: "Tout va bien : le monde se met à jour sans à-coups.",
     hintTick: t => "Le monde met " + t + " ms par mise à jour : le jeu rame au-delà de 150 ms. Moins de bots (Réglages) ou un royaume arrêté aide.",
     hintTickWarn: t => "Le tick est de " + t + " ms : jouable, mais le serveur est chargé.",
@@ -100,7 +100,7 @@ const SERVER_WORDS = {
     mkClass: ["Consommable", "Sac", "Arme", "Gemme", "Armure", "Composant", "Projectile", "Artisanat", "Générique",
       "Recette", "Monnaie", "Carquois", "Quête", "Clé", "Permanent", "Divers", "Glyphe"],
     mkItem: "Objet", mkCount: "Qté", mkPrice: "Achat immédiat", mkBid: "Offre", mkLeft: "Reste", mkFrom: "Vendeur",
-    mkBotActions: "Bot de l'hôtel des ventes", mkBotHelp: "Un cycle de ventes tout de suite, les réglages de mod_ahbot.conf relus, ou toutes les enchères du bot retirées.",
+    mkBotActions: "Bot de l'hôtel des ventes", /* private:start */mkBotHelp: "Un cycle de ventes tout de suite, les réglages de mod_ahbot.conf relus, ou toutes les enchères du bot retirées.",/* private:end */
     mkUpdate: "Lancer un cycle", mkReload: "Relire les réglages", mkEmptyAh: "Vider ses enchères",
     mkEmptyConfirm: "Retirer toutes les enchères du bot de l'hôtel des ventes sur ce royaume ?",
     gmConsole: "Console du monde", gmOn: p => "connectée · port " + p, gmOffline: "le royaume est arrêté : les actions demandent qu'il tourne",
@@ -122,7 +122,7 @@ const SERVER_WORDS = {
     gmGmLevels: ["Joueur", "Modérateur", "Maître de jeu", "Administrateur"],
     gmJournal: "Journal", gmJournalEmpty: "Aucune action sur ce royaume pour l'instant.", gmDone: "Fait", gmFailed: "Refusé",
     gmConfirm: (what, who) => what + " — " + who + " ?", gmBanned: "banni", gmMuted: "muet", gmSent: "Envoyé : ",
-    gmOffTools: "Les outils MJ sont coupés dans dashboard.json (gmTools).",
+    /* private:start */gmOffTools: "Les outils MJ sont coupés dans dashboard.json (gmTools).",/* private:end */
     gmReports: "Rapports du jeu", gmReportsHelp: "Rapports de bug, suggestions et avis sur les tickets envoyés par les joueurs. Clos-en un une fois traité : seul ce dashboard le marque, le jeu et son relais le gardent.",
     gmNoReport: "Rien n'a encore été envoyé depuis le jeu.", gmRepWindow: "Fenêtre de rapport de bug", gmRepBugs: "Bugs et suggestions", gmRepSurveys: "Avis sur les tickets",
     gmRepState: { created: "envoyé", queued: "en attente d'envoi", posting: "en cours d'envoi", failed: "non envoyé", blocked: "refusé par le service", uncertain: "à vérifier" },
@@ -166,6 +166,137 @@ async function getJson(url) {
   return data;
 }
 
+/* ------------------------------------------------------------- the server's messages, in French ---- */
+// The dashboard's server answers in English; shown through serverSays() (dashboard.js). %s stands for a name, a number or
+// a detail, kept in its order. What the game server, the database or Windows says itself is not here: it stays as it is.
+const SAYS_FR = {
+  // the page and the dashboard
+  "TypeError: Failed to fetch": "Le dashboard ne répond pas.",
+  "TypeError: NetworkError when attempting to fetch resource.": "Le dashboard ne répond pas.",
+  "The dashboard is busy. Try again in a moment.": "Le dashboard est occupé. Réessaie dans un instant.",
+  "The server did not answer.": "Le serveur n’a pas répondu.",
+  "unknown host": "adresse inconnue",
+  "writes are allowed from this machine only": "les modifications ne sont acceptées que depuis cette machine",
+  "writes are allowed from this dashboard's own page only": "les modifications ne sont acceptées que depuis la page de ce dashboard",
+  "This is accepted from the dashboard's own page only.": "Accepté seulement depuis la page de ce dashboard.",
+  "expected Content-Type: application/json": "la demande n’est pas au format JSON",
+  "expected a JSON object": "la demande n’est pas dans la forme attendue",
+  "expected a JSON object of settings": "les réglages ne sont pas dans la forme attendue",
+  "too long": "trop long", "not an object": "forme inattendue",
+  "Unknown realm.": "Royaume inconnu.", "unknown action": "action inconnue", "Unknown action.": "Action inconnue.",
+  "worldmap.json has not been generated": "worldmap.json n’a pas encore été créé",
+  "status file unreadable: %s": "fichier d’état illisible : %s",
+  "status file is %s s old; is the server running?": "le fichier d’état a %s s ; le serveur tourne-t-il ?",
+  "The log folder cannot be read.": "Le dossier des journaux est illisible.",
+  "this server's worldserver.conf was not found": "le worldserver.conf de ce serveur est introuvable",
+  // the database
+  "The database is not answering: is MySQL running? (mysql.exe exit code %s)": "La base de données ne répond pas : MySQL est-il lancé ? (mysql.exe, code %s)",
+  "The game database did not answer: %s": "La base du jeu n’a pas répondu : %s",
+  "no mysql.exe in %s (set mysqlExe in dashboard.json)": "pas de mysql.exe dans %s (règle mysqlExe dans dashboard.json)",
+  "dashboard.json: %s is not a database name": "dashboard.json : %s n’est pas un nom de base",
+  "%s is not a database name": "%s n’est pas un nom de base",
+  // the maps taken from the client
+  "Give the game client folder.": "Indique le dossier du client du jeu.",
+  "No Data\\common.MPQ in %s: pick the folder the game itself is installed in.": "Pas de Data\\common.MPQ dans %s : choisis le dossier où le jeu est installé.",
+  "The server's dbc folder was not found; set dbcDir in dashboard.json.": "Le dossier dbc du serveur est introuvable ; règle dbcDir dans dashboard.json.",
+  "Already running.": "Déjà en cours.", "could not start the tool: %s": "l’outil n’a pas démarré : %s",
+  "pvp_build.py: code %s": "pvp_build.py : code %s",
+  // the settings
+  "unknown setting": "réglage inconnu", "value is empty": "valeur vide", "value may not span lines": "une seule ligne",
+  "expected 0 or 1": "0 ou 1 attendu", "expected a whole number": "nombre entier attendu", "expected a number": "nombre attendu",
+  "expected numbers separated by commas": "nombres séparés par des virgules attendus", "value is too long": "valeur trop longue",
+  "a name without quotes, at most 100 characters": "un nom sans guillemets, 100 caractères au plus",
+  "expected one of %s": "une de ces valeurs attendue : %s", "file not found: %s": "fichier introuvable : %s",
+  "setting not found in %s": "réglage introuvable dans %s", "%s not found next to %s": "%s introuvable à côté de %s",
+  // CoA Mind
+  "one line, without quotes": "une seule ligne, sans guillemets", "not one of the choices": "pas dans la liste des choix",
+  "not a model name": "ce n’est pas un nom de modèle", "https is not supported by CoA Mind: use http://": "CoA Mind n’accepte pas https : utilise http://",
+  "no user or password in the address": "ni utilisateur ni mot de passe dans l’adresse",
+  "expected http://host or http://host:port, without a path": "http://hôte ou http://hôte:port attendu, sans chemin",
+  "the port must be between 1 and 65535": "le port va de 1 à 65535",
+  "no answer from Ollama at this address (%s)": "Ollama ne répond pas à cette adresse (%s)",
+  "this server does not have this setting yet (CoA Bots 3.4.2)": "ce serveur n’a pas encore ce réglage (CoA Bots 3.4.2)",
+  "a character's name is letters only": "un nom de personnage n’a que des lettres",
+  // the roleplay cards and the legends, where their own page has no shorter words
+  "Pick a mood or write a few words.": "Choisis une humeur ou écris quelques mots.", "Unknown mood.": "Humeur inconnue.",
+  "A name is needed.": "Il faut un nom.", "A few sentences are needed.": "Il faut quelques phrases.",
+  "At most %s characters.": "%s caractères au plus.", "At most %s characters each.": "%s caractères au plus chacun.", "At most %s aliases.": "%s alias au plus.",
+  // the armory
+  "The armory could not start: %s": "L’armurerie n’a pas démarré : %s", "No character by that name.": "Aucun personnage de ce nom.",
+  "Type at least two letters of a character name.": "Tape au moins deux lettres d’un nom de personnage.",
+  "A character name is letters, with one space at most.": "Un nom de personnage n’a que des lettres, avec une espace au plus.",
+  // the world console
+  "This realm's console port is unknown: start it once from the launcher.": "Le port de la console de ce royaume est inconnu : lance-le une fois depuis le launcher.",
+  "The world console is not reachable: is this realm's worldserver running?": "La console du monde est injoignable : le worldserver de ce royaume tourne-t-il ?",
+  "The world console did not answer in time.": "La console du monde n’a pas répondu à temps.",
+  "The world console closed the connection (%s).": "La console du monde a fermé la connexion (%s).",
+  "The world console refused the account given by %s.": "La console du monde a refusé le compte donné par %s.",
+  "The world console refused the repack account (Settings\\repack.json).": "La console du monde a refusé le compte du repack (Settings\\repack.json).",
+  "The world console is turned off in dashboard.json (gmTools, console).": "La console du monde est coupée dans dashboard.json (gmTools, console).",
+  "The GM tools are turned off in dashboard.json (gmTools).": "Les outils MJ sont coupés dans dashboard.json (gmTools).",
+  "The GM tools are turned off on this server.": "Les outils MJ sont coupés sur ce serveur.",
+  // the game master's forms
+  "Write the %s.": "Il manque %s.", "The %s is %s characters at most.": "Trop long pour %s : %s caractères au plus.",
+  "The %s is a whole number.": "Nombre entier attendu pour %s.", "The %s is between %s and %s.": "Valeur hors limites pour %s : de %s à %s.",
+  "Pick a character in the list.": "Choisis un personnage dans la liste.", "Pick a place in the list.": "Choisis un lieu dans la liste.",
+  "An account name is letters, digits and _ only.": "Un nom de compte n’a que des lettres, des chiffres et _.",
+  "A mail holds 1 to %s items.": "Un courrier contient de 1 à %s objets.", "Each item is a number and a count.": "Chaque objet a un numéro et une quantité.",
+  "Unstuck to the inn, the graveyard or the start zone.": "Décoincer vers l’auberge, le cimetière ou la zone de départ.",
+  "A duration like 30m, 12h, 7d, 2w, or -1 for ever.": "Une durée comme 30m, 12h, 7d, 2w, ou -1 pour toujours.",
+  "The auction house bot can update, reload or empty.": "Le bot de l’hôtel des ventes sait mettre à jour, recharger ou vider.",
+  "Write 2 to 60 letters of the item's name, or its number.": "Écris de 2 à 60 lettres du nom de l’objet, ou son numéro.",
+  "Unknown kind of report.": "Type de signalement inconnu.", "Unknown report.": "Signalement inconnu.",
+  "Closing reports is not set up here.": "Clore les signalements n’est pas prévu ici.",
+  // restarts and stops
+  "There is no countdown to cancel.": "Aucun compte à rebours à annuler.", "Too late: the world is already stopping.": "Trop tard : le monde s’arrête déjà.",
+  "Pick one of the delays in the list.": "Choisis un des délais de la liste.", "A restart or a stop is already under way.": "Un redémarrage ou un arrêt est déjà en cours.",
+  "The hour is HH:MM, 00:00 to 23:59.": "L’heure s’écrit HH:MM, de 00:00 à 23:59.", "Pick at least one day.": "Choisis au moins un jour.",
+  "Pick a warning in the list.": "Choisis un délai d’annonce dans la liste.", "Planned restarts turned off.": "Redémarrages prévus coupés.",
+  "Planned restart: %s at %s, players warned %s before.": "Redémarrage prévu : %s à %s, joueurs prévenus %s avant.",
+  "The world is running again.": "Le monde tourne de nouveau.", "The world did not start again: see data/restart.log.": "Le monde n’a pas redémarré : voir data/restart.log.",
+  // signing in and accounts
+  "Sign in with a game master account.": "Connecte-toi avec un compte de maître de jeu.",
+  "Sign-in only works from the local network or a VPN.": "La connexion ne marche que depuis le réseau local ou un VPN.",
+  "Wrong account name or password.": "Nom de compte ou mot de passe faux.", "Too many failed tries. Wait 15 minutes.": "Trop d’essais ratés. Attends 15 minutes.",
+  "Too many sign-ins at once. Try again in a minute.": "Trop de connexions à la fois. Réessaie dans une minute.",
+  "This sign-in took too long. Try again.": "Cette connexion a pris trop de temps. Réessaie.", "Too many open sessions.": "Trop de sessions ouvertes.",
+  "The server's console account cannot sign in here.": "Le compte de console du serveur ne peut pas se connecter ici.",
+  "This account's password is its own name. Change it in the game first.": "Le mot de passe de ce compte est son propre nom. Change-le d’abord en jeu.",
+  "This account is not a game master's.": "Ce compte n’est pas celui d’un maître de jeu.",
+  "Your GM level does not allow this.": "Ton niveau de MJ ne le permet pas.",
+  "Your GM level does not allow creating an account of this level.": "Ton niveau de MJ ne permet pas de créer un compte de ce niveau.",
+  "Unknown player.": "Joueur inconnu.",
+  "The server's console, service and bot accounts cannot be changed here.": "Les comptes de console, de service et des bots ne se modifient pas ici.",
+  "You cannot do this to an account of your own level or higher.": "Impossible sur un compte de ton niveau ou au-dessus.",
+  "An account name is 3 to 16 letters or digits.": "Un nom de compte a de 3 à 16 lettres ou chiffres.", "Pick a level in the list.": "Choisis un niveau dans la liste.",
+  "The password did not arrive. Try again.": "Le mot de passe n’est pas arrivé. Réessaie.",
+  "The password cannot be the account's name, nor empty.": "Le mot de passe ne peut être ni vide, ni le nom du compte.",
+  "Too many new accounts. Try again in an hour.": "Trop de nouveaux comptes. Réessaie dans une heure.", "This account already exists.": "Ce compte existe déjà.",
+  "The server did not create it: %s": "Le serveur ne l’a pas créé : %s",
+  "The account exists but its password was not set: set it from the server's PC.": "Le compte existe mais son mot de passe n’est pas posé : pose-le depuis le PC du serveur.",
+  "The account exists, as a player: the server refused its level. %s": "Le compte existe, comme joueur : le serveur a refusé son niveau. %s",
+  "ADMINISTRATOR account %s created: it has every right on this server.": "Compte ADMINISTRATEUR %s créé : il a tous les droits sur ce serveur.",
+  "Account %s created: %s.": "Compte %s créé : %s.",
+  // Living world's files
+  "%s.json unreadable: %s": "%s.json illisible : %s", "%s.json: not a JSON object": "%s.json : forme inattendue",
+  "%s.json: schema %s is not one this dashboard reads (%s)": "%s.json : format %s inconnu de ce dashboard (%s)",
+};
+const SAYS_NOUNS_FR = { message: "le message", reason: "la raison", subject: "l’objet du courrier", answer: "la réponse", note: "la note", level: "le niveau",
+  "GM level": "le niveau de MJ", "duration in minutes": "la durée en minutes", "amount of gold": "la somme d’or", "ticket number": "le numéro du ticket",
+  "item number": "le numéro d’objet", count: "la quantité", Mon: "lundi", Tue: "mardi", Wed: "mercredi", Thu: "jeudi", Fri: "vendredi", Sat: "samedi", Sun: "dimanche" };
+const SAYS_PATTERNS = Object.entries(SAYS_FR).filter(([en]) => en.includes("%s"))
+  .map(([en, fr]) => [new RegExp("^" + en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%s/g, "([^]+?)") + "$"), fr]);
+SERVER_SAYS = text => {
+  if (Object.hasOwn(SAYS_FR, text)) return SAYS_FR[text];
+  for (const [pattern, fr] of SAYS_PATTERNS) {
+    const found = pattern.exec(text);
+    if (found) { let n = 0; return fr.replace(/%s/g, () => { const part = found[++n]; const known = part.split(",").map(x => SAYS_NOUNS_FR[x]); return known.every(Boolean) ? known.join(", ") : SERVER_SAYS(part); }); }
+  }
+  // "ValueError: ..." as the server names what went wrong: the sentence alone when it is known.
+  const typed = /^(?:\w+(?:Error|Refused|Exception)|Error): ([^]+)$/.exec(text), inner = typed && SERVER_SAYS(typed[1]);
+  return inner && inner !== typed[1] ? inner : text;
+};
+
 /* ------------------------------------------------------------- server health ---- */
 let PERF = null, PERF_SPAN = "day", perfTimer = null;
 
@@ -194,7 +325,7 @@ function renderPerf() {
   const host = document.getElementById("serverPage");
   if (!host || !PERF) return;
   const words = SW();
-  if (PERF.error) { host.innerHTML = '<div class="banner">' + esc(PERF.error) + "</div>"; return; }
+  if (PERF.error) { host.innerHTML = '<div class="banner">' + esc(serverSays(PERF.error)) + "</div>"; return; }
   const state = PERF.state || {}, points = PERF.points || [], crashes = PERF.crashes || {};
   const tick = state.tickMean != null ? state.tickMean : state.tick;
   const peak = Math.max.apply(null, points.map(p => p.ramMax || p.ram || 0).concat([0]));
@@ -255,7 +386,7 @@ function renderMarket() {
   const host = document.getElementById("marketPage");
   if (!host || !MARKET) return;
   const words = SW();
-  if (MARKET.error && !MARKET.totals) { host.innerHTML = '<div class="banner">' + esc(MARKET.error) + "</div>"; return; }
+  if (MARKET.error && !MARKET.totals) { host.innerHTML = '<div class="banner">' + esc(serverSays(MARKET.error)) + "</div>"; return; }
   const t = MARKET.totals || {};
   const bot = (MARKET.sellers || []).find(s => s.key === "ahbot");
   const tiles = [[words.mkAuctions, num(t.auctions), num(t.items) + (lang === "fr" ? " objets" : " items")],
@@ -265,7 +396,7 @@ function renderMarket() {
     (a.ilvl ? ' <span class="meta">ilvl ' + a.ilvl + "</span>" : "") + '</td><td class="r">' + a.count + '</td><td class="r">' + coins(a.buyout) +
     '</td><td class="r">' + (a.bid ? coins(a.bid) : "–") + '</td><td class="r">' + esc(ago(Date.now() / 1000 - a.left)) +
     "</td><td>" + esc(words.mkHouse[a.house] || a.house) + '</td><td class="meta">' + esc(words.mkSeller[a.seller] || a.seller) + "</td></tr>").join("");
-  host.innerHTML = (MARKET.error ? '<div class="banner">' + esc(MARKET.error) + "</div>" : "") +
+  host.innerHTML = (MARKET.error ? '<div class="banner">' + esc(serverSays(MARKET.error)) + "</div>" : "") +
     '<div class="figures">' + tiles.map(f => '<div class="figure"><div class="label">' + esc(f[0]) + '</div><div class="value num">' +
       (f[1] === null ? f[2] : esc(f[1])) + '</div><div class="foot">' + (f[1] === null ? "" : esc(f[2])) + "</div></div>").join("") + "</div>" +
     '<div class="grid two"><section class="card"><h2>' + esc(words.mkHouses) + '</h2><div class="splits" id="mkHouses"></div>' +
@@ -299,7 +430,7 @@ document.addEventListener("click", async event => {
   out.textContent = "…";
   const result = await gmPost({ action: "ahbot", what: what });
   out.className = "gm-result " + (result.ok ? "ok" : "bad");
-  out.textContent = (result.ok ? SW().gmDone : SW().gmFailed) + " · " + (result.answer || result.error || "");
+  out.textContent = (result.ok ? SW().gmDone : SW().gmFailed) + " · " + serverSays(result.answer || result.error || "");
 });
 
 /* ---------------- the game's passwords: what the server keeps instead of them ---------------- */
@@ -475,7 +606,7 @@ function gmReportsHtml() {
   const words = SW(), rep = GMDATA.reports || {}, errors = rep.errors || {};
   const game = rep.game || [], bugs = rep.bugs || [], surveys = rep.surveys || [];
   const part = (name, title, items) => (items || errors[name]) ? '<h3 class="gm-what">' + esc(title) + (items ? " (" + items + ")" : "") + "</h3>" +
-    (errors[name] ? '<p class="meta bad">' + esc(words.gmRepUnreadable + " · " + errors[name]) + "</p>" : "") : "";
+    (errors[name] ? '<p class="meta bad">' + esc(words.gmRepUnreadable + " · " + serverSays(errors[name])) + "</p>" : "") : "";
   const issue = n => n == null ? "" : rep.issues ? ' <a href="' + esc(rep.issues + n) + '" target="_blank" rel="noopener noreferrer">' + esc(words.gmRepIssue(n)) + "</a>" : " " + esc(words.gmRepIssue(n));
   const text = t => t ? '<p class="gm-said">' + esc(t) + "</p>" : "";
   // Each report: a Close button, or, once closed, who closed it and Reopen. The closed ones are folded under the open ones.
@@ -533,7 +664,7 @@ function renderGm() {
   const host = document.getElementById("gmPage");
   if (!host || !GMDATA) return;
   const words = SW();
-  if (GMDATA.error && !GMDATA.players) { host.innerHTML = '<div class="banner">' + esc(/gmTools\)/.test(GMDATA.error) ? SW().gmOffTools : GMDATA.error) + "</div>"; return; }
+  if (GMDATA.error && !GMDATA.players) { host.innerHTML = '<div class="banner">' + esc(/gmTools\)/.test(GMDATA.error) ? SW().gmOffTools : serverSays(GMDATA.error)) + "</div>"; return; }
   const players = (GMDATA.players || []).filter(p => !GM_FILTER || (p.name + " " + p.account).toLowerCase().includes(GM_FILTER));
   const rows = players.map(p => '<tr class="' + (p.online ? "" : "offline") + (GM_PICK === p.name ? " picked" : "") + '" data-gm-pick="' + esc(p.name) + '">' +
     '<td><span class="name">' + esc(p.name) + "</span>" + (p.banned ? ' <span class="tag bad">' + esc(words.gmBanned) + "</span>" : "") +
@@ -627,7 +758,7 @@ document.addEventListener("click", async event => {
     const term = GM_TERM = ((document.getElementById("gmItemValue") || {}).value || "").trim();
     const answer = await getJson("/api/gm/find?items=" + encodeURIComponent(term)).catch(error => ({ error: String(error) }));
     GM_FOUND = answer.items || [];
-    if (out) { out.className = "gm-result" + (answer.error ? " bad" : ""); out.textContent = answer.error || (GM_FOUND.length ? "" : words.gmFindNone); }
+    if (out) { out.className = "gm-result" + (answer.error ? " bad" : ""); out.textContent = (answer.error && serverSays(answer.error)) || (GM_FOUND.length ? "" : words.gmFindNone); }
     const found = document.getElementById("gmFound");
     if (found) found.innerHTML = gmFoundHtml();
     return;
@@ -715,7 +846,7 @@ document.addEventListener("click", async event => {
   GM_SAID = Date.now();
   button.disabled = false;
   out.className = "gm-result " + (result.ok ? "ok" : "bad");
-  out.textContent = (result.ok ? words.gmDone : words.gmFailed) + " · " + (result.answer || result.error || "");
+  out.textContent = (result.ok ? words.gmDone : words.gmFailed) + " · " + serverSays(result.answer || result.error || "");
   if (action === "items" && result.ok) GM_CART = [];
   if (action === "newaccount" && !result.ok) return;                       // what was written stays, to be put right
   const keep = out.textContent, keepClass = out.className, keepId = out.id;
@@ -798,7 +929,7 @@ function drawLiveChatLines() {
   document.getElementById("liveChatWhispers").hidden = LIVECHAT.whispers;
   drawChatRecord();
   if (!LIVECHAT.lines) { host.innerHTML = typeof loadingHtml === "function" ? loadingHtml() : ""; return; }
-  if (LIVECHAT.lines.error) { host.innerHTML = '<p class="banner">' + esc(LIVECHAT.lines.error) + "</p>"; return; }
+  if (LIVECHAT.lines.error) { host.innerHTML = '<p class="banner">' + esc(serverSays(LIVECHAT.lines.error)) + "</p>"; return; }
   if (!LIVECHAT.lines.length) {
     const why = LIVECHAT.players && !LIVECHAT.kind && !LIVECHAT.q ? words.chatNoPlayers : LIVECHAT.kind || LIVECHAT.q || LIVECHAT.players ? words.chatQuiet : words.chatNone;
     host.innerHTML = '<p class="empty">' + esc(why) + "</p>";
@@ -831,7 +962,7 @@ async function recordPlayersChat(button) {
     const reply = await fetch("/api/chatlog", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
     answer = await reply.json();
   } catch (error) { answer = { error: String(error) }; }
-  if (answer.error) LIVECHAT.recordSaid = answer.error;
+  if (answer.error) LIVECHAT.recordSaid = serverSays(answer.error);
   else {
     LIVECHAT.record = answer.playersChat || LIVECHAT.record;
     LIVECHAT.recordSaid = answer.later && answer.later.length ? words.chatRecordLater : words.chatRecordDone;
@@ -888,7 +1019,7 @@ function drawLogLines() {
   if (!pre) return;
   const data = LOGS.data;
   if (!data) { pre.innerHTML = typeof loadingHtml === "function" ? loadingHtml() : ""; return; }
-  if (data.error && !(data.lines || []).length) { pre.textContent = data.error; return; }
+  if (data.error && !(data.lines || []).length) { pre.textContent = serverSays(data.error); return; }
   if (!(data.files || []).length) { pre.textContent = words.logsNoFile; return; }
   const lines = (data.lines || []).slice().reverse();
   pre.innerHTML = lines.length ? lines.map(l => /error|fail|crash|assert|exception/i.test(l) ? '<span class="log-bad">' + esc(l) + "</span>"

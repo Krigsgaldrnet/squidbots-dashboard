@@ -13,10 +13,10 @@
 - **Quests handed in** said "since" a date under a count of the whole server life: it now says how many of them came since.
 - **Last real runs** no longer lists a bot merely seen inside a dungeon at a restart (0:00, no boss), as the day's count already did.
 - **First visit**: until the server has written its first survey, the page says it is waiting for it. The advice to turn on an option of playerbots.conf comes only when the file is still missing after that.
-- **Totals and replaced bots**: mobs killed and quests handed in add up the bots present, so they can fall when a bot is replaced. The page says so, shows no negative gain, and the 24-hour comparison adds up the rises only.
-- **Public page**: it no longer names the options or files of the server when something is off or missing.
+- **Totals and replaced bots**: mobs killed and quests handed in add up the bots present, so the total can fall when a bot is replaced. What was gained since the first launch, per hour and over 24 hours is now counted bot by bot: a replaced bot takes nothing away from it.
+- **Public page**: it no longer names the options or files of the server when something is off or missing. The sentences meant for the administrators are no longer in its scripts either.
 - **World map**: without its outlines file the page stopped on an error instead of saying the map is missing.
-- Known limit: a few error messages the server sends (a refused value, a client folder not found) are in English only.
+- **Messages in French**: the refusals and errors of the dashboard's own server (a refused value, a client folder not found, the world console, signing in, the game master's forms). What the game server, the database or Windows says itself stays in English.
 - **Dungeons and battlegrounds of the day survive a restart of the world**: the world counts from its start and lists its last 8 only, so an evening restart showed a day of 0. The dashboard now keeps the counts and every finished run for the day, by dungeon, by level band and by battleground. When it missed some, the simulated dungeons show the least number the database proves (≥). With a server that writes its simulated runs in the database (coa_world_run), none is missed.
 - **Dungeons of the day**: a run begun before midnight counts on the day it ends, so the figure at the top and the table by dungeon agree. "Cleared" shows a dash, not 0, for the dungeons where the game does not say it; a CoA Bots that knows each dungeon's last boss says it for nearly all of them.
 - **Battlegrounds right now**: the winter maps were missing from the page's list, which said "nobody" with 50 bots inside. The page now asks the game's own map list, and any type of battleground has its line on the PvP page.

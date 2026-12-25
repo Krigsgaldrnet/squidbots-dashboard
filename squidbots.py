@@ -105,6 +105,7 @@ HISTORY_EVERY = 10 * 60        # one point every 10 minutes
 HISTORY_KEEP = 7 * 24 * 3600   # a week of points
 # Experience of every bot, once an hour, to work out who gains the most over a day.
 QUESTS_EVERY = 5 * 60
+FALLEN_FOR = 3600           # seconds a bot's highest count of kills is kept once it fell (kills.json lost)
 SETTLED_AFTER = 10 * 60      # seconds played before a bot's quests count: CoA Bots hands in a new bot's first ones for it
 QUESTS_AT_ONCE = 15         # more between two readings (and 10 an hour between them): handed in for the bot, not done
 STUCK_AFTER = 2 * 3600         # a bot is stuck when it stayed online this long without a point of experience
@@ -673,10 +674,7 @@ class KillTally:
         self.path = ctx.file("kills.json")
         self.lock = threading.Lock()
         self.saved = 0.0
-        try:
-            self.bots = json.load(open(self.path, encoding="utf-8")).get("bots", {})
-        except (OSError, ValueError):
-            self.bots = {}
+        self.bots = _load(self.path, {}).get("bots") or {}
 
     def update(self):
         """{name: kills} after reading the latest snapshot."""
@@ -970,18 +968,25 @@ def still_bots(before, bots, now):
 def count_gains(state, since, seed, bots, at=0):
     """Mobs killed and quests handed in, added up bot by bot (by guid): the sums over the bots present lose what a replaced
     bot had done. Never more than was done: a bot seen for the first time brings nothing yet, a count that falls and comes
-    back neither (its highest is kept), nor quests handed in for the bot when it is equipped ("settled", QUESTS_AT_ONCE).
+    back neither (its highest is kept FALLEN_FOR s, then it counts on from where it is), nor quests handed in for the bot when it is equipped ("settled", QUESTS_AT_ONCE).
+    Less time played than before under the same guid: another bot, seen for the first time.
     `seed`: the gains known at the first call, or when `since` (the baseline) changes. {"total", "start", "last", "since", "at"}."""
     last, total = state.get("last") or {}, dict(state.get("total") or seed)
     now, most = {}, QUESTS_AT_ONCE + 10 * max(0, at - (state.get("at") or at)) / 3600
     for b in bots:
-        kills, quests = last.get(str(b["guid"])) or (None, None)
+        kills, quests, played, fell = ((last.get(str(b["guid"])) or []) + [None] * 4)[:4]
+        if played is not None and b.get("played", played) < played:
+            kills = quests = fell = None
+        fell = (fell or at) if kills is not None and b["kills"] < kills else None
+        if fell is not None and at - fell >= FALLEN_FOR:
+            kills = fell = None
         if kills is not None:
             total["kills"] += max(0, b["kills"] - kills)
         done = b["quests"] if b.get("settled", True) else None          # None: its first count is still to come
         if quests is not None and done is not None and 0 < done - quests <= most:
             total["quests"] += done - quests
-        now[str(b["guid"])] = [max(b["kills"], kills or 0), quests if done is None else max(done, quests or 0)]
+        now[str(b["guid"])] = [max(b["kills"], kills or 0), quests if done is None else max(done, quests or 0),
+                                 b.get("played", played), fell]
     start = state.get("start") if state.get("since") == since else {k: total[k] - seed[k] for k in seed}
     return {"since": since, "start": start, "total": total, "last": now, "at": at}
 
@@ -1069,7 +1074,8 @@ class Stats:
             bots.append({
                 "name": name, "guid": guid, "cls": class_names.get(cls, str(cls)), "level": level, "xp": xp,
                 "online": online == "1", "spec": self.specs.get("%d:%d" % (cls, spec), "") if spec else "",
-                "role": role_of(spec), "kills": max(int(kills), counted.get(name, 0)), "quests": self.quests.get(guid, 0), "settled": guid in self.settled, "hours": int(totaltime) / 3600.0,
+                "role": role_of(spec), "kills": max(int(kills), counted.get(name, 0)), "quests": self.quests.get(guid, 0), "settled": guid in self.settled and int(totaltime) >= SETTLED_AFTER,
+                "played": int(totaltime), "hours": int(totaltime) / 3600.0,
                 "faction": "alliance" if int(race) in ALLIANCE_RACES else "horde",
                 "totalXp": self.xp_levels.get(level, 0) + xp,
                 "gold": int(money) / 10000.0, "dead": int(health) == 0, "zone": int(zone),

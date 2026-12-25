@@ -281,6 +281,19 @@ class PagesTest(unittest.TestCase):
         state = squidbots.count_gains(state, 1, zero, bot(277), 1000000 + 60 * 40 + 36000)
         self.assertEqual(state["total"]["quests"], 66)
 
+    def test_a_guid_taken_again(self):
+        """Bots deleted then created again under the same guids, or kills.json lost: the count goes on (review of 25/12)."""
+        bot = lambda kills, quests, played: [{"guid": 9, "kills": kills, "quests": quests, "played": played}]  # noqa: E731
+        zero, state, gained = {"kills": 0, "quests": 0}, {}, []
+        for minute, bots in ((0, bot(5000, 900, 90000)), (1, bot(4750, 57, 3000)), (2, bot(4760, 58, 3060)),      # another bot
+                             (3, bot(10, 58, 3120)), (4, bot(4765, 58, 3180)),                                   # fell and came back
+                             (5, bot(0, 58, 3240)), (30, bot(40, 59, 4800)), (66, bot(90, 59, 6900)), (67, bot(97, 60, 6960))):   # lost for good
+            state = squidbots.count_gains(json.loads(json.dumps(state)), 1, zero, bots, 1000000 + 60 * minute)
+            gained.append((state["total"]["kills"], state["total"]["quests"]))
+        self.assertEqual(gained, [(0, 0), (0, 0), (10, 1), (10, 1), (15, 1), (15, 1), (15, 2), (15, 2), (22, 3)])
+        old = {"since": 1, "start": zero, "total": {"kills": 7, "quests": 2}, "last": {"9": [100, 5]}}          # written by an earlier trial
+        self.assertEqual(squidbots.count_gains(old, 1, zero, bot(103, 6, 50), 5)["total"], {"kills": 10, "quests": 3})
+
     def test_a_data_file_of_the_wrong_shape(self):
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "x.json")

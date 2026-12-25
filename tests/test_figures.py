@@ -152,6 +152,15 @@ class DaysTest(unittest.TestCase):
         self.assertEqual([d["bg"] for d in kept["days"]], [40, 64, 5, 3])
         self.assertNotIn("bgDays", kept)
 
+    def test_past_midnight_yesterdays_games_are_not_todays(self):
+        from webapp import gear
+        g = gear.Gear.__new__(gear.Gear)
+        g.lock, g.running, g.error, g.every, g.query = threading.Lock(), False, None, 3600, None
+        midnight = time.mktime((2026, 12, 26, 0, 0, 0, 0, 0, -1))
+        g.last = {"at": midnight - 1800, "bands": [], "bgToday": 89}
+        self.assertEqual(g.get(midnight - 60)["bgToday"], 89)
+        self.assertIsNone(g.get(midnight + 600)["bgToday"])
+
 
 class AnswersTest(unittest.TestCase):
     @classmethod

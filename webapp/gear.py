@@ -59,6 +59,7 @@ class Gear:
     def get(self, now=None, start=True):
         """The last survey and the daily points; starts a new survey in the background when the last is an hour old."""
         now = now or time.time()
+        day_of = lambda at: time.localtime(at)[:3]  # noqa: E731
         with self.lock:
             if start and self.due(now):
                 self.running = True
@@ -70,7 +71,9 @@ class Gear:
                         why.get("waited") or 0, why.get("reason")), flush=True)
                 threading.Thread(target=self._run, args=(why,), daemon=True).start()
             return {"at": self.last.get("at"), "bands": self.last.get("bands") or [], "days": self.last.get("days") or [],
-                    "maxLevel": self.last.get("maxLevel"), "maxSince": self.last.get("maxSince"), "bgToday": self.last.get("bgToday"),
+                    "maxLevel": self.last.get("maxLevel"), "maxSince": self.last.get("maxSince"),
+                    # The survey may be an hour old: past midnight its games are yesterday's.
+                    "bgToday": self.last.get("bgToday") if day_of(self.last.get("at") or 0) == day_of(now) else None,
                     "spread": self.last.get("spread"),
                     "running": self.running, "error": self.error, "every": self.every}
 

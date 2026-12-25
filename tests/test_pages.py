@@ -281,6 +281,17 @@ class PagesTest(unittest.TestCase):
         state = squidbots.count_gains(state, 1, zero, bot(277), 1000000 + 60 * 40 + 36000)
         self.assertEqual(state["total"]["quests"], 66)
 
+    @unittest.skipUnless(shutil.which("node"), "node is not here")
+    def test_minds_script_is_asked_for_the_realm_shown(self):
+        """Without its realm the server checked the level on the first realm: an administrator of another never had the page."""
+        code = squidbots.shared_files()["static/access.js"].decode("utf-8")
+        code = code[code.index("let MINDS_ASKED"):code.index("async function loadTips()")]
+        run = subprocess.run(["node", "-"], capture_output=True, text=True, timeout=30, input=(
+            "let REALM = 'wotlk', left = 0; const asked = [], showShared = () => 0, document = { createElement: () => ({ remove() { left++; } }),"
+            " head: { append(script) { asked.push(script.src); script.onerror(); } } };\n" + code
+            + "askMindsScript(); askMindsScript(); REALM = 'coa'; askMindsScript(); askMindsScript(); console.log(asked.join(' '), left);"))
+        self.assertEqual(run.stdout.strip(), "static/minds.js?realm=wotlk static/minds.js?realm=coa 2", run.stderr[-300:])
+
     def test_a_guid_taken_again(self):
         """Bots deleted then created again under the same guids, or kills.json lost: the count goes on (review of 25/12)."""
         bot = lambda kills, quests, played: [{"guid": 9, "kills": kills, "quests": quests, "played": played}]  # noqa: E731

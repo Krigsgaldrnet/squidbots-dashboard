@@ -97,17 +97,18 @@ document.addEventListener("click", async event => {
   if (button.dataset.access === "close") accessDialog.close();
   if (button.dataset.access === "out") { await accessPost("logout"); await loadMe(); }
 });
-// What to set on the server, in the cards of Living world: for an administrator, never in what a visitor receives.
-let MINDS_ASKED = false;
+// Minds' script, once an administrator of the realm shown is signed in: asked once for a realm, not again when refused.
+let MINDS_ASKED = "";
 function askMindsScript() {
-  if (MINDS_ASKED) return;
-  MINDS_ASKED = true;
+  if (MINDS_ASKED === REALM || typeof showMindsPage === "function") return;
+  MINDS_ASKED = REALM;
   const script = document.createElement("script");
-  script.src = "static/minds.js";
+  script.src = "static/minds.js?realm=" + REALM;
   script.onload = showShared;
-  script.onerror = () => { script.remove(); MINDS_ASKED = false; };
+  script.onerror = () => script.remove();
   document.head.append(script);
 }
+// What to set on the server, in the cards of Living world: for an administrator, never in what a visitor receives.
 async function loadTips() {
   if (ME.level < 3) {                          // signed out, or no longer an administrator: a fresh page keeps nothing of it
     if (TIPS || MINDS_ASKED) { TIPS = null; location.reload(); }

@@ -287,10 +287,20 @@ class PagesTest(unittest.TestCase):
         code = squidbots.shared_files()["static/access.js"].decode("utf-8")
         code = code[code.index("let MINDS_ASKED"):code.index("async function loadTips()")]
         run = subprocess.run(["node", "-"], capture_output=True, text=True, timeout=30, input=(
-            "let REALM = 'wotlk', left = 0; const asked = [], showShared = () => 0, document = { createElement: () => ({ remove() { left++; } }),"
-            " head: { append(script) { asked.push(script.src); script.onerror(); } } };\n" + code
-            + "askMindsScript(); askMindsScript(); REALM = 'coa'; askMindsScript(); askMindsScript(); console.log(asked.join(' '), left);"))
-        self.assertEqual(run.stdout.strip(), "static/minds.js?realm=wotlk static/minds.js?realm=coa 2", run.stderr[-300:])
+            """let REALM = 'wotlk', left = 0, status = 403;
+            const asked = [], showShared = () => 0, wait = () => new Promise(done => setTimeout(done, 5)),
+              fetch = async () => { if (!status) throw new Error("network"); return { status }; },
+              document = { createElement: () => ({ remove() { left++; } }), head: { append(script) { asked.push(script.src); script.onerror(); } } };
+            """ + code + """
+            (async () => {
+              const twice = async code => { status = code; const before = asked.length; askMindsScript(); await wait(); askMindsScript(); await wait(); return asked.length - before; };
+              const out = [await twice(403)];
+              REALM = "coa";
+              for (const code of [503, 0, 500, 401, 503]) out.push(await twice(code));
+              console.log(out.join(" "), left === asked.length, asked[0], asked[1]);
+            })();"""))
+        # Refused: asked once. A passing failure: asked again each time, until refused for good.
+        self.assertEqual(run.stdout.strip(), "1 2 2 2 1 0 true static/minds.js?realm=wotlk static/minds.js?realm=coa", run.stderr[-300:])
 
     def test_a_guid_taken_again(self):
         """Bots deleted then created again under the same guids, or kills.json lost: the count goes on (review of 25/12)."""

@@ -97,15 +97,20 @@ document.addEventListener("click", async event => {
   if (button.dataset.access === "close") accessDialog.close();
   if (button.dataset.access === "out") { await accessPost("logout"); await loadMe(); }
 });
-// Minds' script, once an administrator of the realm shown is signed in: asked once for a realm, not again when refused.
+// Minds' script, once an administrator of the realm shown is signed in: asked once for a realm. Refused (401, 403),
+// not again; any other failure (a busy or restarted dashboard, the network): at the next reading of the account, a minute later.
 let MINDS_ASKED = "";
 function askMindsScript() {
   if (MINDS_ASKED === REALM || typeof showMindsPage === "function") return;
   MINDS_ASKED = REALM;
-  const script = document.createElement("script");
+  const script = document.createElement("script"), realm = REALM;
   script.src = "static/minds.js?realm=" + REALM;
   script.onload = showShared;
-  script.onerror = () => script.remove();
+  script.onerror = async () => {               // the event does not say why: ask for the status
+    script.remove();
+    const status = await fetch(script.src, { cache: "no-store" }).then(answer => answer.status).catch(() => 0);
+    if (status !== 401 && status !== 403 && MINDS_ASKED === realm) MINDS_ASKED = "";
+  };
   document.head.append(script);
 }
 // What to set on the server, in the cards of Living world: for an administrator, never in what a visitor receives.

@@ -105,6 +105,8 @@ HISTORY_EVERY = 10 * 60        # one point every 10 minutes
 HISTORY_KEEP = 7 * 24 * 3600   # a week of points
 # Experience of every bot, once an hour, to work out who gains the most over a day.
 QUESTS_EVERY = 5 * 60
+SETTLED_AFTER = 10 * 60      # seconds played before a bot's quests count: CoA Bots hands in a new bot's first ones for it
+QUESTS_AT_ONCE = 15         # more between two readings (and 10 an hour between them): handed in for the bot, not done
 STUCK_AFTER = 2 * 3600         # a bot is stuck when it stayed online this long without a point of experience
 STUCK_GAP = 25 * 60            # two readings further apart than this say nothing of what happened between
 XP_EVERY = 3600
@@ -964,20 +966,23 @@ def still_bots(before, bots, now):
     return {"at": round(now), "since": round(now) if fresh else before.get("since") or round(now), "bots": out}
 
 
-def count_gains(state, since, seed, bots):
+def count_gains(state, since, seed, bots, at=0):
     """Mobs killed and quests handed in, added up bot by bot (by guid): the sums over the bots present lose what a replaced
-    bot had done. A bot seen for the first time brings nothing yet, a count that falls neither: never more than was done.
-    `seed`: the gains known at the first call, or when `since` (the baseline) changes. {"total", "start", "last", "since"}."""
+    bot had done. Never more than was done: a bot seen for the first time brings nothing yet, a count that falls and comes
+    back neither (its highest is kept), nor quests handed in for the bot when it is equipped ("settled", QUESTS_AT_ONCE).
+    `seed`: the gains known at the first call, or when `since` (the baseline) changes. {"total", "start", "last", "since", "at"}."""
     last, total = state.get("last") or {}, dict(state.get("total") or seed)
-    now = {}
+    now, most = {}, QUESTS_AT_ONCE + 10 * max(0, at - (state.get("at") or at)) / 3600
     for b in bots:
-        counts = now[str(b["guid"])] = [b["kills"], b["quests"]]
-        before = last.get(str(b["guid"]))
-        if before:
-            total["kills"] += max(0, counts[0] - before[0])
-            total["quests"] += max(0, counts[1] - before[1])
+        kills, quests = last.get(str(b["guid"])) or (None, None)
+        if kills is not None:
+            total["kills"] += max(0, b["kills"] - kills)
+        done = b["quests"] if b.get("settled", True) else None          # None: its first count is still to come
+        if quests is not None and done is not None and 0 < done - quests <= most:
+            total["quests"] += done - quests
+        now[str(b["guid"])] = [max(b["kills"], kills or 0), quests if done is None else max(done, quests or 0)]
     start = state.get("start") if state.get("since") == since else {k: total[k] - seed[k] for k in seed}
-    return {"since": since, "start": start, "total": total, "last": now}
+    return {"since": since, "start": start, "total": total, "last": now, "at": at}
 
 
 def curve_gain(points, start, end, key):
@@ -1001,7 +1006,7 @@ class Stats:
         self.level_ups = _load(self.levels_file, {})
         self.history = _load(self.history_file, [])
         self.xp_history = _load(self.xp_file, [])
-        self.quests, self.quests_at = {}, 0
+        self.quests, self.quests_at, self.settled = {}, 0, set()
         self.gains_file = ctx.file("gains.json")
         self.gains = _load(self.gains_file, {})     # count_gains()
         self.still_file = ctx.file("stuck.json")
@@ -1052,6 +1057,7 @@ class Stats:
             self.quests = {guid: int(n) for guid, n in mysql(
                 "SELECT guid, COUNT(*) FROM {characters}.character_queststatus_rewarded GROUP BY guid".format(**db))}
             self.quests_at = time.time()
+            self.settled = {row[7] for row in rows if int(row[8]) >= SETTLED_AFTER}     # as of this count
         bots = []
         counted = ctx.kills.update()
         if rows:
@@ -1062,7 +1068,7 @@ class Stats:
             bots.append({
                 "name": name, "guid": guid, "cls": class_names.get(cls, str(cls)), "level": level, "xp": xp,
                 "online": online == "1", "spec": self.specs.get("%d:%d" % (cls, spec), "") if spec else "",
-                "role": role_of(spec), "kills": max(int(kills), counted.get(name, 0)), "quests": self.quests.get(guid, 0), "hours": int(totaltime) / 3600.0,
+                "role": role_of(spec), "kills": max(int(kills), counted.get(name, 0)), "quests": self.quests.get(guid, 0), "settled": guid in self.settled, "hours": int(totaltime) / 3600.0,
                 "faction": "alliance" if int(race) in ALLIANCE_RACES else "horde",
                 "totalXp": self.xp_levels.get(level, 0) + xp,
                 "gold": int(money) / 10000.0, "dead": int(health) == 0, "zone": int(zone),
@@ -1093,7 +1099,7 @@ class Stats:
                              "levels": sum(b["level"] for b in bots)}
             save_json(baseline_file, self.baseline)
         self.gains = count_gains(self.gains, self.baseline["ts"],
-                                 {k: max(0, totals[k] - self.baseline[k]) for k in ("kills", "quests")}, bots)
+                                 {k: max(0, totals[k] - self.baseline[k]) for k in ("kills", "quests")}, bots, round(time.time()))
         save_json(self.gains_file, self.gains)
         gained = self.gains["total"]
         session = {

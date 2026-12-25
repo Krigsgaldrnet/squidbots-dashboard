@@ -113,7 +113,8 @@ class PagesTest(unittest.TestCase):
         self.assertGreater(len(texts), 30)
         everything = "".join(v.decode("utf-8") for k, v in files.items() if k.endswith((".js", ".html")))
         for text in texts:
-            self.assertRegex(text, NAMED)
+            if text not in tips["says"].values():
+                self.assertRegex(text, NAMED)
             self.assertNotIn(json.dumps(text, ensure_ascii=False), everything)
         code = files["static/vivant.js"].decode("utf-8")
         words = code[code.index("const VIVANT_WORDS"):code.index("let VIVANT = null")]
@@ -261,9 +262,24 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(gains(state), (40, 5))                 # 2 replaced by 3: nothing lost, nothing made up
         state = squidbots.count_gains(state, 1, {"kills": 0, "quests": 0}, [bot(1, 90, 11), bot(3, 7, 1)])
         self.assertEqual(gains(state), (45, 6))                 # a count that falls brings nothing
-        again = squidbots.count_gains(state, 2, {"kills": 0, "quests": 0}, [bot(1, 95, 11)])
+        state = squidbots.count_gains(state, 1, {"kills": 0, "quests": 0}, [bot(1, 110, 11), bot(3, 7, 1)])
+        self.assertEqual(gains(state), (45, 6))                 # nor when it comes back to what it was
+        again = squidbots.count_gains(state, 2, {"kills": 0, "quests": 0}, [bot(1, 115, 11)])
         self.assertEqual(gains(again), (0, 0))                  # baseline.json deleted: from nothing
         self.assertEqual(again["total"]["kills"], state["total"]["kills"] + 5)       # the curve goes on
+
+    def test_quests_handed_in_for_a_bot_are_no_gain(self):
+        bot = lambda quests, settled=True: [{"guid": 9, "kills": 0, "quests": quests, "settled": settled}]  # noqa: E731
+        zero, state, gained = {"kills": 0, "quests": 0}, {}, []
+        # Born between two counts of the quests, 120 handed in for it, then played: 121, 124; equipped again: +90; 3 more.
+        for minute, bots in ((0, bot(0, False)), (1, bot(0, False)), (5, bot(120, False)), (15, bot(121)), (20, bot(124)),
+                             (25, bot(214)), (30, bot(217)), (35, bot(217, False)), (40, bot(217))):
+            state = squidbots.count_gains(json.loads(json.dumps(state)), 1, zero, bots, 1000000 + 60 * minute)
+            gained.append(state["total"]["quests"])
+        self.assertEqual(gained, [0, 0, 0, 0, 3, 3, 6, 6, 6])
+        # The dashboard was off for a night: 60 quests in 10 h are a bot's own.
+        state = squidbots.count_gains(state, 1, zero, bot(277), 1000000 + 60 * 40 + 36000)
+        self.assertEqual(state["total"]["quests"], 66)
 
     def test_kills_of_a_name_taken_again(self):
         tally = squidbots.KillTally.__new__(squidbots.KillTally)

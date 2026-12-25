@@ -1,5 +1,6 @@
 """The GM sign-in of the shared page (webapp/access.py): the proof, the limits, and who may do what."""
 import hashlib
+import json
 import os
 import secrets
 import sys
@@ -297,6 +298,38 @@ class AccessTest(unittest.TestCase):
             self.assertEqual(len(state["missing"]), 3)                  # the state kept for everyone is not touched
         finally:
             squidbots.players_chat_state = kept
+
+    def test_the_answer_to_a_ban_hides_the_account(self):
+        """A game master bans a character: the account behind it is no more in the answer than in the journal."""
+        import squidbots
+        from webapp import gm
+        class Page(squidbots.SharedHandler):
+            def __init__(self):
+                pass
+        ctx = types.SimpleNamespace(db=DB, realm=types.SimpleNamespace(id=1, key="coa"))
+        run, check, on = squidbots.gm_run, squidbots.ACCESS.check, squidbots.GM_ENABLED
+        try:
+            squidbots.GM_ENABLED = True
+            squidbots.ACCESS.check = lambda who, db, realm, body: body.update(account="JOUEUR")        # found from the character
+            for level in (2, 3):
+                for body in ({"action": "ban", "guid": 3, "duration": "7d", "reason": "spam"}, {"action": "unban", "guid": 3},
+                             {"action": "gmlevel", "guid": 3, "level": 1}):
+                    def answer(_ctx, asked, _by):
+                        return {"ok": True, "command": gm._command(asked["action"], asked), "answer": "Account joueur: done."}
+                    squidbots.gm_run = answer
+                    status, payload, _headers = Page()._gm_action(ctx, ("A", level, 1), dict(body))
+                    self.assertEqual((status, set(payload)), (200, {"ok", "command", "answer"}))
+                    self.assertEqual("JOUEUR" in json.dumps(payload).upper(), level == 3, payload)
+            squidbots.gm_run = lambda *_a: {"ok": True, "command": "account create NEUF (player)", "answer": "Account NEUF created: player."}
+            self.assertIn("NEUF", Page()._gm_action(ctx, ("A", 2, 1), {"action": "newaccount", "name": "NEUF"})[1]["answer"])
+            # Every action whose command holds an account is one hide_account knows.
+            body = {"guid": 3, "account": "JOUEUR", "duration": "7d", "reason": "r", "text": "t", "minutes": 5, "level": 1, "gold": 1, "item": 1,
+                    "place": "Stormwind", "what": "update", "ticket": 1}
+            for action in gm.ACTIONS:
+                command = gm._command(action, body)
+                self.assertNotIn("JOUEUR", gm.hide_account({"action": action, "command": command, "answer": ""})["command"], action)
+        finally:
+            squidbots.gm_run, squidbots.ACCESS.check, squidbots.GM_ENABLED = run, check, on
 
     def test_a_moderator_answers_tickets_only(self):
         gate = access.Access(lambda sql: [], lambda: ())

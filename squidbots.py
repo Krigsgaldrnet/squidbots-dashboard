@@ -3115,7 +3115,11 @@ class SharedHandler(LanHandler):
             GM.write(ctx.realm.key, str(body.get("action"))[:20], str(body.get("action"))[:20], False, str(error), who[0])
             raise
         status, payload = answer_or_error(lambda: gm_run(ctx, body, who[0]), who[1])
-        return status, payload if who[1] >= 3 else gm.plain_answer(payload), {}
+        if who[1] < 3:
+            payload = gm.plain_answer(payload)
+            if body.get("action") != "newaccount":      # the account a game master just named themself: its answer says it
+                payload = {k: v for k, v in gm.hide_account(dict(payload, action=body.get("action"))).items() if k != "action"}
+        return status, payload, {}
 
     def _vivant(self, ctx, _who, _body):
         return 200, public_vivant(vivant_payload(ctx)), {}

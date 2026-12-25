@@ -200,7 +200,6 @@ const SAYS_FR = {
   "%s is not a database name": "%s n’est pas un nom de base",
   // the maps taken from the client
   "Give the game client folder.": "Indique le dossier du client du jeu.",
-  "No Data\\common.MPQ in %s: pick the folder the game itself is installed in.": "Pas de Data\\common.MPQ dans %s : choisis le dossier où le jeu est installé.",
   "Already running.": "Déjà en cours.", "could not start the tool: %s": "l’outil n’a pas démarré : %s",
   // the settings
   "unknown setting": "réglage inconnu", "value is empty": "valeur vide", "value may not span lines": "une seule ligne",
@@ -288,6 +287,7 @@ function learnSays(table) {
 learnSays(SAYS_FR);
 // Those that name a file or a setting: not in the shared page's script, a signed-in administrator is given them.
 /* private:start */learnSays({
+  "No Data\\common.MPQ in %s: pick the folder the game itself is installed in.": "Pas de Data\\common.MPQ dans %s : choisis le dossier où le jeu est installé.",
   "worldmap.json has not been generated": "worldmap.json n’a pas encore été créé",
   "this server's worldserver.conf was not found": "le worldserver.conf de ce serveur est introuvable",
   "The database is not answering: is MySQL running? (mysql.exe exit code %s)": "La base de données ne répond pas : MySQL est-il lancé ? (mysql.exe, code %s)",

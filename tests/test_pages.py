@@ -132,14 +132,14 @@ class PagesTest(unittest.TestCase):
     def test_public_source_names_no_setting(self):
         """Not shown is not enough: the sentences of the administrators are not in the public scripts either."""
         own = re.compile(r'"(?:stats|pvp|realms|live|vivant|worldmap)\.json"|\banswer\.json\b|\breply\.json\b|\b(?:loot|VIVANT)\.log\b'
-                         r"|/i\.test\(|https://github\.com/Zyth45/mod-playerbots/tree/coa|await \(await fetch\([^)]*\)\)\.json")
-        named = re.compile(NAMED.pattern + r"|gmTools|monitorEvery|mysqlExe|dbcDir|gameClient|webIcons|pvpSince", re.I)
+                         r"|px/\d[\d.]*|\bfonts/[\w-]+\.(?:woff2|txt)\b|/i\.test\(|https://github\.com/Zyth45/mod-playerbots/tree/coa|await \(await fetch\([^)]*\)\)\.json")
+        named = re.compile(NAMED.pattern + r"|\w[\\/]+[\w-]+\.[a-z]\w*|\.MPQ|gmTools|monitorEvery|mysqlExe|dbcDir|gameClient|webIcons|pvpSince", re.I)
         served = {"public": squidbots.public_files(), "shared": squidbots.shared_files()}
         self.assertEqual(sorted(n for n in served["shared"] if n.endswith(".js")),
                          ["static/%s.js" % n for n in ("access", "armory", "dashboard", "server", "vivant")])
         for page, files in served.items():
             for name in files:
-                if name.endswith((".js", ".html")):       # the whole text, comments too
+                if name.endswith((".js", ".html", ".css")):       # the whole text, comments too
                     source = own.sub("", files[name].decode("utf-8")).replace("static/", "")
                     self.assertEqual([line.strip()[:120] for line in source.split("\n") if named.search(line)], [], page + " " + name)
         # Minds names settings all along: its script is for a signed-in administrator, and no page asks for it before.

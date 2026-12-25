@@ -101,6 +101,33 @@ class PagesTest(unittest.TestCase):
         keys = lambda lines: {line.split(":")[0] for line in lines if ".files" not in line.split(":")[0]}  # noqa: E731
         self.assertEqual(keys(here) - keys(public), set())       # each sentence taken out has its plain one
 
+    @unittest.skipUnless(shutil.which("node"), "node is not here")
+    def test_tips_for_an_administrator_only(self):
+        """The shared page: a visitor's scripts hold no tip; the server gives them to a signed-in administrator (level 3)."""
+        self.assertEqual(squidbots.SharedHandler.GET["/api/tips"], (3, "tips"))
+        files, tips = squidbots.shared_files(), squidbots.admin_tips()
+        self.assertEqual(set(tips["en"]), set(tips["fr"]))
+        self.assertEqual(set(tips["options"]), {"world", "economy", "monde", "events"})
+        self.assertNotIn("noLog", tips["en"])
+        texts = [t for part in tips.values() for v in part.values() for t in (v.values() if isinstance(v, dict) else [v])]
+        self.assertGreater(len(texts), 30)
+        everything = "".join(v.decode("utf-8") for k, v in files.items() if k.endswith((".js", ".html")))
+        for text in texts:
+            self.assertRegex(text, NAMED)
+            self.assertNotIn(json.dumps(text, ensure_ascii=False), everything)
+        code = files["static/vivant.js"].decode("utf-8")
+        words = code[code.index("const VIVANT_WORDS"):code.index("let VIVANT = null")]
+        said = next(line for line in code[code.index("const missingText"):].split(";\n", 1)) + ";"
+        run = subprocess.run(["node", "-"], capture_output=True, timeout=30, input=(
+            'const PUBLIC = true; let lang = "fr"; const OPTION_KEYS = {}, VIVANT = { waiting: [] };\n' + words + said
+            + 'const out = [missingText(VW(), "monde"), VW().simOff]; TIPS = %s; out.push(missingText(VW(), "monde"), VW().simOff, VW().noLog);'
+              "TIPS = null; out.push(VW().simOff); console.log(JSON.stringify(out));" % json.dumps(tips)).encode("utf-8"))
+        out = json.loads(run.stdout.decode("utf-8") or json.dumps([run.stderr.decode("utf-8")[-400:]]))
+        self.assertEqual(out[:2], ["Pas de données ici pour le moment.", "Les donjons simulés sont coupés."])
+        self.assertIn("(monde.json) sur ce royaume : active AiPlayerbot.CoaWorld.StateFile.Enable = 1", out[2])
+        self.assertIn("DungeonSim.Enable = 1", out[3])
+        self.assertEqual(out[4:], ["Rien à montrer ici.", "Les donjons simulés sont coupés."])
+
     def test_public_source_names_no_setting(self):
         """Not shown is not enough: the sentences of the administrators are not in the public scripts either."""
         own = {'"stats.json"', '"pvp.json"', '"realms.json"', '"live.json"', '"vivant.json"', '"worldmap.json"'}

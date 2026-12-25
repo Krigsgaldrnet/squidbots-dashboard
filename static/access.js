@@ -16,7 +16,7 @@ const ACCESS_WORDS = {
     soonTitle: "À venir", soon: ["Réglages des bots depuis une autre machine", "Journaux du serveur, rapports de plantage et sauvegardes des bases"] },
 };
 const XW = () => ACCESS_WORDS[lang] || ACCESS_WORDS.en;
-let ME = { level: 0, may: [], home: true };
+let ME = { level: 0, may: [], home: true }, TIPS_ASKED = false;
 document.body.classList.add("shared");       // the auction house bot's buttons stay on the server's own page
 
 // The realm shown, on every question to the server (the private page does the same).
@@ -97,10 +97,22 @@ document.addEventListener("click", async event => {
   if (button.dataset.access === "close") accessDialog.close();
   if (button.dataset.access === "out") { await accessPost("logout"); await loadMe(); }
 });
+// What to set on the server, in the cards of Living world: for an administrator, never in what a visitor receives.
+async function loadTips() {
+  if (ME.level < 3) { TIPS = null; return; }
+  if (TIPS || TIPS_ASKED) return;
+  TIPS_ASKED = true;
+  const tips = await fetch("/api/tips", { cache: "no-store" }).then(answer => (answer.ok ? answer.json() : null)).catch(() => null);
+  TIPS_ASKED = false;
+  if (!tips || ME.level < 3) return;                 // signed out meanwhile
+  TIPS = tips;
+  renderVivant();
+}
 async function loadMe() {
   const before = ME.level + ME.may.join();
   try { ME = await (await fetch("/api/me", { cache: "no-store" })).json(); } catch (error) { return; }
   renderAccess();
+  loadTips();
   if (before !== ME.level + ME.may.join()) showShared();
 }
 

@@ -79,7 +79,7 @@ const VIVANT_WORDS = {
     place: { arena: "Arena", battleground: "Battleground", raid: "Raid", dungeon: "Dungeon", capital: "Capital", world: "Out in the world" },
     raidPart: n => "of which " + n + " in a raid", everyoneHelp: "Players, their alts and party bots, and the random bots; each one counted once, in the first place that fits: arena, battleground, raid, dungeon, capital, world.", soon: "comes with CoA Bots 3.0", /* private:start */perfOff: "PerfMon is off on this realm: no cost by strategy. Turn it on with .playerbots pmon toggle (game master, in game or at the world console), or AiPlayerbot.PerfMonEnabled = 1 in playerbots.conf.",/* private:end */
     waiting: what => "Waiting for the first survey (" + what + "): the server writes it once this page asks, usually within two minutes.",
-    /* private:start */missing: (what, key) => "No " + what + " from this realm: turn on " + key + " = 1 in playerbots.conf (with AiPlayerbot.CoaDataFiles = 1), then restart the realm.",/* private:end */
+    /* private:start */missing: "No %s from this realm: turn on %s = 1 in playerbots.conf (with AiPlayerbot.CoaDataFiles = 1), then restart the realm.",/* private:end */
     noDataYet: "No data yet: real and simulated dungeon groups come with CoA Bots 3.0 (CoA SquidBot, CoA World, Dungeon Clear).",
     /* private:start */files: { world: "population and health file (world.json)", economy: "economy file (economy.json)", monde: "world life file (monde.json)", events: "journal (events.jsonl)" },/* private:end */
     zones: "Where they are", capital: "capital", activities: "What they do", souls: "Souls", surnames: "Surnames", soonL1: "comes with CoA Bots 3.0 (L1)", /* private:start */soulsOff: "Souls are off on this realm (AiPlayerbot.CoaSoul.Enable = 0).",/* private:end */
@@ -198,7 +198,7 @@ const VIVANT_WORDS = {
     place: { arena: "Arène", battleground: "Champ de bataille", raid: "Raid", dungeon: "Donjon", capital: "Capitale", world: "Dans le monde" },
     raidPart: n => "dont " + n + " en raid", everyoneHelp: "Les joueurs, leurs alts et bots de groupe, et les bots aléatoires ; chacun compté une fois, au premier lieu qui convient : arène, champ de bataille, raid, donjon, capitale, monde.", soon: "arrive avec CoA Bots 3.0", /* private:start */perfOff: "PerfMon est coupé sur ce royaume : pas de coût par stratégie. Active-le avec .playerbots pmon toggle (maître de jeu, en jeu ou à la console du monde), ou AiPlayerbot.PerfMonEnabled = 1 dans playerbots.conf.",/* private:end */
     waiting: what => "En attente du premier relevé (" + what + ") : le serveur l’écrit quand cette page le demande, en général en moins de deux minutes.",
-    /* private:start */missing: (what, key) => "Pas de " + what + " sur ce royaume : active " + key + " = 1 dans playerbots.conf (avec AiPlayerbot.CoaDataFiles = 1), puis redémarre le royaume.",/* private:end */
+    /* private:start */missing: "Pas de %s sur ce royaume : active %s = 1 dans playerbots.conf (avec AiPlayerbot.CoaDataFiles = 1), puis redémarre le royaume.",/* private:end */
     noDataYet: "Pas encore de données : les groupes réels et simulés arrivent avec CoA Bots 3.0 (CoA SquidBot, CoA Monde, Dungeon Clear).",
     /* private:start */files: { world: "fichier de population et de santé (world.json)", economy: "fichier d’économie (economy.json)", monde: "fichier de vie du monde (monde.json)", events: "journal (events.jsonl)" },/* private:end */
     zones: "Où ils sont", capital: "capitale", activities: "Ce qu'ils font", souls: "Âmes", surnames: "Surnoms", soonL1: "arrive avec CoA Bots 3.0 (L1)", /* private:start */soulsOff: "Les âmes sont coupées sur ce royaume (AiPlayerbot.CoaSoul.Enable = 0).",/* private:end */
@@ -247,20 +247,22 @@ const VIVANT_WORDS = {
 const bgName = (w, name) => (w.bgNames || {})[name] || name;     // the server gives the English one
 // A visitor of the public page is never told what to set on the server: same facts, no option nor file name.
 const VISITOR_WORDS = {
-  en: { waiting: () => "Waiting for the first survey.", missing: () => "No data here for the moment.", buysNone: "No buy noted yet.",
+  en: { waiting: () => "Waiting for the first survey.", missing: "No data here for the moment.", buysNone: "No buy noted yet.",
     catchOff: "Catch-up off: the bots level at the normal pace.", lootOff: "No loot noted yet.", simOff: "Simulated dungeons are off.",
     raidsNone: "No evening raid yet this week.", perfOff: "No cost by strategy on this realm.", soulsOff: "Souls are off on this realm.",
     capNone: "Nothing noted yet about the city squares (once an hour).", enchNone: "Nothing noted yet about the enchanters (once an hour).",
     logHelp: "The server's newest lines, read again every 15 s.", noLog: "Nothing to show here.", perfNone: "not measured", files: {} },
-  fr: { waiting: () => "En attente du premier relevé.", missing: () => "Pas de données ici pour le moment.", buysNone: "Aucun achat noté pour l’instant.",
+  fr: { waiting: () => "En attente du premier relevé.", missing: "Pas de données ici pour le moment.", buysNone: "Aucun achat noté pour l’instant.",
     catchOff: "Rattrapage coupé : les bots montent au rythme normal.", lootOff: "Pas encore de butin noté.", simOff: "Les donjons simulés sont coupés.",
     raidsNone: "Pas encore de raid du soir cette semaine.", perfOff: "Pas de coût par stratégie sur ce royaume.", soulsOff: "Les âmes sont coupées sur ce royaume.",
     capNone: "Rien de noté pour l’instant sur les places des capitales (une fois par heure).", enchNone: "Rien de noté pour l’instant sur les enchanteurs (une fois par heure).",
     logHelp: "Les dernières lignes du serveur, relues toutes les 15 s.", noLog: "Rien à montrer ici.", perfNone: "non mesuré", files: {} },
 };
+// The shared page: the sentences above, given back by the server to a signed-in administrator only (access.js, /tips).
+let TIPS = null;
 const VW = () => {
   const words = VIVANT_WORDS[lang] || VIVANT_WORDS.en;
-  return PUBLIC ? { ...words, ...(VISITOR_WORDS[lang] || VISITOR_WORDS.en) } : words;
+  return PUBLIC ? { ...words, ...(VISITOR_WORDS[lang] || VISITOR_WORDS.en), ...(TIPS ? TIPS[lang] || TIPS.en : {}) } : words;
 };
 let VIVANT = null, VIVANT_TAB = "population", vivantTimer = null, VIVANT_API = null;
 /* private:start */VIVANT_API = "/api/vivant";/* private:end */
@@ -319,7 +321,8 @@ function renderVivant() {
 
 const VIVANT_VIEWS = { vivant: ["population", "monde", "equipment"], economy: ["economy", "enchanters"], loot: ["loot"], groups: ["groups"], "vivant/health": ["health"], control: ["health"] };
 // A file not there: its first survey may still come (the server writes only once a page asks), else its option is off.
-const missingText = (w, topic) => (VIVANT.waiting || []).includes(topic) ? w.waiting(w.files[topic]) : w.missing(w.files[topic], OPTION_KEYS[topic]);
+const missingText = (w, topic) => (VIVANT.waiting || []).includes(topic) ? w.waiting(w.files[topic])
+  : [w.files[topic], OPTION_KEYS[topic] || (TIPS && TIPS.options[topic])].reduce((text, part) => text.replace("%s", part), w.missing);
 function vivantPart(tab, body, w) {
   const topic = { population: "world", monde: "monde", economy: "economy", groups: "groups", health: "world" }[tab];   // equipment: the database
   if ((VIVANT.missing || []).includes(topic)) {

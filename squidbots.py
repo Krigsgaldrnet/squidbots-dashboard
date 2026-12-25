@@ -2851,6 +2851,25 @@ def shared_files():
     return files
 
 
+def admin_tips():
+    """{"en": {word: text}, "fr": .., "options": {topic: key}}: the sentences of vivant.js that name an option or a file of
+    the server. They are left out of the shared page's scripts; a signed-in administrator is given them (/api/tips)."""
+    with open(os.path.join(HERE, "static", "vivant.js"), encoding="utf-8") as handle:
+        text = handle.read()
+    english, french = text[text.index("const VIVANT_WORDS"):text.index("const VISITOR_WORDS")].split("\n  fr: {", 1)
+    pairs = lambda part: {k: json.loads(v) for k, v in re.findall(r'(\w+): ("(?:[^"\\]|\\.)*")', part)}  # noqa: E731
+
+    def words(part):
+        out = {}
+        for block in re.findall(r"/\* private:start \*/(.*?)/\* private:end \*/", part, re.S):
+            out.update({"files": pairs(block)} if block.startswith("files: ") else pairs(block))
+        for name in ("logHelp", "noLog"):       # the log itself never leaves the server's own page
+            out.pop(name, None)
+        return out
+    options = text[text.index("const OPTION_KEYS"):]
+    return {"en": words(english), "fr": words(french), "options": pairs(options[:options.index("};")])}
+
+
 ACCESS_SETTINGS = SETTINGS.get("access") if isinstance(SETTINGS.get("access"), dict) else {}
 # The same names as ACCOUNTS keeps: banning a bots' or a service account from the page would break a realm.
 ACCESS = access.Access(mysql, lambda: [ra.account(ROOT)[0], "LOCAL", "AHBOT%", "RNDBOT%"] + [ctx.bot_like for ctx in CONTEXTS],
@@ -2869,7 +2888,8 @@ class SharedHandler(LanHandler):
            "/api/armory/character": (0, "armory"), "/api/armory/top": (0, "armory"), "/api/market": (0, "market"), "/api/gm": (1, "gm_page"),
            "/api/gm/find": (2, "gm_find"),
            "/api/perf": (3, "perf"), "/api/vivant": (0, "vivant"), "/api/minds": (3, "minds_get"),
-           "/api/chat": (1, "chat"), "/api/serverlogs": (3, "server_logs")}
+           "/api/chat": (1, "chat"), "/api/serverlogs": (3, "server_logs"),
+           "/api/tips": (3, "tips")}
     # Minds: the settings and the two console lines; testing an address stays on the server's own page.
     POST = {"/api/login/start": (0, "login_start"), "/api/login": (0, "login"), "/api/logout": (0, "logout"), "/api/gm": (1, "gm_action"),
             "/api/minds/settings": (3, "minds_action"), "/api/minds/reload": (3, "minds_action"), "/api/minds/forget": (3, "minds_action")}
@@ -3048,6 +3068,9 @@ class SharedHandler(LanHandler):
         return 200, public_vivant(vivant_payload(ctx)), {}
 
     # ---- administrators
+    def _tips(self, _ctx, _who, _body):
+        return 200, admin_tips(), {}
+
     def _minds_get(self, ctx, _who, _body):
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
         offset = (query.get("offset") or ["0"])[0]

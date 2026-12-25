@@ -52,6 +52,7 @@ const SERVER_WORDS = {
     gmNewPassword: "Password: 8 to 16 letters or digits", gmCreate: "Create the account", gmNewBad: "Write a name of 3 to 16 letters or digits, and a password of 8 to 16 letters or digits, different from the name.",
     gmGmLevels: ["Player", "Moderator", "Game master", "Administrator"],
     gmJournal: "Journal", gmJournalEmpty: "No action yet on this realm.", gmDone: "Done", gmFailed: "Refused",
+    gmSaveConfirm: "On a large realm, this save can freeze the world for several tens of seconds. Continue?",
     gmConfirm: (what, who) => what + " — " + who + "?", gmBanned: "banned", gmMuted: "muted", gmSent: "Sent: ",
     /* private:start */gmOffTools: "The GM tools are turned off in dashboard.json (gmTools).",/* private:end */
     gmReports: "Reports from the game", gmReportsHelp: "Bug reports, suggestions and ticket surveys players sent. Close one once it is dealt with: only this dashboard marks it, the game and its relay keep it.",
@@ -121,6 +122,7 @@ const SERVER_WORDS = {
     gmNewPassword: "Mot de passe : 8 à 16 lettres ou chiffres", gmCreate: "Créer le compte", gmNewBad: "Écris un nom de 3 à 16 lettres ou chiffres, et un mot de passe de 8 à 16 lettres ou chiffres, différent du nom.",
     gmGmLevels: ["Joueur", "Modérateur", "Maître de jeu", "Administrateur"],
     gmJournal: "Journal", gmJournalEmpty: "Aucune action sur ce royaume pour l'instant.", gmDone: "Fait", gmFailed: "Refusé",
+    gmSaveConfirm: "Sur un gros royaume, cette sauvegarde peut figer le monde plusieurs dizaines de secondes. Continuer ?",
     gmConfirm: (what, who) => what + " — " + who + " ?", gmBanned: "banni", gmMuted: "muet", gmSent: "Envoyé : ",
     /* private:start */gmOffTools: "Les outils MJ sont coupés dans dashboard.json (gmTools).",/* private:end */
     gmReports: "Rapports du jeu", gmReportsHelp: "Rapports de bug, suggestions et avis sur les tickets envoyés par les joueurs. Clos-en un une fois traité : seul ce dashboard le marque, le jeu et son relais le gardent.",
@@ -857,6 +859,7 @@ document.addEventListener("click", async event => {
     Object.assign(body, { on: document.getElementById("gmPlanOn").checked, time: value("gmPlanTime"), warn: Number(value("gmPlanWarn")),
       days: [...document.querySelectorAll("[data-plan-day]")].filter(box => box.checked).map(box => Number(box.dataset.planDay)), guid: undefined, account: undefined });
   }
+  if (action === "saveall" && !(await gmAsk(words.gmSaveConfirm))) return;
   if (GM_CONFIRM.includes(action) && !(await gmAsk(words.gmConfirm(button.textContent, about)))) return;
   const out = document.getElementById(action === "newaccount" ? "gmAccountResult" : world ? "gmWorldResult" : ticket ? "gmTicketResult" : report ? "gmReportResult" : ["announce", "notify", "saveall"].includes(action) ? "gmResult" : "gmPickResult");
   out.className = "gm-result";

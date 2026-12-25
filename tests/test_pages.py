@@ -129,6 +129,32 @@ class PagesTest(unittest.TestCase):
         self.assertIn("DungeonSim.Enable = 1", out[3])
         self.assertEqual(out[4:], ["Rien à montrer ici.", "Les donjons simulés sont coupés."])
 
+    @unittest.skipUnless(shutil.which("node"), "node is not here")
+    def test_saving_every_character_asks_first(self):
+        """The world may stop while it saves: nothing is sent before a yes, and only this button asks that."""
+        with open(os.path.join(squidbots.HERE, "static", "server.js"), encoding="utf-8") as handle:
+            code = handle.read()
+        words = code[code.index("const SERVER_WORDS"):code.index("\n};\n", code.index("const SERVER_WORDS")) + 4]
+        start = code.index("const GM_CONFIRM")
+        click = code[start:code.index("\n});\n", start) + 5]
+        run = subprocess.run(["node", "-"], capture_output=True, timeout=30, input=(words + """
+            let lang = "en", GM_PICK = "", GMDATA = {}, GM_CART = [], GM_PLACES = [], GM_SAID = 0, yes = false, handler, out = [];
+            const SW = () => SERVER_WORDS[lang], field = {}, serverSays = t => t, loadGm = async () => {};
+            const gmAsk = async text => { out.push(["asked", text]); return yes; };
+            const gmPost = async body => { out.push(["sent", body.action]); return { ok: true }; };
+            const document = { addEventListener: (_, f) => { handler = f; }, getElementById: () => field };
+            const click = action => { const b = { dataset: { gm: action }, closest: () => null };
+              return handler({ target: { closest: s => s === "[data-gm]" ? b : null } }); };
+            """ + click + """
+            (async () => {
+              await click("saveall"); lang = "fr"; yes = true; await click("saveall"); await click("announce");
+              console.log(JSON.stringify(out)); })();""").encode("utf-8"))
+        out = json.loads(run.stdout.decode("utf-8") or json.dumps([run.stderr.decode("utf-8")[-600:]]))
+        self.assertEqual(out, [
+            ["asked", "On a large realm, this save can freeze the world for several tens of seconds. Continue?"],
+            ["asked", "Sur un gros royaume, cette sauvegarde peut figer le monde plusieurs dizaines de secondes. Continuer ?"],
+            ["sent", "saveall"], ["sent", "announce"]])
+
     def test_public_source_names_no_setting(self):
         """Not shown is not enough: the sentences of the administrators are not in the public scripts either."""
         own = re.compile(r'"(?:stats|pvp|realms|live|vivant|worldmap)\.json"|\banswer\.json\b|\breply\.json\b|\b(?:loot|VIVANT)\.log\b'

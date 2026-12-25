@@ -3050,7 +3050,10 @@ class SharedHandler(LanHandler):
     def _chat(self, ctx, who, _body):
         # The players' whispers: nobody on this page, unless "whispers" in "access" names a level (1 to 3).
         private = who[1] >= access.levels(ACCESS_SETTINGS)["whispers"]
-        return 200, chat_answer(ctx, urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query), private), {}
+        answer = chat_answer(ctx, urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query), private)
+        if who[1] < 3 and isinstance(answer, dict) and answer.get("playersChat"):      # whether it is written, not the server's keys
+            answer["playersChat"] = {key: answer["playersChat"].get(key) for key in ("recorded", "next")}
+        return 200, answer, {}
 
     def _server_logs(self, ctx, _who, _body):
         return 200, server_logs(ctx, urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)), {}

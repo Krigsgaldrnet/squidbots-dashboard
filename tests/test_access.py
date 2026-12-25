@@ -278,6 +278,26 @@ class AccessTest(unittest.TestCase):
         finally:
             squidbots.gm_run, squidbots.gm_find, squidbots.ACCESS.check, squidbots.GM_ENABLED = run, find, check, on
 
+    def test_live_chat_names_no_key_to_staff(self):
+        import squidbots
+        state = {"recorded": False, "next": False, "missing": ["Appender.Chat", "ChatLog.Enable", "Logger.chat.say"]}
+        ctx = types.SimpleNamespace(chat_log=os.devnull)
+        class Page(squidbots.SharedHandler):
+            path = "/api/chat"
+
+            def __init__(self):
+                pass
+        kept = squidbots.players_chat_state
+        squidbots.players_chat_state = lambda: state
+        try:
+            for level in (1, 2, 3):
+                status, answer, _headers = Page()._chat(ctx, ("A", level, 1), None)
+                self.assertEqual((status, answer["playersChat"]["recorded"], answer["playersChat"]["next"]), (200, False, False))
+                self.assertEqual(answer["playersChat"].get("missing"), state["missing"] if level == 3 else None)
+            self.assertEqual(len(state["missing"]), 3)                  # the state kept for everyone is not touched
+        finally:
+            squidbots.players_chat_state = kept
+
     def test_a_moderator_answers_tickets_only(self):
         gate = access.Access(lambda sql: [], lambda: ())
         self.assertTrue(all(gate.may(1, a) for a in ("ticketanswer", "ticketnote", "ticketclose")))

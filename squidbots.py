@@ -2379,7 +2379,10 @@ def gm_for(data, level):
     accounts. An administrator (3): everything, the world's restart and its plan too."""
     if level < 3:
         data.pop("world", None)
-        data["journal"] = [gm.hide_account(j) for j in data["journal"]]
+        data["journal"] = [gm.plain_answer(gm.hide_account(j)) for j in data["journal"]]
+        data.pop("raPort", None)
+        if (data.get("reports") or {}).get("errors"):               # the database's own words
+            data["reports"] = dict(data["reports"], errors=dict.fromkeys(data["reports"]["errors"], NO_ANSWER))
         for player in data["players"]:
             player["account"] = ""
     if level < 2:
@@ -2388,14 +2391,21 @@ def gm_for(data, level):
     return data
 
 
-def answer_or_error(work):
-    """(status, payload) of `work()`, or the database's trouble as a 503 the page can show."""
+NO_ANSWER = "The server did not answer."
+
+
+def answer_or_error(work, level=3):
+    """(status, payload) of `work()`, or the database's trouble as a 503 the page can show. Below an administrator
+    (level 3) without its words, which may name a file or a setting: they go to the dashboard's log."""
     try:
         return 200, work()
     except gm.GmError as error:
         return 400, {"error": str(error)}
     except Exception as error:  # noqa: BLE001
         text = (str(error).splitlines() or [""])[0][:200]
+        if level < 3:
+            print("Shared page, a GM's question failed:", type(error).__name__, text, flush=True)
+            text = NO_ANSWER
         return 503, {"error": text}
 
 
@@ -2975,7 +2985,7 @@ class SharedHandler(LanHandler):
             status, payload, headers = error.status, {"error": str(error)}, {}
         except Exception as error:               # noqa: BLE001  the text may hold paths or SQL: it stays in the dashboard's log
             print("Shared page failed on %s: %s" % (work, type(error).__name__), flush=True)
-            status, payload, headers = 503, {"error": "The server did not answer."}, {}
+            status, payload, headers = 503, {"error": NO_ANSWER}, {}
         finally:
             ACCESS_BUSY.release()
         kind = "application/json"
@@ -3090,7 +3100,7 @@ class SharedHandler(LanHandler):
         places = bool((query.get("places") or [""])[0])
         if not ACCESS.may(who[1], "teleport" if places else "items"):
             raise access.Refused("Your GM level does not allow this.")
-        status, payload = answer_or_error(lambda: gm_find(ctx, (query.get("items") or [""])[0][:60], places))
+        status, payload = answer_or_error(lambda: gm_find(ctx, (query.get("items") or [""])[0][:60], places), who[1])
         return status, payload, {}
 
     def _gm_action(self, ctx, who, body):
@@ -3101,8 +3111,8 @@ class SharedHandler(LanHandler):
         except access.Refused as error:
             GM.write(ctx.realm.key, str(body.get("action"))[:20], str(body.get("action"))[:20], False, str(error), who[0])
             raise
-        status, payload = answer_or_error(lambda: gm_run(ctx, body, who[0]))
-        return status, payload, {}
+        status, payload = answer_or_error(lambda: gm_run(ctx, body, who[0]), who[1])
+        return status, payload if who[1] >= 3 else gm.plain_answer(payload), {}
 
     def _vivant(self, ctx, _who, _body):
         return 200, public_vivant(vivant_payload(ctx)), {}

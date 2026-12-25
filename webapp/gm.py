@@ -178,6 +178,20 @@ def hide_account(entry):
     return entry
 
 
+# What the dashboard says of the console itself (ra.py), "did not answer in time" aside: it names files and programs of the
+# server, and may hold the system's own words. Matched by its start, for the lines an older journal already holds.
+CONSOLE_FAULT = re.compile(r"^(?:The world console (?!did not answer in time\.$)|This realm's console port )")
+CONSOLE_PLAIN = "The world's console did not take it. Tell an administrator of the server."
+
+
+def plain_answer(entry):
+    """A result or a journal line for a GM who is not an administrator: what is wrong with the console is said without
+    the server's files and settings."""
+    if entry.get("ok") or not CONSOLE_FAULT.match(str(entry.get("answer") or "")):
+        return entry
+    return dict(entry, answer=CONSOLE_PLAIN)
+
+
 class Gm:
     def __init__(self, root, query, journal):
         self.root, self.query, self.journal = root, query, journal

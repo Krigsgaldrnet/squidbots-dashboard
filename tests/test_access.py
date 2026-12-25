@@ -3,6 +3,7 @@ import hashlib
 import os
 import secrets
 import sys
+import types
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -223,6 +224,59 @@ class AccessTest(unittest.TestCase):
             self.assertIn('data-group="%s" data-level="%d" hidden' % (group, level), page)
         self.assertRegex(page, r'data-level="3" hidden>.*href="#minds"')
         self.assertNotIn('href="#settings"', page)
+
+    def test_errors_told_to_staff_name_no_file(self):
+        """Below an administrator: no console or database text (it may name a file, a setting), from an action or the journal."""
+        import contextlib
+        import inspect
+        import io
+        import squidbots
+        from webapp import ra
+        faults = ["The world console refused the repack account (Settings\\repack.json).", "The world console refused the account given by COA_RA_USERNAME.",
+                  "The world console is not reachable: is this realm's worldserver running?", "The world console closed the connection ([WinError 10054] x).",
+                  "This realm's console port is unknown: start it once from the launcher."]
+        source = inspect.getsource(ra.command)
+        for text in faults:                                 # the sentences ra.py really says
+            self.assertIn(text.split("(")[0].split("COA_RA")[0].strip(), source.replace("\\\\", "\\"))
+        console, silent = "The world's console did not take it. Tell an administrator of the server.", "The server did not answer."
+        kept = [{"ok": False, "answer": "The world console did not answer in time."}, {"ok": False, "answer": "Player not found!"},
+                {"ok": True, "answer": "The world console refused it, says a player."}]
+        def data():
+            return {"world": {}, "tickets": [], "raPort": 3443, "players": [], "reports": {"game": [], "errors": {"bugs": "ERROR 1146: Table 'a.b' doesn't exist"}},
+                    "journal": [dict(j, action="ticketanswer") for j in [{"ok": False, "answer": t} for t in faults] + kept]}
+        class Page(squidbots.SharedHandler):
+            path = "/api/gm/find?places=1"
+            ctx = types.SimpleNamespace(db=DB, realm=types.SimpleNamespace(id=1, key="coa"))
+
+            def __init__(self):
+                pass
+        def fails(*_args, **_kwargs):
+            raise RuntimeError("ERROR 1045: Access denied, see C:\\x\\my.ini")
+        run, find, check, on = squidbots.gm_run, squidbots.gm_find, squidbots.ACCESS.check, squidbots.GM_ENABLED
+        try:
+            squidbots.GM_ENABLED, squidbots.ACCESS.check = True, lambda *a, **k: None
+            for level in (1, 2, 3):
+                who, plain = ("A", level, 1), level < 3
+                page = squidbots.gm_for(data(), level)
+                self.assertEqual([j["answer"] for j in page["journal"]],
+                                 [console if plain else t for t in faults] + [k["answer"] for k in kept])
+                self.assertEqual("raPort" in page, not plain)
+                self.assertEqual(page["reports"]["errors"]["bugs"] == silent, plain)
+                for text in faults:
+                    squidbots.gm_run = lambda *_a, text=text: {"ok": False, "command": "x", "answer": text}
+                    self.assertEqual(Page()._gm_action(Page.ctx, who, {"action": "kick"})[1]["answer"], console if plain else text)
+                squidbots.gm_run = squidbots.gm_find = fails
+                log = io.StringIO()
+                with contextlib.redirect_stdout(log):
+                    said = [Page()._gm_action(Page.ctx, who, {"action": "kick"})]
+                    if level > 1:
+                        said.append(Page()._gm_find(Page.ctx, who, None))
+                for status, payload, _headers in said:
+                    self.assertEqual(status, 503)
+                    self.assertEqual(payload["error"] == silent, plain, payload)
+                self.assertEqual(log.getvalue().count("ERROR 1045"), len(said) if plain else 0)       # the detail: in the dashboard's log
+        finally:
+            squidbots.gm_run, squidbots.gm_find, squidbots.ACCESS.check, squidbots.GM_ENABLED = run, find, check, on
 
     def test_a_moderator_answers_tickets_only(self):
         gate = access.Access(lambda sql: [], lambda: ())

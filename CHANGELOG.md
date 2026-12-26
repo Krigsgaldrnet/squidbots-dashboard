@@ -27,7 +27,8 @@
 - **Conquest vendor**: in the armory, a piece bought for arena points only says so, apart from "Honor vendor"; with no note of its origin it says "Origin unknown".
 - **Evening raids**: how many groups of each side went on the last evening, the evenings already done this week and those planned, with a server that writes them.
 - **Dungeon Clear's runs** say how many bosses were skipped; the tooltip names them and why (out of reach, or a player asked), with a Dungeon Clear that writes it.
-- **Save every character** (Game master): I added a confirmation before it is sent, because on a large realm this save can freeze the world for several tens of seconds.
+- **Save every character** (Game master): I added a confirmation before it is sent, because on a large realm this save can freeze the world for several tens of seconds. When the world has not answered within 12 seconds, the page now says the save was sent and may still be running, instead of "Refused", and I keep the button off for 60 seconds after it is sent.
+- **Game master page**: I fixed its refresh: with the planned restart shown, the page no longer read itself again, so its buttons could stay grey after the world console came back.
 - The bots stuck "since" an hour are those stuck **at some point** since then, not now: the label says it. The PvP page no longer says "Journals are off" when only the players' chat is.
 - **Armory tops**: the achievement points are added up by the database.
 - **PvP page**: the games are counted by the database instead of being loaded one player line at a time: a month of simulated battlegrounds (3 million lines) no longer fills the memory. The figures are the same.

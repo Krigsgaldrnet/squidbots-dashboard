@@ -721,7 +721,7 @@ function renderGm() {
   if (waiting || !online) host.querySelectorAll("[data-gm]").forEach(button => {   // every action goes through the console
     if (!["cancelstop", "schedule", "reportclose", "reportopen"].includes(button.dataset.gm)) { button.disabled = true; button.title = waiting ? words.gmNotReadyWhy : words.gmOffline; }
   });
-  if (gmSaving()) { const save = host.querySelector('[data-gm="saveall"]'); save.disabled = true; save.title = words.gmSaveSent; }
+  if (gmSaving()) host.querySelector('[data-gm="saveall"]').disabled = true;
   const filter = document.getElementById("gmFilter");
   filter.addEventListener("input", () => {
     GM_FILTER = filter.value.trim().toLowerCase();
@@ -871,6 +871,7 @@ document.addEventListener("click", async event => {
       days: [...document.querySelectorAll("[data-plan-day]")].filter(box => box.checked).map(box => Number(box.dataset.planDay)), guid: undefined, account: undefined });
   }
   if (action === "saveall" && !(await gmAsk(words.gmSaveConfirm))) return;
+  if (action === "saveall" && gmSaving()) return;      // one was sent while this question was open
   if (GM_CONFIRM.includes(action) && !(await gmAsk(words.gmConfirm(button.textContent, about)))) return;
   const out = document.getElementById(action === "newaccount" ? "gmAccountResult" : world ? "gmWorldResult" : ticket ? "gmTicketResult" : report ? "gmReportResult" : ["announce", "notify", "saveall"].includes(action) ? "gmResult" : "gmPickResult");
   out.className = "gm-result";

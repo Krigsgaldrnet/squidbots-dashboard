@@ -194,6 +194,28 @@ class PagesTest(unittest.TestCase):
             ["Refusé · The world console did not answer in time.", "gm-result bad", False, False]])
 
     @unittest.skipUnless(shutil.which("node"), "node is not here")
+    def test_two_questions_open_send_one_save(self):
+        """The page drawn again under the question leaves a second button to click: both answered yes, one save goes."""
+        with open(os.path.join(squidbots.HERE, "static", "server.js"), encoding="utf-8") as handle:
+            code = handle.read()
+        words = code[code.index("const SERVER_WORDS"):code.index("\n};\n", code.index("const SERVER_WORDS")) + 4]
+        start = code.index("const GM_SAVES")
+        click = code[start:code.index("\n});\n", start) + 5]
+        run = subprocess.run(["node", "-"], capture_output=True, timeout=30, input=(words + """
+            let GM_PICK = "", GMDATA = {}, GM_CART = [], GM_PLACES = [], GM_SAID = 0, REALM = "coa", handler, sent = [];
+            const SW = () => SERVER_WORDS.en, asked = [], serverSays = t => t, loadGm = async () => {}, setTimeout = () => {};
+            const gmAsk = () => new Promise(yes => asked.push(yes)), gmPost = async body => { sent.push(body.action); return { ok: true }; };
+            const document = { addEventListener: (_, f) => { handler = f; }, getElementById: () => ({}) };
+            const click = action => { const b = { dataset: { gm: action }, closest: () => null }; return handler({ target: { closest: s => s === "[data-gm]" ? b : null } }); };
+            """ + click + """
+            (async () => {
+              const both = [click("saveall"), click("saveall")]; asked.forEach(yes => yes(true)); await Promise.all(both);
+              await click("announce"); REALM = "other"; const next = click("saveall"); asked[2](true); await next;
+              console.log(JSON.stringify([asked.length, sent])); })();""").encode("utf-8"))
+        out = json.loads(run.stdout.decode("utf-8") or json.dumps([run.stderr.decode("utf-8")[-600:]]))
+        self.assertEqual(out, [3, ["saveall", "announce", "saveall"]])
+
+    @unittest.skipUnless(shutil.which("node"), "node is not here")
     def test_gm_page_is_drawn_again_with_its_boxes(self):
         """The planned restart's boxes to tick, left as drawn, are not someone writing: the page is drawn again by itself.
         A box just ticked, a text begun, a list opened or scrolled and a save on its way still hold it."""

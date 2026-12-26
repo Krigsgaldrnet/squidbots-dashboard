@@ -239,6 +239,28 @@ class PagesTest(unittest.TestCase):
         out = json.loads(run.stdout.decode("utf-8") or json.dumps([run.stderr.decode("utf-8")[-600:]]))
         self.assertEqual(out, [False, True, True, True, True, True, True])
 
+    @unittest.skipUnless(shutil.which("node"), "node is not here")
+    def test_a_text_begun_while_the_gm_page_is_read_stays(self):
+        """The refresh the page makes by itself looks again once the answer came; the one after an action always draws."""
+        with open(os.path.join(squidbots.HERE, "static", "server.js"), encoding="utf-8") as handle:
+            code = handle.read()
+        start = code.index("async function loadGm(")
+        timer = next(line for line in code.splitlines() if line.strip().startswith('if (page === "gm") { gmShowView();'))
+        run = subprocess.run(["node", "-"], capture_output=True, timeout=30, input=("""
+            let GMDATA = "old", busy = false, answer, tick, perfTimer, drawn = [];
+            const gmBusy = () => busy, getJson = () => new Promise(done => { answer = done; }), ticketBadge = () => {}, gmShowView = () => {};
+            const renderGm = () => drawn.push(GMDATA.n), document = { hidden: false }, setInterval = f => { tick = f; }, page = "gm";
+            """ + code[start:code.index("\n}\n", start) + 3] + """
+            const later = () => new Promise(done => setImmediate(done)), come = async n => { answer({ n: n }); await later(); };
+            (async () => {
+              """ + timer + """
+              await come("opened"); tick(); await come("quiet");
+              tick(); busy = true; await come("writing"); const kept = GMDATA.n;
+              loadGm(); await come("after an action");
+              console.log(JSON.stringify([drawn, kept])); })();""").encode("utf-8"))
+        out = json.loads(run.stdout.decode("utf-8") or json.dumps([run.stderr.decode("utf-8")[-600:]]))
+        self.assertEqual(out, [["opened", "quiet", "after an action"], "quiet"])
+
     def test_public_source_names_no_setting(self):
         """Not shown is not enough: the sentences of the administrators are not in the public scripts either."""
         own = re.compile(r'"(?:stats|pvp|realms|live|vivant|worldmap)\.json"|\banswer\.json\b|\breply\.json\b|\b(?:loot|VIVANT)\.log\b'

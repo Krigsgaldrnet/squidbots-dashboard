@@ -542,8 +542,10 @@ async function pollTickets() {
 setTimeout(pollTickets, 3000);
 setInterval(pollTickets, 30000);
 
-async function loadGm() {
-  GMDATA = await getJson("/api/gm").catch(error => ({ error: String(error) }));
+async function loadGm(byItself) {
+  const data = await getJson("/api/gm").catch(error => ({ error: String(error) }));
+  if (byItself && gmBusy()) return;       // someone began to write while the answer was on its way
+  GMDATA = data;
   ticketBadge(GMDATA);
   if (GMDATA.world && GMDATA.world.countdown) GMDATA.world.ends = Date.now() + GMDATA.world.countdown.left * 1000;
   renderGm();
@@ -1123,7 +1125,7 @@ function showServerPage(page) {
   showZones();
   if (page === "server") { loadPerf(); perfTimer = setInterval(() => { if (!document.hidden) loadPerf(); }, 30000); }
   if (page === "market") loadMarket();
-  if (page === "gm") { gmShowView(); loadGm(); perfTimer = setInterval(() => { if (!document.hidden && !gmBusy()) loadGm(); }, 10000); }
+  if (page === "gm") { gmShowView(); loadGm(); perfTimer = setInterval(() => { if (!document.hidden && !gmBusy()) loadGm(true); }, 10000); }
 }
 
 document.getElementById("langButton").addEventListener("click", () => {

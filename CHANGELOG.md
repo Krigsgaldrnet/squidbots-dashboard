@@ -6,7 +6,7 @@
 - **The same level bands on every page**: 1-9, 10-19 ... 50-59, and level 60 alone (it was lost in "50-60" or "51-60"). The gear curve keeps the old "51-60" line for the days before.
 - **Bots in arenas**: how many right now and their share of the bots online, on Living world, Groups and PvP, and, when the server's playerbots.conf gives it, the share of bots meant to play arenas: those wait between two matches, so fewer are inside one at any moment. Not shown when the number of 2v2 or 3v3 teams is set by hand.
 - **New blood** says how many characters are protected, so never replaced (linked to a player, for instance), and counts those replaced since the last hourly line.
-- **French everywhere**: the bot settings and their help, the ready-made setups, the map extraction, the professions and the battlegrounds of the Groups page were in English only. The first visit opens in the browser's language, French or English; the EN/FR button still wins.
+- **Much more in French**: the bot settings and their help, the ready-made setups, the map extraction, the professions and the battlegrounds of the Groups page were in English only. The first visit opens in the browser's language, French or English; the EN/FR button still wins.
 - **Plainer words**: "1 bot in 10 is level 32 or below" instead of p10, "Time to write this page's figures" instead of "Snapshot cost".
 - Reloading the Bot settings page no longer sends you to the front page.
 - The World map, the bot cards and the Bots list were still partly in English on the French page. What a bot is doing comes from the game server, in English.

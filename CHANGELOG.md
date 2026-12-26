@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.7.0 (not released)
+## 3.7.0 (2026-12-26, for CoA Bots 3.7.0)
 
 - **Bots by level, day by day** (Living world): how many bots are level 1-19, 20-39, 40-59 and 60, one point a day over 90 days, with their share, the change over a week (over fewer days at first, as soon as two days with these bands are kept), and a word when almost none are left at the low levels. The days already kept show at once; those before this version show 41-60 together. Every daily curve now places its days by date, so a day without a point leaves its gap.
 - **The same level bands on every page**: 1-9, 10-19 ... 50-59, and level 60 alone (it was lost in "50-60" or "51-60"). The gear curve keeps the old "51-60" line for the days before.

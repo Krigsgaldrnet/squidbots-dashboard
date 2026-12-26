@@ -272,10 +272,11 @@ class Gm:
     def run(self, ctx, ra_port, body, by=None):
         action = str(body.get("action") or "")
         command = _command(action, body)
+        sent = False
         try:
             answer, ok = ra.command(self.root, ra_port, command, timeout=12), True
         except ra.RaError as error:
-            answer, ok = str(error), False
+            answer, ok, sent = str(error), False, error.sent
         # A refused command answers with the core's own message; the console has no exit code to read. The ticket
         # commands may repeat the ticket, whose words are not the core's: only their first line counts.
         if ok and REFUSED.search((answer.strip().splitlines() or [""])[0] if action.startswith("ticket") else answer):
@@ -284,7 +285,10 @@ class Gm:
         if answer.startswith("Syntax:"):
             answer = "The server did not run it (is the player online?). " + answer.splitlines()[0]
         self.write(ctx.realm.key, action, command, ok, answer, by)
-        return {"ok": ok, "command": command, "answer": answer[:2000]}
+        result = {"ok": ok, "command": command, "answer": answer[:2000]}
+        if action == "saveall" and sent:
+            result["sent"] = True         # a large realm saves for longer than the wait above: this is no refusal
+        return result
 
     def write(self, realm, action, command, ok, answer, by=None):
         entry = {"ts": round(time.time()), "realm": realm, "action": action, "command": command, "ok": ok, "answer": answer[:500]}

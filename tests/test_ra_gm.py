@@ -17,8 +17,9 @@ sys.path.insert(0, HERE)
 from webapp import gm, monitor, ra, realms  # noqa: E402
 
 
-def fake_console(answer, received):
-    """A world console on a free port: asks for the account, then answers one command with `answer`."""
+def fake_console(answer, received, stop=None):
+    """A world console on a free port: asks for the account, then answers one command with `answer`. `stop`: what it does
+    instead, "login" (never lets the account in), "silent" (takes the command, says nothing) or "cut" (takes it and closes)."""
     server = socket.socket()
     server.bind(("127.0.0.1", 0))
     server.listen(1)
@@ -29,8 +30,15 @@ def fake_console(answer, received):
         received.append(conn.recv(100).decode().strip())
         conn.sendall(b"Password: ")
         received.append(conn.recv(100).decode().strip())
-        conn.sendall(b"+Logged in.\r\nAC>")
-        received.append(conn.recv(200).decode().strip())
+        if stop != "login":
+            conn.sendall(b"+Logged in.\r\nAC>")
+            received.append(conn.recv(200).decode().strip())
+        if stop in ("login", "silent"):
+            time.sleep(2)
+        if stop:
+            conn.close()
+            server.close()
+            return
         conn.sendall(answer.encode() + b"\r\nAC>")
         conn.recv(10)
         conn.close()
@@ -140,6 +148,32 @@ class GmTest(unittest.TestCase):
         self.assertEqual(tools.places(Ctx), ["dalaran", "StormwindCity"])
         tools.places(Ctx)
         self.assertEqual(sum("game_tele" in sql for sql in asked), 1)     # read once, then kept
+
+    def test_a_save_without_an_answer_was_sent(self):
+        """Only the command given to the console and left without an answer is "sent": not a refusal of the world, nor a
+        console that never let the account in. And only for the save, the one action a large realm takes that long over."""
+        class Ctx:
+            class realm:
+                key = "coa"
+        real = ra.command
+
+        def run(action, answer="", stop=None, **body):
+            received = []
+            port = fake_console(answer, received, stop)
+            ra.command = lambda root, at, line, timeout: real(root, at, line, timeout=0.8)
+            try:
+                tools = gm.Gm(tempfile.mkdtemp(), None, os.path.join(tempfile.mkdtemp(), "j.jsonl"))
+                return tools.run(Ctx, port, dict(body, action=action)), received[2:]
+            finally:
+                ra.command = real
+        late = "The world console did not answer in time."
+        for stop in ("silent", "cut"):
+            result, received = run("saveall", stop=stop)
+            self.assertEqual((result, received), ({"ok": False, "command": ".saveall", "answer": late, "sent": True}, [".saveall"]), stop)
+        self.assertEqual(run("saveall", stop="login"), ({"ok": False, "command": ".saveall", "answer": late}, []))
+        self.assertEqual(run("saveall", "There is no such command."), ({"ok": False, "command": ".saveall", "answer": "There is no such command."}, [".saveall"]))
+        self.assertTrue(run("saveall", "All players saved!")[0]["ok"])
+        self.assertNotIn("sent", run("announce", stop="silent", text="Hello")[0])
 
     def test_refused(self):
         for action, body in (("kick", {"guid": "Roah Test"}), ("kick", {}), ("mute", {"guid": 4, "minutes": "x"}),

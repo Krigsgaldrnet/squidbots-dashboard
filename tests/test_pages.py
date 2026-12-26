@@ -135,14 +135,14 @@ class PagesTest(unittest.TestCase):
         with open(os.path.join(squidbots.HERE, "static", "server.js"), encoding="utf-8") as handle:
             code = handle.read()
         words = code[code.index("const SERVER_WORDS"):code.index("\n};\n", code.index("const SERVER_WORDS")) + 4]
-        start = code.index("const GM_CONFIRM")
+        start = code.index("const GM_SAVES")
         click = code[start:code.index("\n});\n", start) + 5]
         run = subprocess.run(["node", "-"], capture_output=True, timeout=30, input=(words + """
-            let lang = "en", GM_PICK = "", GMDATA = {}, GM_CART = [], GM_PLACES = [], GM_SAID = 0, yes = false, handler, out = [];
+            let lang = "en", GM_PICK = "", GMDATA = {}, GM_CART = [], GM_PLACES = [], GM_SAID = 0, REALM = "coa", yes = false, handler, out = [];
             const SW = () => SERVER_WORDS[lang], field = {}, serverSays = t => t, loadGm = async () => {};
             const gmAsk = async text => { out.push(["asked", text]); return yes; };
             const gmPost = async body => { out.push(["sent", body.action]); return { ok: true }; };
-            const document = { addEventListener: (_, f) => { handler = f; }, getElementById: () => field };
+            const document = { addEventListener: (_, f) => { handler = f; }, getElementById: () => field }, setTimeout = () => {};
             const click = action => { const b = { dataset: { gm: action }, closest: () => null };
               return handler({ target: { closest: s => s === "[data-gm]" ? b : null } }); };
             """ + click + """
@@ -154,6 +154,44 @@ class PagesTest(unittest.TestCase):
             ["asked", "On a large realm, this save can freeze the world for several tens of seconds. Continue?"],
             ["asked", "Sur un gros royaume, cette sauvegarde peut figer le monde plusieurs dizaines de secondes. Continuer ?"],
             ["sent", "saveall"], ["sent", "announce"]])
+
+    @unittest.skipUnless(shutil.which("node"), "node is not here")
+    def test_a_save_without_an_answer_is_not_refused(self):
+        """A large realm saves for longer than the page waits: said as sent, the button off for 60 s. A real refusal
+        still says "Refused" and may be tried again."""
+        with open(os.path.join(squidbots.HERE, "static", "server.js"), encoding="utf-8") as handle:
+            code = handle.read()
+        words = code[code.index("const SERVER_WORDS"):code.index("\n};\n", code.index("const SERVER_WORDS")) + 4]
+        start = code.index("const GM_SAVES")
+        click = code[start:code.index("\n});\n", start) + 5]
+        run = subprocess.run(["node", "-"], capture_output=True, timeout=30, input=(words + """
+            let lang = "en", GM_PICK = "", GMDATA = {}, GM_CART = [], GM_PLACES = [], GM_SAID = 0, REALM = "coa", handler, reply, now = 1000, out = [];
+            const SW = () => SERVER_WORDS[lang], field = {}, serverSays = t => t, loadGm = async () => {}, gmAsk = async () => true, gmPost = async () => reply;
+            Date.now = () => now;
+            let later; const drawn = {}, setTimeout = f => { later = f; };
+            const document = { addEventListener: (_, f) => { handler = f; }, getElementById: () => field, querySelector: () => drawn };
+            const again = data => { GMDATA = data; drawn.disabled = true; later(); return drawn.disabled; };
+            const click = async (action, answer) => { reply = answer; const b = { dataset: { gm: action }, closest: () => null };
+              await handler({ target: { closest: s => s === "[data-gm]" ? b : null } }); out.push([field.textContent, field.className.trim(), b.disabled, gmSaving()]); };
+            """ + click + """
+            (async () => {
+              const late = "The world console did not answer in time.";
+              await click("saveall", { ok: false, sent: true, answer: late });
+              now += 59000; out.push(gmSaving()); REALM = "other"; out.push(gmSaving()); REALM = "coa"; now += 1001; out.push(gmSaving());
+              lang = "fr"; await click("saveall", { ok: false, sent: true, answer: late }); now += 61000;
+              await click("saveall", { ok: false, answer: late });
+              await click("saveall", { ok: true, answer: "All players saved!" });
+              out.push(again({ console: true })); now += 61000; out.push(again({ console: true, consoleReady: false }), again({ console: true, consoleReady: true }));
+              await click("announce", { ok: false, answer: late });
+              console.log(JSON.stringify(out)); })();""").encode("utf-8"))
+        out = json.loads(run.stdout.decode("utf-8") or json.dumps([run.stderr.decode("utf-8")[-600:]]))
+        self.assertEqual(out, [
+            ["Sent, but the world has not answered yet: the save may still be running, do not click again.", "gm-result", True, True],
+            True, False, False,
+            ["Commande envoyée, le monde n'a pas encore répondu : la sauvegarde peut être en cours, ne recliquez pas.", "gm-result", True, True],
+            ["Refusé · The world console did not answer in time.", "gm-result bad", False, False],
+            ["Fait · All players saved!", "gm-result ok", True, True], True, True, False,
+            ["Refusé · The world console did not answer in time.", "gm-result bad", False, False]])
 
     def test_public_source_names_no_setting(self):
         """Not shown is not enough: the sentences of the administrators are not in the public scripts either."""

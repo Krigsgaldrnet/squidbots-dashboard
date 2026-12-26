@@ -53,6 +53,7 @@ const SERVER_WORDS = {
     gmGmLevels: ["Player", "Moderator", "Game master", "Administrator"],
     gmJournal: "Journal", gmJournalEmpty: "No action yet on this realm.", gmDone: "Done", gmFailed: "Refused",
     gmSaveConfirm: "On a large realm, this save can freeze the world for several tens of seconds. Continue?",
+    gmSaveSent: "Sent, but the world has not answered yet: the save may still be running, do not click again.",
     gmConfirm: (what, who) => what + " — " + who + "?", gmBanned: "banned", gmMuted: "muted", gmSent: "Sent: ",
     /* private:start */gmOffTools: "The GM tools are turned off in dashboard.json (gmTools).",/* private:end */
     gmReports: "Reports from the game", gmReportsHelp: "Bug reports, suggestions and ticket surveys players sent. Close one once it is dealt with: only this dashboard marks it, the game and its relay keep it.",
@@ -123,6 +124,7 @@ const SERVER_WORDS = {
     gmGmLevels: ["Joueur", "Modérateur", "Maître de jeu", "Administrateur"],
     gmJournal: "Journal", gmJournalEmpty: "Aucune action sur ce royaume pour l'instant.", gmDone: "Fait", gmFailed: "Refusé",
     gmSaveConfirm: "Sur un gros royaume, cette sauvegarde peut figer le monde plusieurs dizaines de secondes. Continuer ?",
+    gmSaveSent: "Commande envoyée, le monde n'a pas encore répondu : la sauvegarde peut être en cours, ne recliquez pas.",
     gmConfirm: (what, who) => what + " — " + who + " ?", gmBanned: "banni", gmMuted: "muet", gmSent: "Envoyé : ",
     /* private:start */gmOffTools: "Les outils MJ sont coupés dans dashboard.json (gmTools).",/* private:end */
     gmReports: "Rapports du jeu", gmReportsHelp: "Rapports de bug, suggestions et avis sur les tickets envoyés par les joueurs. Clos-en un une fois traité : seul ce dashboard le marque, le jeu et son relais le gardent.",
@@ -717,6 +719,7 @@ function renderGm() {
   if (waiting || !online) host.querySelectorAll("[data-gm]").forEach(button => {   // every action goes through the console
     if (!["cancelstop", "schedule", "reportclose", "reportopen"].includes(button.dataset.gm)) { button.disabled = true; button.title = waiting ? words.gmNotReadyWhy : words.gmOffline; }
   });
+  if (gmSaving()) { const save = host.querySelector('[data-gm="saveall"]'); save.disabled = true; save.title = words.gmSaveSent; }
   const filter = document.getElementById("gmFilter");
   filter.addEventListener("input", () => {
     GM_FILTER = filter.value.trim().toLowerCase();
@@ -805,6 +808,12 @@ function gmAsk(text) {
   box.showModal();
   return new Promise(done => box.addEventListener("close", () => { box.remove(); done(box.returnValue === "yes"); }));
 }
+// The save of every character, by realm: until when its button stays off, so that a second save never follows the first.
+const GM_SAVES = {}, gmSaving = () => Date.now() < (GM_SAVES[REALM] || 0);
+function gmSaveAgain() {       // the page may not be drawn again by itself: the button comes back on its own, unless the console is silent
+  const save = document.querySelector('[data-gm="saveall"]');
+  if (save && !gmSaving() && GMDATA && GMDATA.console && GMDATA.consoleReady !== false) { save.disabled = false; save.title = ""; }
+}
 const GM_CONFIRM = ["kick", "teleport", "ban", "gmlevel", "level", "money", "items", "mute", "ticketclose", "restart", "stop"];
 document.addEventListener("click", async event => {
   const row = event.target.closest("[data-gm-pick]");
@@ -865,11 +874,14 @@ document.addEventListener("click", async event => {
   out.className = "gm-result";
   out.textContent = "…";
   button.disabled = true;
+  const realm = REALM;
+  if (action === "saveall") { GM_SAVES[realm] = Date.now() + 60000; setTimeout(gmSaveAgain, 60100); }
   const result = await gmPost(body);
   GM_SAID = Date.now();
-  button.disabled = false;
-  out.className = "gm-result " + (result.ok ? "ok" : "bad");
-  out.textContent = (result.ok ? words.gmDone : words.gmFailed) + " · " + serverSays(result.answer || result.error || "");
+  if (action === "saveall" && !result.ok && !result.sent) delete GM_SAVES[realm];      // refused, or never sent: it may be tried again
+  button.disabled = action === "saveall" && gmSaving();
+  out.className = "gm-result " + (result.ok ? "ok" : result.sent ? "" : "bad");
+  out.textContent = result.sent ? words.gmSaveSent : (result.ok ? words.gmDone : words.gmFailed) + " · " + serverSays(result.answer || result.error || "");
   if (action === "items" && result.ok) GM_CART = [];
   if (action === "newaccount" && !result.ok) return;                       // what was written stays, to be put right
   const keep = out.textContent, keepClass = out.className, keepId = out.id;

@@ -551,8 +551,10 @@ async function loadGm() {
 // The page is drawn again now and then: never under someone who is writing, confirming or reading an answer.
 function gmBusy() {
   const host = document.getElementById("gmPage");
-  return Date.now() - GM_SAID < 20000 || !!document.querySelector("dialog[open]") || !!host.querySelector("input:focus, textarea:focus, select:focus") ||
-    [...host.querySelectorAll("textarea, input")].some(field => field.value !== field.defaultValue) ||
+  return Date.now() - GM_SAID < 20000 || gmSaving() || !!document.querySelector("dialog[open]") || !!host.querySelector("details[open]") || !!host.querySelector("input:focus, textarea:focus, select:focus") ||
+    [...host.querySelectorAll(".scroll, .gm-journal")].some(list => list.scrollTop > 0) ||
+    // A box to tick has no text of its own ("on" against ""): what counts is whether it was ticked or unticked.
+    [...host.querySelectorAll("textarea, input")].some(field => field.type === "checkbox" ? field.checked !== field.defaultChecked : field.value !== field.defaultValue) ||
     [...host.querySelectorAll("select")].some(list => !list.options[list.selectedIndex].defaultSelected);
 }
 const gmLeft = () => { const s = Math.max(0, Math.round((GMDATA.world.ends - Date.now()) / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };

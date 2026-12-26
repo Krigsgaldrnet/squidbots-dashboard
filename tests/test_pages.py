@@ -193,6 +193,30 @@ class PagesTest(unittest.TestCase):
             ["Fait · All players saved!", "gm-result ok", True, True], True, True, False,
             ["Refusé · The world console did not answer in time.", "gm-result bad", False, False]])
 
+    @unittest.skipUnless(shutil.which("node"), "node is not here")
+    def test_gm_page_is_drawn_again_with_its_boxes(self):
+        """The planned restart's boxes to tick, left as drawn, are not someone writing: the page is drawn again by itself.
+        A box just ticked, a text begun, a list opened or scrolled and a save on its way still hold it."""
+        with open(os.path.join(squidbots.HERE, "static", "server.js"), encoding="utf-8") as handle:
+            code = handle.read()
+        start = code.index("function gmBusy()")
+        run = subprocess.run(["node", "-"], capture_output=True, timeout=30, input=("""
+            let GM_SAID = 0, saving = false, fields, lists, opened, out = [];
+            const gmSaving = () => saving, host = { querySelector: s => s === "details[open]" ? opened : null,
+              querySelectorAll: s => s === "textarea, input" ? fields : s === ".scroll, .gm-journal" ? lists : [] };
+            const document = { getElementById: () => host, querySelector: () => null };
+            const box = (checked, drawn) => ({ type: "checkbox", value: "on", defaultValue: "", checked: checked, defaultChecked: drawn });
+            """ + code[start:code.index("\n}\n", start) + 3] + """
+            const state = (f, l, o, s) => { fields = f; lists = l; opened = o; saving = s; out.push(gmBusy()); };
+            const drawn = [box(true, true), box(false, false), { type: "time", value: "05:00", defaultValue: "05:00" }], top = [{ scrollTop: 0 }];
+            state(drawn, top, null, false);
+            state([...drawn, box(true, false)], top, null, false); state([...drawn, box(false, true)], top, null, false);
+            state([...drawn, { type: "textarea", value: "Hi", defaultValue: "" }], top, null, false);
+            state(drawn, [{ scrollTop: 40 }], null, false); state(drawn, top, {}, false); state(drawn, top, null, true);
+            console.log(JSON.stringify(out));""").encode("utf-8"))
+        out = json.loads(run.stdout.decode("utf-8") or json.dumps([run.stderr.decode("utf-8")[-600:]]))
+        self.assertEqual(out, [False, True, True, True, True, True, True])
+
     def test_public_source_names_no_setting(self):
         """Not shown is not enough: the sentences of the administrators are not in the public scripts either."""
         own = re.compile(r'"(?:stats|pvp|realms|live|vivant|worldmap)\.json"|\banswer\.json\b|\breply\.json\b|\b(?:loot|VIVANT)\.log\b'
